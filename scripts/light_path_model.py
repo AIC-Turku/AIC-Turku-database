@@ -31,6 +31,8 @@ from typing import Any
 
 import yaml
 
+from scripts.ledger_gaps import instrument_files, write_or_check
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = REPO_ROOT / "docs" / "light_path_model.md"
 POLICY_PATH = REPO_ROOT / "schema" / "instrument_policy.yaml"
@@ -368,12 +370,6 @@ def exclusive_roots(policy: dict[str, Any], roots: list[str]) -> list[str]:
 # --------------------------------------------------------------------------
 # instrument records
 # --------------------------------------------------------------------------
-
-def instrument_files() -> list[Path]:
-    active = sorted((REPO_ROOT / "instruments").glob("*.yaml"))
-    retired = sorted((REPO_ROOT / "instruments" / "retired").glob("*.yaml"))
-    return [path for path in active + retired if "Test_Scope" not in path.name]
-
 
 def _resolve(record: Any, dotted: str) -> Any:
     node: Any = record
@@ -745,19 +741,7 @@ def main() -> int:
                         help="Fail if docs/light_path_model.md no longer matches the schema and records.")
     args = parser.parse_args()
 
-    output = render(load_policy())
-    if args.check:
-        existing = OUTPUT_PATH.read_text(encoding="utf-8") if OUTPUT_PATH.exists() else ""
-        if existing != output:
-            print(f"{OUTPUT_PATH.relative_to(REPO_ROOT)} is out of date.")
-            print("Run `python -m scripts.light_path_model` and commit the result.")
-            return 1
-        return 0
-
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(output, encoding="utf-8")
-    print(f"Generated {OUTPUT_PATH.relative_to(REPO_ROOT)}")
-    return 0
+    return write_or_check(OUTPUT_PATH, render(load_policy()), check=args.check, module="scripts.light_path_model")
 
 
 if __name__ == "__main__":

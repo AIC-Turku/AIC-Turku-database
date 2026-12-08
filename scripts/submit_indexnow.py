@@ -16,18 +16,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-import yaml
+from scripts.enrich_sitemap_images import load_site_url
 
 ENDPOINT = "https://api.indexnow.org/indexnow"
 MAX_URLS = 10_000
-
-
-def load_site_url(mkdocs_path: Path) -> str:
-    config = yaml.safe_load(mkdocs_path.read_text(encoding="utf-8")) or {}
-    site_url = str(config.get("site_url") or "").strip()
-    if not site_url.startswith(("https://", "http://")):
-        raise ValueError("mkdocs.yml must contain an absolute site_url")
-    return site_url.rstrip("/") + "/"
 
 
 def load_sitemap_urls(sitemap_path: Path, site_url: str) -> list[str]:

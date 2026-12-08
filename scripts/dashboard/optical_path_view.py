@@ -71,6 +71,20 @@ def _route_type_vocab_label(route_type_id: str, vocabulary: Vocabulary | None) -
     return route_type_id.replace("_", " ").title()
 
 
+def _method_term_text(method_id: str, vocabulary: Vocabulary | None, read) -> str:
+    """First non-empty text `read(term)` gives for the method's imaging-mode or contrast term."""
+    if not method_id or not vocabulary:
+        return ""
+    for vocab_name in ("imaging_modes", "contrast_methods"):
+        term = vocabulary.terms_by_vocab.get(vocab_name, {}).get(method_id)
+        if term is None or not isinstance(getattr(term, "metadata", None), dict):
+            continue
+        value = read(term)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
 def _method_publication_phrase(method_id: str, vocabulary: Vocabulary | None) -> str:
     """Return the noun phrase a Methods sentence uses for a method.
 
@@ -79,15 +93,7 @@ def _method_publication_phrase(method_id: str, vocabulary: Vocabulary | None) ->
     "Confocal point scanning imaging". `publication_phrase` is the authored
     sentence form, and is also where an acronym gets expanded on first use.
     """
-    if not method_id or not vocabulary:
-        return ""
-    for vocab_name in ("imaging_modes", "contrast_methods"):
-        term = vocabulary.terms_by_vocab.get(vocab_name, {}).get(method_id)
-        if term is not None and isinstance(getattr(term, "metadata", None), dict):
-            phrase = term.metadata.get("publication_phrase")
-            if isinstance(phrase, str) and phrase.strip():
-                return phrase.strip()
-    return ""
+    return _method_term_text(method_id, vocabulary, lambda term: term.metadata.get("publication_phrase"))
 
 
 def _method_required_source_role(method_id: str, vocabulary: Vocabulary | None) -> str:
@@ -100,16 +106,7 @@ def _method_required_source_role(method_id: str, vocabulary: Vocabulary | None) 
     vocabulary. It had also drifted from it: the table required a depletion source
     for STED and not for RESOLFT, which use the same beam.
     """
-    if not method_id or not vocabulary:
-        return ""
-    for vocab_name in ("imaging_modes", "contrast_methods"):
-        term = vocabulary.terms_by_vocab.get(vocab_name, {}).get(method_id)
-        if term is None:
-            continue
-        role = term.tag_value("requires_source_role")
-        if isinstance(role, str) and role.strip():
-            return role.strip()
-    return ""
+    return _method_term_text(method_id, vocabulary, lambda term: term.tag_value("requires_source_role"))
 
 
 def _role_forms_imaging_channel(role_id: str, vocabulary: Vocabulary | None) -> bool:
@@ -506,7 +503,7 @@ _DIGIT_ARTICLES = {"8": "an"}
 
 def _indefinite_article(text: str) -> str:
     """Return "a" or "an" for a generated label, by how the label is read aloud."""
-    cleaned = clean_text(text)
+    cleaned = clean_text(text).lstrip("([")
     if not cleaned:
         return "a"
     first_word = cleaned.split()[0]
