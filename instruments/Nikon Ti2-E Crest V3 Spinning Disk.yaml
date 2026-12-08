@@ -401,7 +401,7 @@ hardware:
         name: Celesta-DA/FI/TR/Cy5/Cy7-A
         component_type: multiband_dichroic
         product_code: MXR00543
-        bands:
+        transmission_bands:
         - center_nm: 441
           width_nm: 36.1
         - center_nm: 511
@@ -417,7 +417,7 @@ hardware:
         name: Celesta CFP-YFP-A
         component_type: multiband_dichroic
         product_code: MXR00544
-        bands:
+        transmission_bands:
         - center_nm: 484
           width_nm: 25.9
         - center_nm: 561

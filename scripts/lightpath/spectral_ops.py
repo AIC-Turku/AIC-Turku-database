@@ -326,9 +326,6 @@ def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]
     if isinstance(component.get("reflection_bands"), list) and component["reflection_bands"]:
         data["reflection_bands"] = component["reflection_bands"]
 
-    if isinstance(component.get("bands"), list) and component["bands"]:
-        data["bands"] = component["bands"]
-
     cut_on = _coerce_number(component.get("cut_on_nm"))
     if cut_on is not None:
         data["cut_on_nm"] = cut_on
@@ -336,6 +333,8 @@ def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]
     # cutoffs_nm (bare edge wavelengths) is deliberately not spectral data:
     # a list of edges does not say which side of each edge transmits, or where
     # the outer bands end, so it cannot be simulated without guessing.
+    # Neither is a plain `bands` list: on a dichroic it does not say whether
+    # the bands are transmitted or reflected, and the two are opposites.
     return data
 
 
@@ -345,7 +344,12 @@ def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
             "dichroic records only edge wavelengths (cutoffs_nm); "
             "transmission_bands or reflection_bands are needed to simulate it"
         )
-    return "dichroic requires transmission_bands, reflection_bands, bands, or cut_on_nm"
+    if isinstance(component.get("bands"), list) and component["bands"]:
+        return (
+            "dichroic records bands without saying whether they are transmitted "
+            "or reflected; use transmission_bands or reflection_bands"
+        )
+    return "dichroic requires transmission_bands, reflection_bands, or cut_on_nm"
 
 
 def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -556,6 +560,20 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
             }
         ],
     }
+
+
+def spectral_ops_are_unsupported(ops: dict[str, list[dict[str, Any]]]) -> bool:
+    """True when any op in either phase stands in for a filter it cannot simulate.
+
+    A filter cube is three filters in one position. One part that cannot be
+    simulated (an exciter with no bands, a dichroic recorded only by its edges)
+    makes the whole position unsimulatable, exactly as a missing part does.
+    """
+    return any(
+        isinstance(op, dict) and op.get("unsupported_reason")
+        for phase in ("illumination", "detection")
+        for op in (ops or {}).get(phase) or []
+    )
 
 
 def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -1575,6 +1593,10 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
             position_payload["_unsupported_spectral_model"] = True
 
         position_payload["spectral_ops"] = _cube_spectral_ops(position_payload)
+        # Only a position that records cube parts: an empty slot or an analyzer
+        # in a cube turret is not a cube with parts missing.
+        if linked_components and spectral_ops_are_unsupported(position_payload["spectral_ops"]):
+            position_payload["_unsupported_spectral_model"] = True
 
         routes = _normalize_routes(
             cube_position.get("path")

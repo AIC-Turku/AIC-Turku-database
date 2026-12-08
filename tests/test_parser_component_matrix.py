@@ -3,6 +3,7 @@ from pathlib import Path
 
 import yaml
 
+from scripts.lightpath.spectral_ops import _extract_dichroic_spectral_data
 from scripts.lightpath.vm_payload import generate_virtual_microscope_payload
 from scripts.lightpath.validate_contract import validate_light_path_warnings, validate_filter_cube_warnings
 
@@ -346,7 +347,11 @@ class ParserComponentMatrixTests(unittest.TestCase):
                             continue
                         if str(cube_position.get("component_type") or "").lower() != "filter_cube":
                             continue
-                        if all(isinstance(cube_position.get(link_key), dict) for link_key in ("excitation_filter", "dichroic", "emission_filter")):
+                        # Complete means all three parts are present and the dichroic
+                        # records which bands it transmits or reflects; bare edges
+                        # (cutoffs_nm) are rightly reported as unsimulatable.
+                        if all(isinstance(cube_position.get(link_key), dict) for link_key in ("excitation_filter", "dichroic", "emission_filter")) \
+                                and _extract_dichroic_spectral_data(cube_position["dichroic"]):
                             authored_complete.add((mechanism_id, str(position_key)))
             if not authored_complete:
                 continue

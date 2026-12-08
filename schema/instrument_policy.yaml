@@ -1538,7 +1538,7 @@ sections:
         type: list
         item_type: object
         used_by: [dashboard, method_generator]
-        rationale: Explicit multiband pass windows for direct position payloads.
+        rationale: Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there.
 
       - path: hardware.optical_path_elements[].positions{}.bands[].center_nm
         title: Optical path position band center (nm)

@@ -313,6 +313,9 @@ hardware:
           width_nm: 80
         notes: 'Quad-band. Excitation: 436/28, 506/21, 578/24, 730/40 nm. Dichroic Cutoffs: 459, 523, 598, 763 nm.'
         # Bands transcribed from existing notes. Dichroic transmission/reflection bands still need confirmation.
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm: [459, 523, 598, 763]
         excitation_filter:
           component_type: multiband_bandpass
           bands:
@@ -350,6 +353,9 @@ hardware:
           width_nm: 58
         notes: 'Quad-band. Excitation: 391/32, 479/33, 554/24, 638/31 nm. Dichroic Cutoffs: 415, 500, 572, 660 nm.'
         # Bands transcribed from existing notes. Dichroic transmission/reflection bands still need confirmation.
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm: [415, 500, 572, 660]
         excitation_filter:
           component_type: multiband_bandpass
           bands:

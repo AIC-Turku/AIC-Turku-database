@@ -196,7 +196,8 @@ def test_3i_widefield_semrock_spectra_are_not_reused_from_the_old_25_nm_placehol
     elements = {row['id']: row for row in record['hardware']['optical_path_elements']}
     dichroic = elements['widefield_dichroic']['positions']['Pos_1']
     emitter = elements['widefield_emission']['positions']['Pos_1']
-    assert [(b['center_nm'], b['width_nm']) for b in dichroic['bands']] == [
+    assert 'bands' not in dichroic  # on a dichroic, `bands` would not say transmitted or reflected
+    assert [(b['center_nm'], b['width_nm']) for b in dichroic['transmission_bands']] == [
         (440, 40), (520.5, 21), (606.5, 34), (699.5, 45),
     ]
     assert [(b['center_nm'], b['width_nm']) for b in emitter['bands']] == [
@@ -223,7 +224,6 @@ def test_named_zeiss_filter_sets_have_phase_specific_composite_ops(index, ex, di
 
 
 @pytest.mark.parametrize('name, mechanism, count', [
-    ('Leica Thunder.yaml', 'filter_turret', 2),
     ('xCELLigence RTCA eSight.yaml', 'internal_filter_turret', 3),
 ])
 def test_partial_cube_repairs_preserve_missing_dichroic_diagnostics(name, mechanism, count):
@@ -237,8 +237,22 @@ def test_partial_cube_repairs_preserve_missing_dichroic_diagnostics(name, mechan
         cube = source['positions'][f'Pos_{index + 1}']
         assert cube['emission_filter']
         assert 'dichroic' not in cube
-        if name != 'Leica Thunder.yaml':
-            assert 'excitation_filter' not in cube
+        assert 'excitation_filter' not in cube
+
+
+def test_cube_dichroic_recorded_only_by_edges_is_flagged_not_simulated():
+    # Leica Thunder cubes: the dichroic edges are recorded (cutoffs_nm), which does
+    # not say which side of each edge transmits, so the cube cannot be simulated.
+    source = next(item for item in ledger('Leica Thunder.yaml')['hardware']['optical_path_elements']
+                  if item['id'] == 'filter_turret')
+    for index in range(2):
+        cube = source['positions'][f'Pos_{index + 1}']
+        assert cube['excitation_filter'] and cube['emission_filter']
+        assert cube['dichroic']['cutoffs_nm']
+        pos = position('Leica Thunder.yaml', 'cube', 'filter_turret', index)
+        assert pos.get('_unsupported_spectral_model')
+        reasons = [op.get('unsupported_reason') or '' for op in pos['spectral_ops']['illumination']]
+        assert any('cutoffs_nm' in reason for reason in reasons)
 
 
 

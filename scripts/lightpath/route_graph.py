@@ -34,6 +34,7 @@ from scripts.lightpath.spectral_ops import (
     _build_details,
     _component_payload,
     _cube_spectral_ops,
+    spectral_ops_are_unsupported,
 )
 
 def _route_tags(selection: dict[str, Any]) -> set[str]:
@@ -201,6 +202,8 @@ def _resolve_position_candidate_payload(
             component_payload.setdefault("_unsupported_spectral_model", True)
 
         component_payload["spectral_ops"] = _cube_spectral_ops(component_payload)
+        if spectral_ops_are_unsupported(component_payload["spectral_ops"]):
+            component_payload["_unsupported_spectral_model"] = True
     else:
         component_payload = _component_payload(position, default_name=default_name)
 

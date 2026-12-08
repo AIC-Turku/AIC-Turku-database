@@ -1705,12 +1705,7 @@
       return reflected.map((value) => 1 - clamp(value, 0, 1));
     }
 
-    // Generic bands array (used by multiband_dichroic YAML definitions that
-    // store transmission windows in the common "bands" field).
-    const genericBandMasks = normalizedBandMasks(grid, component && component.bands);
-    if (genericBandMasks.length) return sumMasks(genericBandMasks, grid);
-
-    throw new Error('[VM] dichroicTransmitMask: parser op missing required dichroic spectral data (transmission_bands, reflection_bands, bands, or cut_on_nm)');
+    throw new Error('[VM] dichroicTransmitMask: parser op missing required dichroic spectral data (transmission_bands, reflection_bands, or cut_on_nm)');
   }
 
   /**

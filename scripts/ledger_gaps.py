@@ -55,24 +55,48 @@ SPECTRAL_COMPONENT_TYPES = {
 # recorded cut-on as unanswered.
 # Bare dichroic edges (cutoffs_nm) are not counted: they do not say which side of
 # each edge transmits, so the virtual microscope cannot simulate them.
+# Nor is a plain `bands` list on a dichroic: it does not say whether the bands are
+# transmitted or reflected.
 SPECTRAL_KEYS = ("bands", "cut_on_nm", "transmission_bands", "reflection_bands", "center_nm", "width_nm")
+DICHROIC_SPECTRAL_KEYS = ("cut_on_nm", "transmission_bands", "reflection_bands")
+DICHROIC_TYPES = {"dichroic", "multiband_dichroic", "polychroic"}
+CUBE_TYPES = {"filter_cube", "cube"}
 NESTED_COMPONENT_KEYS = ("excitation_filter", "dichroic", "emission_filter")
+CUBE_PART_LABELS = {"excitation_filter": "excitation", "dichroic": "dichroic", "emission_filter": "emission"}
 
 
-def has_spectral_detail(payload: Any) -> bool:
+def has_spectral_detail(payload: Any, *, dichroic: bool = False) -> bool:
     if not isinstance(payload, dict):
         return False
-    return any(payload.get(key) for key in SPECTRAL_KEYS)
+    keys = DICHROIC_SPECTRAL_KEYS if dichroic else SPECTRAL_KEYS
+    return any(payload.get(key) for key in keys)
+
+
+def missing_spectrum_parts(position: dict[str, Any]) -> list[str]:
+    """The parts of a position that should carry a passband and record none.
+
+    A filter cube is three filters, and the virtual microscope needs all three: a
+    cube with a recorded emitter but no dichroic, or one `bands` list that does not
+    say which filter it belongs to, is not answered. Other spectral types are one
+    filter, reported as a single unnamed part.
+    """
+    component_type = clean(position.get("component_type")).lower()
+    if component_type not in SPECTRAL_COMPONENT_TYPES:
+        return []
+    if component_type in CUBE_TYPES:
+        return [
+            CUBE_PART_LABELS[key]
+            for key in NESTED_COMPONENT_KEYS
+            if not has_spectral_detail(position.get(key), dichroic=key == "dichroic")
+        ]
+    if has_spectral_detail(position, dichroic=component_type in DICHROIC_TYPES):
+        return []
+    return [component_type]
 
 
 def position_spectrum_is_missing(position: dict[str, Any]) -> bool:
-    """True when a position that should carry a passband records none."""
-    component_type = clean(position.get("component_type")).lower()
-    if component_type not in SPECTRAL_COMPONENT_TYPES:
-        return False
-    if has_spectral_detail(position):
-        return False
-    return not any(has_spectral_detail(position.get(key)) for key in NESTED_COMPONENT_KEYS)
+    """True when a position that should carry a passband does not record all of it."""
+    return bool(missing_spectrum_parts(position))
 
 
 def element_ids_on_route(light_path: dict[str, Any]) -> set[str]:
@@ -221,12 +245,16 @@ def collect_gaps() -> dict[str, dict[str, list[str]]]:
             for key, position in (element.get("positions") or {}).items():
                 if not isinstance(position, dict):
                     continue
-                if not position_spectrum_is_missing(position):
+                missing = missing_spectrum_parts(position)
+                if not missing:
                     continue
-                gaps["filter_bands"][name].append(
+                label = (
                     f"{clean(element.get('name')) or clean(element.get('id'))} / "
                     f"{clean(position.get('name')) or key}"
                 )
+                if clean(position.get("component_type")).lower() in CUBE_TYPES:
+                    label += f" ({', '.join(missing)})"
+                gaps["filter_bands"][name].append(label)
     return gaps
 
 
@@ -292,12 +320,14 @@ SECTIONS: list[tuple[str, str, str]] = [
      "the holder has an open position that is not written down. Until this is "
      "resolved the Methods draft offers no position for that path, because none of "
      "the recorded ones could be the answer."),
-    ("filter_bands", "Filter positions with no transmission bands",
-     "For each position: what are the excitation band, dichroic edge and emission "
-     "band, and the manufacturer and catalogue number?\n\nThe Methods draft prints "
-     "what a filter passes when the bands are recorded and only its catalogue "
-     "number when they are not, so these positions produce the least useful "
-     "sentences in a fluorescence draft."),
+    ("filter_bands", "Filter positions with missing bands",
+     "For each position: what are the excitation bands, the dichroic's transmitted "
+     "or reflected bands, and the emission bands, and the manufacturer and catalogue "
+     "number? For a filter cube, the parts in brackets are the ones not recorded.\n\n"
+     "The Methods draft prints what a filter passes when the bands are recorded and "
+     "only its catalogue number when they are not, and the virtual microscope cannot "
+     "simulate a cube with a part missing. A dichroic's edge wavelengths alone are not "
+     "enough: they do not say which side of each edge is transmitted."),
 ]
 
 

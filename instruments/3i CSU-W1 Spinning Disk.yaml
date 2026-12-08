@@ -332,7 +332,7 @@ hardware:
         component_type: multiband_dichroic
         manufacturer: Semrock
         product_code: FF410/504/582/669-Di01-25x36
-        bands:
+        transmission_bands:
         - center_nm: 440
           width_nm: 40
         - center_nm: 520.5

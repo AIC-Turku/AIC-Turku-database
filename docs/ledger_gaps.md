@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**94 open questions across 24 records.**
+**107 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -138,15 +138,20 @@ Is there a better vocabulary term than `other` for this stand?
 - **MSquared Aurora Airy Beam** — other
 - **ONI Nanoimager** — other
 
-## Filter positions with no transmission bands
+## Filter positions with missing bands
 
-For each position: what are the excitation band, dichroic edge and emission band, and the manufacturer and catalogue number?
+For each position: what are the excitation bands, the dichroic's transmitted or reflected bands, and the emission bands, and the manufacturer and catalogue number? For a filter cube, the parts in brackets are the ones not recorded.
 
-The Methods draft prints what a filter passes when the bands are recorded and only its catalogue number when they are not, so these positions produce the least useful sentences in a fluorescence draft.
+The Methods draft prints what a filter passes when the bands are recorded and only its catalogue number when they are not, and the virtual microscope cannot simulate a cube with a part missing. A dichroic's edge wavelengths alone are not enough: they do not say which side of each edge is transmitted.
 
-6 across 4 records:
+19 across 9 records:
 
 - **3i CSU-W1 Spinning Disk** — Yokogawa CSU-W Filter Turret / VIS quad-band confocal dichroic; Yokogawa CSU-W Filter Turret / NIR short-pass confocal dichroic; CSU-W NIR Beam Combiner / NIR beam combiner
 - **3i Marianas CSU-W1 Spinning Disk Med C** — Yokogawa CSU-W Filter Turret / Pos_1
+- **Agilent xCELLigence RTCA eSight** — Internal Filter Turret / Blue Channel (excitation, dichroic); Internal Filter Turret / Green Channel (excitation, dichroic); Internal Filter Turret / Red Channel (excitation, dichroic)
+- **Leica Thunder** — Filter Turret / CYR71010 (dichroic); Filter Turret / DFT51010 (dichroic)
 - **Nikon Ti2-E Crest V3** — MXR00547 V3 DualCam-GFP/mCherry 2 Bands Celesta Set / Pos_1
+- **Nikon Ti2-E TIRF/FRAP** — Upper filter turret (Turret 2) / Chroma TRF89901-EMv2 405/488/561/640 TIRF cube (excitation, emission); Upper filter turret (Turret 2) / 89006 - CFP/YFP/mCherry - ET (excitation, emission)
 - **Optics11 Life Pavone Nanoindenter** — Fluorescence Dichroic / Pos_1
+- **Zeiss AxioZoom.V16** — Fluorescence Turret / DAPI (Filter set 49) (excitation, dichroic, emission); Fluorescence Turret / Alexa 488 (Filter set 38 HE) (excitation, dichroic, emission); Fluorescence Turret / Alexa 568 (Filter set 45) (excitation, dichroic, emission); Fluorescence Turret / Alexa 647 (Filter set 50) (excitation, dichroic, emission)
+- **Zeiss TIRF** — Filter Turret / Filter set 76 HE (CFP/GFP/DsRed) (excitation, dichroic, emission); Filter Turret / Filter set 77 HE (GFP/mRFP/Alexa 633) (excitation, dichroic, emission)

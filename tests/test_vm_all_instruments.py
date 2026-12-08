@@ -157,3 +157,35 @@ class DichroicBandTests(unittest.TestCase):
         for phase in ("illumination", "detection"):
             self.assertEqual(ops[phase][0]["op"], "passthrough")
             self.assertIn("cutoffs_nm", ops[phase][0]["unsupported_reason"])
+
+    def test_unlabelled_bands_on_a_dichroic_are_flagged_not_simulated(self) -> None:
+        # A plain `bands` list on a dichroic does not say whether the bands are
+        # transmitted or reflected, and the two readings are opposites.
+        from scripts.lightpath.spectral_ops import _spectral_ops_for_component
+
+        ops = _spectral_ops_for_component(
+            {"component_type": "multiband_dichroic", "bands": [{"center_nm": 520, "width_nm": 40}]})
+        for phase in ("illumination", "detection"):
+            self.assertEqual(ops[phase][0]["op"], "passthrough")
+            self.assertIn("transmitted or reflected", ops[phase][0]["unsupported_reason"])
+
+    def test_widefield_quad_dichroic_transmits_its_recorded_windows(self) -> None:
+        # 3i CSU-W1 FF410/504/582/669-Di01: transmits 420-460, 510-531 nm.
+        projection = self.payloads["scope-3i-csu-w1-spinning-disk"]["projections"]["virtual_microscope"]
+        positions = [
+            position
+            for stage in projection["stages"].values()
+            for element in stage
+            if element["id"] == "widefield_dichroic"
+            for position in element["positions"]
+            if position["position_id"] == "Pos_1"
+        ]
+        self.assertEqual(len(positions), 1)
+        ops = positions[0]["spectral_ops"]
+        self.assertEqual([op["op"] for op in ops["detection"]], ["dichroic_transmit"])
+        passed = self._probe(ops, {"detection": [440, 520], "illumination": [405, 488]})
+        blocked = self._probe(ops, {"detection": [405, 488], "illumination": [440, 520]})
+        for value in passed["illumination"] + passed["detection"]:
+            self.assertGreater(value, 0.9)
+        for value in blocked["illumination"] + blocked["detection"]:
+            self.assertLess(value, 0.1)

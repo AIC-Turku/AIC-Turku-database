@@ -200,7 +200,7 @@ hardware:
           product_code: ""  # Optical path position product code: Explicit catalog/SKU/reference code for direct position payloads when known.
           compatible_source_ids:  # Compatible source IDs: Explicit source-position compatibility when installation evidence identifies which authored sources use a mechanism position. This constrains choices without inferring compatibility from incomplete spectra.
             - ""
-          bands:  # Optical path position multiband array: Explicit multiband pass windows for direct position payloads.
+          bands:  # Optical path position multiband array: Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there.
             -
               center_nm: ""  # Optical path position band center (nm): Band center for direct multiband position payloads.
               width_nm: ""  # Optical path position band width (nm): Band width for direct multiband position payloads.
