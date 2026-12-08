@@ -1695,13 +1695,6 @@
   function dichroicTransmitMask(grid, component) {
     const cutOn = numberOrNull(component && component.cut_on_nm);
     if (cutOn !== null) return grid.map((wavelength) => smoothStep(wavelength, cutOn, 2));
-    const cutoffs = component && component.cutoffs_nm;
-    if (Array.isArray(cutoffs) && cutoffs.length) {
-      const reflectionBands = cutoffs.map((val) => ({ center_nm: val, width_nm: 15 }));
-      const reflectionMasks = normalizedBandMasks(grid, reflectionBands);
-      const reflected = sumMasks(reflectionMasks, grid);
-      return reflected.map((value) => 1 - clamp(value, 0, 1));
-    }
 
     const transmissionMasks = normalizedBandMasks(grid, component && component.transmission_bands);
     if (transmissionMasks.length) return sumMasks(transmissionMasks, grid);

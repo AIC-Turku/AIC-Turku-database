@@ -17,11 +17,11 @@ terms:
 
   - id: dichroic
     label: "Dichroic"
-    description: "Requires cutoffs_nm array."
+    description: "Single-edge dichroic: cut_on_nm. Multiple windows: transmission_bands or reflection_bands."
 
   - id: multiband_dichroic
     label: "Multiband Dichroic"
-    description: "Requires cutoffs_nm array."
+    description: "Requires transmission_bands or reflection_bands; cutoffs_nm alone is kept as a record but not simulated."
 
   - id: polychroic
     label: "Polychroic"

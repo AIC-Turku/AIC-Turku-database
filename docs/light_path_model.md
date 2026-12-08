@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 98 schema rules in the `canonical_light_paths_v2` section
+Generated from 110 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -45,7 +45,7 @@ The 10 fields the schema marks required are:
 - `light_paths[].illumination_sequence`
 - `light_paths[].detection_sequence`
 
-A further 16 fields are conditionally required — required once
+A further 24 fields are conditionally required — required once
 their parent or a sibling value is present. Both are marked in the tables below.
 
 ## 2. Field reference
@@ -119,7 +119,19 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 35 | Explicit dichroic sub-component of a filter_cube position. |
 | `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
 | `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 32 | Single-edge dichroic cut-on wavelength. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 3 | Multi-edge dichroic cutoff wavelength array. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | — | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
+| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands` | optional | list of object | — | 2 | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
+| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 7 | Center of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 7 | Full width of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands` | optional | list of object | — | 1 | Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
+| `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]` is present | positive_number | — | 4 | Center of one reflection window. |
+| `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]` is present | positive_number | — | 4 | Full width of one reflection window. |
+| `hardware.optical_path_elements[].positions{}.transmission_bands` | optional | list of object | — | — | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
+| `hardware.optical_path_elements[].positions{}.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.transmission_bands[]` is present | positive_number | — | — | Center of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.transmission_bands[]` is present | positive_number | — | — | Full width of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.reflection_bands` | optional | list of object | — | — | Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
+| `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.reflection_bands[]` is present | positive_number | — | — | Center of one reflection window. |
+| `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.reflection_bands[]` is present | positive_number | — | — | Full width of one reflection window. |
 | `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 38 | Explicit emission-filter sub-component of a filter_cube position. |
 | `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 38 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
 | `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 30 | Band center for bandpass-type emission filters. |
@@ -501,6 +513,13 @@ Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`ha
 ### Defined but never authored
 
 - `hardware.optical_path_elements[].modalities`
+- `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm`
+- `hardware.optical_path_elements[].positions{}.transmission_bands`
+- `hardware.optical_path_elements[].positions{}.transmission_bands[].center_nm`
+- `hardware.optical_path_elements[].positions{}.transmission_bands[].width_nm`
+- `hardware.optical_path_elements[].positions{}.reflection_bands`
+- `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm`
+- `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm`
 - `hardware.eyepieces[].magnification`
 - `hardware.eyepieces[].field_number`
 - `hardware.detectors[].collection_center_nm`

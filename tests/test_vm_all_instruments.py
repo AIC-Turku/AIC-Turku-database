@@ -71,3 +71,89 @@ class VirtualMicroscopeAllInstrumentsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+_DICHROIC_PROBE = r"""
+const rt = require('./scripts/templates/virtual_microscope_runtime.js');
+const { ops, probes } = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const grid = rt.wavelengthGrid({ min_nm: 350, max_nm: 900, step_nm: 1 });
+const out = {};
+for (const [phase, wavelengths] of Object.entries(probes)) {
+  const mask = rt.executeSpectralOps(ops[phase], grid);
+  out[phase] = wavelengths.map((nm) => mask[grid.indexOf(nm)]);
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+@unittest.skipIf(shutil.which("node") is None, "node is required to run the browser runtime")
+class DichroicBandTests(unittest.TestCase):
+    """Multiband dichroics are simulated from recorded bands, never from bare edges."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.payloads = _published_payloads()
+
+    def _cube_position(self, instrument_id: str, element_id: str, position_id: str) -> dict:
+        projection = self.payloads[instrument_id]["projections"]["virtual_microscope"]
+        for cube in projection["stages"]["cube"]:
+            for position in cube["positions"] if cube["id"] == element_id else []:
+                if position["position_id"] == position_id:
+                    return position
+        raise AssertionError(f"{instrument_id} {element_id}/{position_id} not found")
+
+    def _cube_dichroic_ops(self, instrument_id: str, element_id: str, position_id: str) -> dict:
+        projection = self.payloads[instrument_id]["projections"]["virtual_microscope"]
+        for cube in projection["stages"]["cube"]:
+            if cube["id"] != element_id:
+                continue
+            for position in cube["positions"]:
+                if position["position_id"] == position_id:
+                    ops = position["spectral_ops"]
+                    return {
+                        phase: [op for op in ops[phase] if op.get("sub_role") == "dichroic"]
+                        for phase in ("illumination", "detection")
+                    }
+        raise AssertionError(f"{instrument_id} {element_id}/{position_id} not found")
+
+    def _probe(self, ops: dict, probes: dict) -> dict:
+        proc = subprocess.run(
+            ["node", "-e", _DICHROIC_PROBE],
+            input=json.dumps({"ops": ops, "probes": probes}),
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(proc.stdout)
+
+    def test_quad_led_cube_reflects_excitation_and_transmits_emission(self) -> None:
+        # Ti2-E MXR00753: excitation 378/474/554.5/635, emission windows 432/514.5/595.5.
+        ops = self._cube_dichroic_ops("scope-nikon-eclipse-ti2-e", "upper_turret", "Pos_3")
+        self.assertEqual([op["op"] for op in ops["illumination"]], ["dichroic_reflect"])
+        passed = self._probe(ops, {"illumination": [474, 554, 635], "detection": [432, 515, 596]})
+        blocked = self._probe(ops, {"illumination": [432, 515, 596], "detection": [474, 554, 635]})
+        for value in passed["illumination"] + passed["detection"]:
+            self.assertGreater(value, 0.9)
+        for value in blocked["illumination"] + blocked["detection"]:
+            self.assertLess(value, 0.1)
+
+    def test_tirf_cube_reflects_laser_lines(self) -> None:
+        # Ti2-E TRF89901-EMv2 dichroic reflects 482-493 and 556-566 nm. The cube
+        # records no exciter or emitter, so the dichroic is checked on its own.
+        ops = self._cube_position("scope-nikon-eclipse-ti2-e", "upper_turret", "Pos_1")["dichroic"]["spectral_ops"]
+        self.assertEqual([op["op"] for op in ops["illumination"]], ["dichroic_reflect"])
+        passed = self._probe(ops, {"illumination": [488, 561], "detection": [525, 600]})
+        blocked = self._probe(ops, {"illumination": [525, 600], "detection": [488, 561]})
+        for value in passed["illumination"] + passed["detection"]:
+            self.assertGreater(value, 0.9)
+        for value in blocked["illumination"] + blocked["detection"]:
+            self.assertLess(value, 0.1)
+
+    def test_bare_edges_are_flagged_not_simulated(self) -> None:
+        from scripts.lightpath.spectral_ops import _spectral_ops_for_component
+
+        ops = _spectral_ops_for_component({"component_type": "multiband_dichroic", "cutoffs_nm": [485, 560, 645]})
+        for phase in ("illumination", "detection"):
+            self.assertEqual(ops[phase][0]["op"], "passthrough")
+            self.assertIn("cutoffs_nm", ops[phase][0]["unsupported_reason"])
