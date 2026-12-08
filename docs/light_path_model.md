@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 110 schema rules in the `canonical_light_paths_v2` section
+Generated from 117 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -92,6 +92,8 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements` | optional | list of object | — | 24 | Canonical optical mechanisms/components referenced by ordered light_paths traversal sequences. |
 | `hardware.optical_path_elements[].id` | required | slug | — | 60 | Stable identifier referenced by light_paths sequences. |
 | `hardware.optical_path_elements[].name` | optional | string | — | 60 | Human-readable element label for authoring clarity and consumer display. |
+| `hardware.optical_path_elements[].notes` | optional | text | — | 29 | Free-text provenance and caveats for the element. Not read by the simulator. |
+| `hardware.optical_path_elements[].url` | optional | url | — | — | Manufacturer page for the element. |
 | `hardware.optical_path_elements[].display_label` | optional | string | — | 10 | Optional alternate display label for UI-facing consumers. |
 | `hardware.optical_path_elements[].stage_role` | optional | string | [`optical_path_stage_roles`](../vocab/optical_path_stage_roles.yaml) | 60 | Descriptive grouping metadata for UI/runtime consumers. `light_paths` remain the sole canonical source of route topology, so stage_role should only be supplied when a stable stage grouping is genuinely useful. |
 | `hardware.optical_path_elements[].element_type` | required | string | [`optical_path_element_types`](../vocab/optical_path_element_types.yaml) | 60 | Canonical mechanism/selector/splitter type used for validator, DTO, and runtime handling. |
@@ -102,6 +104,10 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].modalities` | optional | list of string | [`modalities`](../vocab/modalities.yaml) | — | Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative. |
 | `hardware.optical_path_elements[].positions` | optional | object | — | 37 | Position map for installed filter wheels, turrets, sliders, or cubes. |
 | `hardware.optical_path_elements[].positions{}.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 135 | Canonical optical component classifier for direct position payloads. |
+| `hardware.optical_path_elements[].positions{}.name` | optional | string | — | 101 | Label of the part in this position as staff and the acquisition software call it. |
+| `hardware.optical_path_elements[].positions{}.notes` | optional | text | — | 74 | Free-text provenance and caveats for the part. Not read by the simulator; spectra belong in the structured fields. |
+| `hardware.optical_path_elements[].positions{}.url` | optional | url | — | 2 | Manufacturer page for the part. |
+| `hardware.optical_path_elements[].positions{}.cutoffs_nm` | optional | list of positive_number | — | 2 | Edge wavelengths of a dichroic position, as printed in its name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits. Record transmission_bands or reflection_bands for the virtual microscope. |
 | `hardware.optical_path_elements[].positions{}.manufacturer` | optional | string | — | 31 | Structured provenance for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.model` | optional | string | — | 8 | Vendor-facing model/designation for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.product_code` | optional | string | — | 65 | Explicit catalog/SKU/reference code for direct position payloads when known. |
@@ -183,6 +189,7 @@ The ordered route declarations. Each one is a single explicit traversable path t
 | `light_paths` | required | list of object (min 1) | — | 24 | Canonical ordered YAML-first traversal definitions. These sequences are the authoritative topology contract. |
 | `light_paths[].id` | required | slug | — | 47 | Stable route identifier used by simulator, UI, and graph rendering. |
 | `light_paths[].name` | optional | string | — | 1 | Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type. |
+| `light_paths[].notes` | optional | text | — | 13 | Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator. |
 | `light_paths[].route_type` | required | string | [`optical_routes`](../vocab/optical_routes.yaml) | 46 | Controlled optical route family and canonical display-label key. Active dataflow expects light_paths[].id to match light_paths[].route_type. |
 | `light_paths[].imaging_modes` | optional | list of string | [`imaging_modes`](../vocab/imaging_modes.yaml) | 27 | Explicitly associates imaging methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.imaging_modes, must be compatible with route_type, and every declared imaging mode must be mapped to at least one path. |
 | `light_paths[].contrast_methods` | optional | list of string | [`contrast_methods`](../vocab/contrast_methods.yaml) | 20 | Explicitly associates contrast methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.contrast_methods, must be compatible with route_type, and every declared contrast method must be mapped to at least one path. |
@@ -497,21 +504,16 @@ Both are the places where the model and the data have parted company.
 | `hardware.endpoints[].kind` | 1 |
 | `hardware.endpoints[].modalities` | 1 |
 | `hardware.endpoints[].path` | 1 |
-| `hardware.optical_path_elements[].notes` | 29 |
 | `hardware.optical_path_elements[].positions{}.cut_on_nm` | 11 |
-| `hardware.optical_path_elements[].positions{}.cutoffs_nm` | 2 |
-| `hardware.optical_path_elements[].positions{}.name` | 101 |
-| `hardware.optical_path_elements[].positions{}.notes` | 74 |
 | `hardware.optical_path_elements[].positions{}.slot` | 5 |
-| `hardware.optical_path_elements[].positions{}.url` | 2 |
 | `hardware.sources[].path` | 3 |
 | `light_paths[].modalities` | 1 |
-| `light_paths[].notes` | 13 |
 
 Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`hardware.sources`, `hardware.optical_path_elements`, `hardware.eyepieces`, `hardware.endpoints`, `light_paths`).
 
 ### Defined but never authored
 
+- `hardware.optical_path_elements[].url`
 - `hardware.optical_path_elements[].modalities`
 - `hardware.optical_path_elements[].positions{}.reflection_bands`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm`

@@ -1424,6 +1424,20 @@ sections:
         used_by: [dashboard, method_generator]
         rationale: Human-readable element label for authoring clarity and consumer display.
 
+      - path: hardware.optical_path_elements[].notes
+        title: Optical path element notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text provenance and caveats for the element. Not read by the simulator.
+
+      - path: hardware.optical_path_elements[].url
+        title: Optical path element product page
+        status: optional
+        type: url
+        used_by: [dashboard, method_generator]
+        rationale: Manufacturer page for the element.
+
       - path: hardware.optical_path_elements[].display_label
         title: Optical path element display label
         status: optional
@@ -1502,6 +1516,35 @@ sections:
         vocab: optical_component_types
         used_by: [dashboard, method_generator]
         rationale: Canonical optical component classifier for direct position payloads.
+
+      - path: hardware.optical_path_elements[].positions{}.name
+        title: Optical path position name
+        status: optional
+        type: string
+        used_by: [dashboard, method_generator]
+        rationale: Label of the part in this position as staff and the acquisition software call it.
+
+      - path: hardware.optical_path_elements[].positions{}.notes
+        title: Optical path position notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text provenance and caveats for the part. Not read by the simulator; spectra belong in the structured fields.
+
+      - path: hardware.optical_path_elements[].positions{}.url
+        title: Optical path position product page
+        status: optional
+        type: url
+        used_by: [dashboard, method_generator]
+        rationale: Manufacturer page for the part.
+
+      - path: hardware.optical_path_elements[].positions{}.cutoffs_nm
+        title: Dichroic edge wavelengths (nm)
+        status: optional
+        type: list
+        item_type: positive_number
+        used_by: [dashboard, method_generator]
+        rationale: Edge wavelengths of a dichroic position, as printed in its name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits. Record transmission_bands or reflection_bands for the virtual microscope.
 
       - path: hardware.optical_path_elements[].positions{}.manufacturer
         title: Optical path position manufacturer
@@ -1936,6 +1979,13 @@ sections:
         type: string
         used_by: [dashboard, method_generator]
         rationale: Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type.
+
+      - path: light_paths[].notes
+        title: Light path notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator.
 
       - path: light_paths[].route_type
         title: Light path route type

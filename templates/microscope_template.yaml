@@ -182,6 +182,8 @@ hardware:
     -
       id: ""  # Optical path element ID: Stable identifier referenced by light_paths sequences.
       name: ""  # Optical path element name: Human-readable element label for authoring clarity and consumer display.
+      notes: ""  # Optical path element notes: Free-text provenance and caveats for the element. Not read by the simulator.
+      url: ""  # Optical path element product page: Manufacturer page for the element.
       display_label: ""  # Optical path element display label: Optional alternate display label for UI-facing consumers.
       stage_role: ""  # Optical path element stage role: Descriptive grouping metadata for UI/runtime consumers. `light_paths` remain the sole canonical source of route topology, so stage_role should only be supplied when a stable stage grouping is genuinely useful. | Allowed values (canonical IDs): excitation, cube, dichroic, emission, analyzer, splitter
       element_type: ""  # Optical path element type: Canonical mechanism/selector/splitter type used for validator, DTO, and runtime handling. | Allowed values (canonical IDs): filter_wheel, slider, turret, fixed, tunable, spectral_slider, spectral_array, selector, splitter, emission_splitter, image_splitter, dual_view, quad_view
@@ -195,6 +197,11 @@ hardware:
       positions:  # Optical path element positions: Position map for installed filter wheels, turrets, sliders, or cubes.
         Pos_1:
           component_type: ""  # Optical path position component type: Canonical optical component classifier for direct position payloads. | Allowed values (canonical IDs): bandpass, multiband_bandpass, longpass, shortpass, dichroic, multiband_dichroic, polychroic, notch, filter_cube, analyzer, empty, mirror, block, passthrough, neutral_density
+          name: ""  # Optical path position name: Label of the part in this position as staff and the acquisition software call it.
+          notes: ""  # Optical path position notes: Free-text provenance and caveats for the part. Not read by the simulator; spectra belong in the structured fields.
+          url: ""  # Optical path position product page: Manufacturer page for the part.
+          cutoffs_nm:  # Dichroic edge wavelengths (nm): Edge wavelengths of a dichroic position, as printed in its name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits. Record transmission_bands or reflection_bands for the virtual microscope.
+            - ""
           manufacturer: ""  # Optical path position manufacturer: Structured provenance for direct position payloads.
           model: ""  # Optical path position model: Vendor-facing model/designation for direct position payloads.
           product_code: ""  # Optical path position product code: Explicit catalog/SKU/reference code for direct position payloads when known.
@@ -260,6 +267,7 @@ light_paths:  # Light paths: Canonical ordered YAML-first traversal definitions.
   -
     id: ""  # Light path ID: Stable route identifier used by simulator, UI, and graph rendering.
     name: ""  # Light path name: Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type.
+    notes: ""  # Light path notes: Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator.
     route_type: ""  # Light path route type: Controlled optical route family and canonical display-label key. Active dataflow expects light_paths[].id to match light_paths[].route_type. | Allowed values (canonical IDs): confocal_point, confocal_spinning_disk, widefield_fluorescence, reflected_light, transmitted_light, light_sheet, multiphoton
     imaging_modes:  # Light path imaging modes: Explicitly associates imaging methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.imaging_modes, must be compatible with route_type, and every declared imaging mode must be mapped to at least one path. | Allowed values (canonical IDs): confocal_point, confocal_spinning_disk, widefield_fluorescence, tirf, multiphoton, light_sheet, sim, sted, resolft, smlm, ism
       - ""
