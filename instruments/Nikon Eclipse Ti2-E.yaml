@@ -1,5 +1,5 @@
 instrument:
-  display_name: Nikon Eclipse Ti2-E
+  display_name: Nikon Ti2-E TIRF/FRAP
   instrument_id: scope-nikon-eclipse-ti2-e
   manufacturer: Nikon
   model: Eclipse Ti2-E
@@ -8,11 +8,12 @@ instrument:
   stand_orientation: inverted
   ocular_availability: trinocular
   location: BioCity, 5th floor, room Dunkel
-  notes: 'Automated inverted microscope (high-content). Imaging modes: Widefield fluorescence (multichannel spectral imaging), Brightfield (and DIC), Time-lapse live-cell imaging (with autofocus), High-content screening (multi-well scanning).'
+  notes: 'Automated inverted microscope (high-content). Imaging modes: Widefield fluorescence (multichannel spectral imaging), Brightfield (and DIC), Time-lapse live-cell imaging (with autofocus), High-content screening (multi-well scanning). Upgraded in October 2026 with an iLas2 TIRF/FRAP illuminator (360 degree and fixed-angle TIRF, HILO, laser epi, FRAP, photobleaching, photoactivation and photoconversion), an Omicron LightHUB Ultra 405/488/561/638 nm laser unit, and a Photometrics Kinetix22 sCMOS camera. Formerly listed as Nikon Eclipse Ti2-E.'
   url: ''
 capabilities:
   imaging_modes:
   - widefield_fluorescence
+  - tirf
   contrast_methods:
   - transmitted_brightfield
   - dic
@@ -21,11 +22,15 @@ capabilities:
   workflows:
   - live_cell_imaging
   - high_content_screening
-  assay_operations: []
+  - smart_microscopy
+  assay_operations:
+  - frap
+  - photobleaching
+  - photoactivation
   non_optical: []
 modules:
 - type: incubation
-  notes: Enclosed incubation chamber (Okolab) with temperature control (Okolab H201-T)
+  notes: Enclosed incubation chamber (Okolab) with temperature control (Okolab H201-T). A multiwell plate holder and an Okolab laser-interlock lid for TIRF/FRAP were added in October 2026.
   url: ''
   manufacturer: Okolab
   model: H201-T
@@ -34,10 +39,31 @@ modules:
   url: ''
   manufacturer: Nikon
   model: Perfect Focus System
+- type: tirf
+  notes: 'iLas2 galvanometer-based TIRF and FRAP illuminator (ILAS2-TIRF/FRAP, MGTC0002) on a Ti2 motorized main laser branch (TI2-LA-BM-E), controlled from NIS-Elements through the iLas2 TIRF/FRAP driver. Installed October 2026. Working modes (staff, December 2026): 360 degree (ring) TIRF, fixed-angle TIRF, 360 degree HILO, laser widefield/epi, FRAP and targeted bleaching, photoactivation and photoconversion. The TIRF angle is calibrated when an optical configuration is created, because it depends on the sample and the laser line; a reference angle is saved for every laser line with the 60x TIRF objective. The usable TIRF field is about 11 mm diagonal (Gataca specification); the FRAP and photostimulation field covers the full 25 mm.'
+  url: ''
+  manufacturer: Gataca Systems (supplied by Nikon)
+  model: iLas2 TIRF/FRAP
+- type: frap
+  notes: FRAP and targeted photobleaching are performed by the same iLas2 TIRF/FRAP illuminator, on user-defined regions, and can be combined with TIRF or widefield acquisition. Installed October 2026.
+  url: ''
+  manufacturer: Gataca Systems (supplied by Nikon)
+  model: iLas2 TIRF/FRAP
+- type: hardware_triggering
+  notes: National Instruments PCIe-6738 analog output card (32 analog outputs, 16-bit) with shielded 68-pin cable, installed with the October 2026 upgrade for hardware-timed control from NIS-Elements. Not yet configured (staff, December 2026); the triggered-acquisition settings point to the stage, the camera, the iLas2 with the laser AOTF, and the switcher.
+  url: ''
+  manufacturer: National Instruments
+  model: PCIe-6738
+- type: photoactivation
+  notes: Photoactivation and photoconversion of photoactivatable or photoconvertible probes in user-defined regions, using the iLas2 TIRF/FRAP illuminator with the 405 nm laser line. Installed October 2026.
+  url: ''
+  manufacturer: Gataca Systems (supplied by Nikon)
+  model: iLas2 TIRF/FRAP
 software:
 - role: acquisition
   name: Nikon NIS-Elements AR
-  version: '6.1'
+  version: '7.01.03'
+  notes: Controls the iLas2 TIRF/FRAP illuminator and the laser unit through the iLas2 driver. JOBS is installed for scripted and automated acquisition.
   url: ''
 hardware:
   environment:
@@ -54,19 +80,21 @@ hardware:
     url: ''
   detectors:
   - kind: scmos
-    manufacturer: Hamamatsu
-    model: Orca Flash4.0 V3
+    manufacturer: Photometrics
+    model: Kinetix22
     pixel_pitch_um: 6.5
-    sensor_format_px: 2048 x 2048
-    notes: sCMOS. Native effective pixel array from the ORCA-Flash4.0 V3 manufacturer specification; not a session ROI.
-    url: https://www.hamamatsu.com/us/en/product/cameras/cmos-cameras/C13440-20CU.html
-    id: detector_1
+    sensor_format_px: 2400 x 2400
+    qe_peak_pct: 95
+    read_noise_e: 0.7
+    notes: Back-illuminated sCMOS, 22 mm sensor diagonal (5.76 MP). Replaced the Hamamatsu ORCA-Flash4.0 V3 in October 2026. Sensor format, peak QE and read noise are the manufacturer specification, not measured values; peak QE is 95% in the supplier quotation and 96% in the current Photometrics datasheet. Read noise depends on the readout mode, 0.7 e- in Sub-Electron mode, 1.2 e- Sensitivity (12-bit), 1.6 e- Dynamic Range (16-bit), 2.0 e- Speed (8-bit). Mounted on the left camera port.
+    url: https://www.photometrics.com/products/kinetix-family/kinetix22
+    id: kinetix22
   - kind: cmos
     manufacturer: Nikon
     model: DS-Fi3
     pixel_pitch_um: 2.4
     sensor_format_px: 2880 x 2048
-    notes: Color CMOS
+    notes: Color CMOS, mounted on the right camera port.
     url: ''
     id: detector_2
   eyepieces:
@@ -134,7 +162,7 @@ hardware:
     is_installed: true
   - id: 20x_air
     manufacturer: Nikon
-    model: S Plan Fluor ELWD ADM 20x/0.45 DIC N1
+    model: CFI S Plan Fluor ELWD 20XC
     product_code: MRH08230
     magnification: 20.0
     numerical_aperture: 0.45
@@ -146,7 +174,8 @@ hardware:
     - long_working_distance
     - dic
     - polarization
-    notes: 'Mode suitability: BF recommended; FLUO (VIS) recommended; FLUO (UV) recommended; polarization suitable.'
+    - correction_collar
+    notes: 'Correction collar for 0-2 mm vessel thickness (Nikon specification for MRH08230, the non-ADM ELWD 20XC). Mode suitability: BF recommended; FLUO (VIS) recommended; FLUO (UV) recommended; polarization suitable.'
     url: ''
     is_installed: true
   - id: 20x_air_2
@@ -162,7 +191,7 @@ hardware:
     specialties:
     - dic
     - polarization
-    notes: 'OFN 25. Optical family: Lambda. Mode suitability: BF recommended; FLUO (VIS) recommended; FLUO (UV) recommended; polarization possible.'
+    notes: 'OFN 25. Optical family: Lambda. Mode suitability: BF recommended; FLUO (VIS) recommended; FLUO (UV) recommended; polarization possible. The 20x DIC prism added in October 2026 is for this objective.'
     url: ''
     is_installed: true
   - id: 40x_air
@@ -209,10 +238,26 @@ hardware:
     afc_compatible: true
     specialties:
     - tirf
-    - phase
     - dic
     - polarization
+    - correction_collar
     notes: 'Mode suitability: BF recommended; FLUO (VIS) recommended; FLUO (UV) possible; polarization suitable.'
+    url: ''
+    is_installed: true
+  - id: 60x_oil_tirf
+    manufacturer: Nikon
+    model: CFI Apochromat TIRF 60XC Oil
+    product_code: MRD01691
+    magnification: 60.0
+    numerical_aperture: 1.49
+    working_distance: 0.16 - 0.07 mm
+    immersion: oil
+    correction: apochromat
+    afc_compatible: true
+    specialties:
+    - tirf
+    - correction_collar
+    notes: Correction collar for coverglass thickness 0.13-0.20 mm and temperature 23-37 °C. Added October 2026 with the TIRF upgrade.
     url: ''
     is_installed: true
   sources:
@@ -259,6 +304,38 @@ hardware:
     wavelength_nm: 730
     width_nm: 40
     id: spectra_x_730
+  - kind: laser
+    manufacturer: Omicron-Laserage
+    model: LightHUB Ultra N
+    wavelength_nm: 405
+    power: 120 mW
+    role: excitation
+    notes: Line of the Omicron LightHUB Ultra N laser unit (Nikon order code MOM80000, with an LH.ULTRA.COOL cooling unit) feeding the iLas2 TIRF/FRAP illuminator. Nominal power from the supplier specification; not yet measured at the objective. Used mainly for photobleaching, photoactivation and photoconversion.
+    id: laser_405
+  - kind: laser
+    manufacturer: Omicron-Laserage
+    model: LightHUB Ultra N
+    wavelength_nm: 488
+    power: 100 mW
+    role: excitation
+    notes: Line of the Omicron LightHUB Ultra N laser unit (Nikon order code MOM80000, with an LH.ULTRA.COOL cooling unit) feeding the iLas2 TIRF/FRAP illuminator. Nominal power from the supplier specification; not yet measured at the objective.
+    id: laser_488
+  - kind: laser
+    manufacturer: Omicron-Laserage
+    model: LightHUB Ultra N
+    wavelength_nm: 561
+    power: 100 mW
+    role: excitation
+    notes: Line of the Omicron LightHUB Ultra N laser unit (Nikon order code MOM80000, with an LH.ULTRA.COOL cooling unit) feeding the iLas2 TIRF/FRAP illuminator. Nominal power from the supplier specification; not yet measured at the objective.
+    id: laser_561
+  - kind: laser
+    manufacturer: Omicron-Laserage
+    model: LightHUB Ultra N
+    wavelength_nm: 638
+    power: 100 mW
+    role: excitation
+    notes: Line of the Omicron LightHUB Ultra N laser unit (Nikon order code MOM80000, with an LH.ULTRA.COOL cooling unit) feeding the iLas2 TIRF/FRAP illuminator. Nominal power from the supplier specification; not yet measured at the objective.
+    id: laser_638
   - kind: led
     manufacturer: Nikon
     model: Ti2 Transmitted Illuminator
@@ -266,93 +343,166 @@ hardware:
     notes: Broad spectrum transmitted source for BF/DIC.
     id: transmitted_illuminator
   optical_path_elements:
-  - name: Filter Turret
-    stage_role: dichroic
-    id: filter_turret
+  - name: Upper filter turret (Turret 2)
+    stage_role: cube
+    id: upper_turret
     element_type: turret
+    notes: Motorized epi filter turret, upper deck of the Ti2 double-decker, installed with the October 2026 upgrade. It is the only turret in use; the lower deck is not used. The Spectra X light guide and the iLas2 laser fibre are combined inside the iLas2 module before this turret, so LED and laser light pass through the same cube. Positions and spectral ranges as configured in NIS-Elements (Filter Block Settings, Turret2, December 2026); these are the software's filter-database ranges, not measured transmission curves.
     positions:
       Pos_1:
-        name: Chroma 89403bs
-        product_code: 89403bs
-        component_type: multiband_dichroic
-        notes: Dichroic for CFP/YFP/mCherry/Cy7
+        name: Chroma TRF89901-EMv2 405/488/561/640 TIRF cube
+        manufacturer: Chroma
+        product_code: TRF89901-EMv2
+        component_type: filter_cube
+        compatible_source_ids:
+        - laser_405
+        - laser_488
+        - laser_561
+        - laser_638
+        notes: 'Laser TIRF cube for Nikon Ti, installed October 2026, in physical slot 1 of the upper turret (staff). Labelled LF405/488/561/635-A in NIS-Elements; the spectral ranges NIS shows for that label belong to a different quad-band set, so the Chroma specification is kept here. Excitation ZET405/488/561/640xv2 (passbands not recorded). Dichroic ZT405/488/561/640rpcv2 reflects 380-410, 482-493, 556-566 and 630-647 nm (manufacturer specification). Whether the cube also holds an emitter is not recorded. The four matching single-band emitters (445/58, 525/50, 595/44, 706/95) were supplied with the upgrade but are not among the Em1 wheel positions configured in NIS-Elements.'
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm:
+          - 410
+          - 493
+          - 566
+          - 647
       Pos_2:
-        name: Chroma 84000v2
-        product_code: 84000v2
-        component_type: multiband_dichroic
-        notes: Quad-band for DAPI/FITC/TRITC/Cy5
+        name: 96369 - LED-DAPI-A (DAPI)
+        component_type: filter_cube
+        compatible_source_ids:
+        - spectra_x_395
+        notes: Single-band DAPI cube for the Spectra X LEDs. Ranges from NIS-Elements (excitation 352-404 nm, mirror from 409 nm, emission 417-477 nm).
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 378
+          width_nm: 52
+        dichroic:
+          component_type: dichroic
+          cut_on_nm: 409
+        emission_filter:
+          component_type: bandpass
+          center_nm: 447
+          width_nm: 60
       Pos_3:
-        name: Chroma 96377
-        product_code: '96377'
-        component_type: bandpass
-        bands:
-        - center_nm: 809
-          width_nm: 81
-        notes: Cy7 emission filter housed in turret
-  - name: Emission Wheel
+        name: MXR00753 - LED-DA/FI/TR/Cy5-B (DAPI/FITC/TRITC/Cy5)
+        product_code: MXR00753
+        component_type: filter_cube
+        compatible_source_ids:
+        - spectra_x_395
+        - spectra_x_475
+        - spectra_x_550
+        - spectra_x_575
+        - spectra_x_640
+        notes: Quad-band LED cube (DAPI/FITC/TRITC/Cy5) for the Spectra X. Ranges from NIS-Elements (excitation 352-404, 461-487, 543-566, 626-644 nm; mirror transmits 414-450, 499-530, 580-611, 659-850 nm; emission 414-450, 499-530, 580-611, 661-800 nm). Used with the matching single-band emitters in the Em1 wheel.
+        excitation_filter:
+          component_type: multiband_bandpass
+          bands:
+          - center_nm: 378
+            width_nm: 52
+          - center_nm: 474
+            width_nm: 26
+          - center_nm: 554.5
+            width_nm: 23
+          - center_nm: 635
+            width_nm: 18
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm:
+          - 414
+          - 499
+          - 580
+          - 659
+        emission_filter:
+          component_type: multiband_bandpass
+          bands:
+          - center_nm: 432
+            width_nm: 36
+          - center_nm: 514.5
+            width_nm: 31
+          - center_nm: 595.5
+            width_nm: 31
+          - center_nm: 730.5
+            width_nm: 139
+      Pos_4:
+        name: 89006 - CFP/YFP/mCherry - ET
+        manufacturer: Chroma
+        product_code: '89006'
+        component_type: filter_cube
+        compatible_source_ids:
+        - spectra_x_440
+        - spectra_x_475
+        - spectra_x_575
+        notes: Chroma CFP/YFP/mCherry triple-band set. NIS-Elements lists only the mirror for this position (transmits 454-486, 518-559, 597-667 nm); emission is selected in the Em1 wheel.
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm:
+          - 454
+          - 518
+          - 597
+      Pos_5:
+        name: '963'
+        component_type: filter_cube
+        compatible_source_ids:
+        - spectra_x_730
+        notes: Cy7 set, named "963" in NIS-Elements (probably the Chroma 96377 Cy7 set previously recorded on this microscope, with the 809/81 emitter). Ranges from NIS-Elements (excitation 672-748 nm, mirror from 750 nm, emission 765-855 nm).
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 710
+          width_nm: 76
+        dichroic:
+          component_type: dichroic
+          cut_on_nm: 750
+        emission_filter:
+          component_type: bandpass
+          center_nm: 810
+          width_nm: 90
+      Pos_6:
+        name: ANALY
+        component_type: analyzer
+        notes: DIC analyzer position.
+  - name: Emission Wheel (Em1)
     stage_role: emission
     id: emission_wheel
     element_type: filter_wheel
+    notes: Seven-position emission filter wheel on the camera side. Positions and ranges as configured in NIS-Elements (Filters Settings, Em1, December 2026).
     positions:
       Pos_1:
-        name: DAPI Emission
+        name: LED-DA/FI/TR/Cy5-4X4M-B DAPI emitter
         component_type: bandpass
         bands:
-        - center_nm: 435
-          width_nm: 26
+        - center_nm: 432
+          width_nm: 36
       Pos_2:
-        name: CFP Emission
-        component_type: bandpass
-        bands:
-        - center_nm: 475
-          width_nm: 20
+        name: Empty
+        component_type: empty
       Pos_3:
-        name: GFP Emission
+        name: LED-DA/FI/TR/Cy5-4X4M-B FITC emitter
         component_type: bandpass
         bands:
-        - center_nm: 515
-          width_nm: 30
+        - center_nm: 514.5
+          width_nm: 31
       Pos_4:
-        name: YFP Emission
+        name: 89006 - CFP/YFP/mCherry - ET emitter
         component_type: bandpass
         bands:
-        - center_nm: 540
-          width_nm: 21
+        - center_nm: 535
+          width_nm: 30
       Pos_5:
-        name: TRITC Emission
+        name: LED-DA/FI/TR/Cy5-4X4M-B TRITC emitter
         component_type: bandpass
         bands:
-        - center_nm: 595
-          width_nm: 40
+        - center_nm: 595.5
+          width_nm: 31
       Pos_6:
-        name: mCherry Emission
+        name: LED-DA/FI/TR/Cy5-4X4M-B Cy5 emitter
         component_type: bandpass
         bands:
-        - center_nm: 632
-          width_nm: 60
+        - center_nm: 697
+          width_nm: 70
       Pos_7:
-        name: Cy5 Emission
-        component_type: bandpass
-        bands:
-        - center_nm: 705
-          width_nm: 71
-  - name: Lamp Filter Cubes
-    stage_role: cube
-    id: epi_turret
-    element_type: turret
-    positions:
-      Pos_1:
-        name: Standard Cubes
-        component_type: filter_cube
-        notes: Standard DAPI, CFP, GFP, YFP, and TexasRed cubes
-  - name: DIC Fixed Analyzer
-    stage_role: analyzer
-    id: analyzer_slider
-    element_type: slider
-    positions:
-      Pos_1:
-        component_type: analyzer
-        notes: For DIC imaging
+        name: Empty
+        component_type: empty
   - name: Trinocular Port
     stage_role: splitter
     id: trinocular_port
@@ -361,7 +511,7 @@ hardware:
     supported_branch_modes:
     - selected
     supported_branch_count: 3
-    notes: Routes light between oculars and dual camera ports.
+    notes: Routes light to the oculars, the left camera port (Kinetix22) or the right camera port (DS-Fi3).
 light_paths:
 - id: widefield_fluorescence
   illumination_sequence:
@@ -372,21 +522,24 @@ light_paths:
   - source_id: spectra_x_575
   - source_id: spectra_x_640
   - source_id: spectra_x_730
-  - optical_path_element_id: epi_turret
-  - optical_path_element_id: filter_turret
+  - source_id: laser_405
+  - source_id: laser_488
+  - source_id: laser_561
+  - source_id: laser_638
+  - optical_path_element_id: upper_turret
   detection_sequence:
-  - optical_path_element_id: filter_turret
-  - optical_path_element_id: emission_wheel
+  - optical_path_element_id: upper_turret
   - optical_path_element_id: trinocular_port
   - branches:
       selection_mode: exclusive
       items:
-      - branch_id: to_orca
-        label: To Orca Flash4.0
+      - branch_id: to_kinetix22
+        label: Left port, Kinetix22
         sequence:
-        - endpoint_id: detector_1
+        - optical_path_element_id: emission_wheel
+        - endpoint_id: kinetix22
       - branch_id: to_ds_fi3
-        label: To DS-Fi3
+        label: Right port, DS-Fi3
         sequence:
         - endpoint_id: detector_2
       - branch_id: to_eyepieces
@@ -396,6 +549,8 @@ light_paths:
   route_type: widefield_fluorescence
   imaging_modes:
   - widefield_fluorescence
+  - tirf
+  notes: The Spectra X light guide and the iLas2 laser fibre are combined inside the iLas2 module, so both enter through the upper turret. The Spectra X LEDs give widefield epi-fluorescence through the LED cubes; the 405/488/561/638 nm lasers give TIRF, HILO and laser epi illumination through the TIRF cube, and the same illuminator performs FRAP and photoactivation.
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_illuminator
@@ -404,12 +559,12 @@ light_paths:
   - branches:
       selection_mode: exclusive
       items:
-      - branch_id: to_orca
-        label: To Orca Flash4.0
+      - branch_id: to_kinetix22
+        label: Left port, Kinetix22
         sequence:
-        - endpoint_id: detector_1
+        - endpoint_id: kinetix22
       - branch_id: to_ds_fi3
-        label: To DS-Fi3
+        label: Right port, DS-Fi3
         sequence:
         - endpoint_id: detector_2
       - branch_id: to_eyepieces
@@ -417,7 +572,7 @@ light_paths:
         sequence:
         - endpoint_id: eyepieces
   route_type: transmitted_light
-  notes: Shares the same documented physical path as transmitted_brightfield; DIC requires compatible DIC prism objectives (S Plan Fluor ELWD ADM, Plan Apo λ series with DIC designation), documented in the objectives list.
+  notes: DIC uses the analyzer in position 6 of the upper turret and objectives with DIC prisms; the 20x/0.75 has its own prism since October 2026.
   contrast_methods:
   - transmitted_brightfield
   - dic
