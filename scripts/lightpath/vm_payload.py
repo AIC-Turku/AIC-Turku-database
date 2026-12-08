@@ -673,10 +673,18 @@ def _generate_virtual_microscope_payload_inner(
         if splitter.get("id")
     }
 
+    unrouted_splitter_ids: list[str] = []
     for element in elements:
         if element.get("stage_role") != "splitter":
             continue
         if element.get("id") in represented_splitter_ids:
+            continue
+        if not element.get("branches"):
+            # A splitter-role element that no light path branches at, and that
+            # authors no branches of its own, is an in-line step on its routes.
+            # Emitting it as a branchless splitter makes the runtime reject the
+            # whole instrument; name it instead so the gap stays visible.
+            unrouted_splitter_ids.append(str(element.get("id") or element.get("name") or ""))
             continue
 
         payload["splitters"].append(
@@ -685,6 +693,9 @@ def _generate_virtual_microscope_payload_inner(
                 len(payload["splitters"]),
             )
         )
+
+    if unrouted_splitter_ids:
+        payload["metadata"]["unrouted_splitter_ids"] = unrouted_splitter_ids
 
     payload["stages"] = stage_mappings
     payload["valid_paths"] = calculate_valid_paths(payload)

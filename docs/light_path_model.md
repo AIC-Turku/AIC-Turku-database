@@ -388,6 +388,7 @@ Per-route keys under `light_paths[]`:
 - `selected_execution_contract`
 - `topology_contract`
 - `topology_truth`
+- `unrouted_splitter_ids`
 - `wavelength_grid`
 - `yaml_source_of_truth`
 
