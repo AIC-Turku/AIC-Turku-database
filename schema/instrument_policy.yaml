@@ -636,19 +636,10 @@ sections:
         title: Detector pixel pitch (um)
         status: conditional
         type: positive_number
-        aliases: ["hardware.detectors[].pixel_size_um"]
         required_if:
           item_kind_in: [scmos, cmos, emccd, ccd]
         used_by: [audit_pdf, method_generator, dashboard]
         rationale: Required for camera-based detectors because reporting completeness depends on it.
-
-      - path: hardware.detectors[].pixel_size_um
-        title: Detector pixel size (legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].pixel_pitch_um
-        used_by: [audit_pdf, method_generator, dashboard]
-        rationale: Backward-compatible alias retained for existing files; normalize to pixel_pitch_um when possible.
 
       - path: hardware.detectors[].sensor_format_px
         title: Detector sensor format (px)
@@ -734,65 +725,29 @@ sections:
         title: Detector collection window minimum wavelength (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].min_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Explicit lower bound of detector collection window for virtual microscope response modeling.
 
       - path: hardware.detectors[].collection_max_nm
         title: Detector collection window maximum wavelength (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].max_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Explicit upper bound of detector collection window for virtual microscope response modeling.
 
       - path: hardware.detectors[].collection_center_nm
         title: Detector collection window center wavelength (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].channel_center_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Collection center wavelength used to derive detector passband when min/max are not supplied.
 
       - path: hardware.detectors[].collection_width_nm
         title: Detector collection window width (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].bandwidth_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Collection bandwidth used with collection_center_nm to derive detector passband.
-
-      - path: hardware.detectors[].channel_center_nm
-        title: Detector channel center wavelength (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_center_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_center_nm.
-
-      - path: hardware.detectors[].bandwidth_nm
-        title: Detector bandwidth (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_width_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_width_nm.
-
-      - path: hardware.detectors[].min_nm
-        title: Detector minimum wavelength (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_min_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_min_nm.
-
-      - path: hardware.detectors[].max_nm
-        title: Detector maximum wavelength (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_max_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_max_nm.
 
       - path: hardware.detectors[].url
         title: Detector URL
@@ -1910,34 +1865,6 @@ sections:
           parent_present: "hardware.endpoints[]"
         used_by: [dashboard, method_generator]
         rationale: Canonical endpoint classifier for an explicit endpoint row.
-
-      - path: hardware.detectors[].collection_min_nm
-        title: Detector collection minimum wavelength
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Lower detector collection bound for spectral simulation.
-
-      - path: hardware.detectors[].collection_max_nm
-        title: Detector collection maximum wavelength
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Upper detector collection bound for spectral simulation.
-
-      - path: hardware.detectors[].collection_center_nm
-        title: Detector collection center wavelength
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Detector collection center for derived passband modeling.
-
-      - path: hardware.detectors[].collection_width_nm
-        title: Detector collection width
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Detector collection bandwidth for derived passband modeling.
 
       - path: light_paths
         title: Light paths

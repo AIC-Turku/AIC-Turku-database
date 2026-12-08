@@ -504,7 +504,7 @@ def _component_inventory_class(component_type: str, row: dict[str, Any]) -> str:
 
 def _component_display_label(component_type: str, row: dict[str, Any]) -> str:
     if component_type == "source":
-        wavelength = row.get("wavelength_nm") or row.get("wavelength")
+        wavelength = row.get("wavelength_nm")
         parts = []
         if wavelength not in (None, ""):
             parts.append(_format_numeric(wavelength) + " nm")

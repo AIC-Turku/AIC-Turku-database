@@ -737,8 +737,8 @@ class LightPathParserTests(unittest.TestCase):
                             "default_gate_width_ns": 6,
                             "collection_min_nm": 650,
                             "collection_max_nm": 700,
-                            "channel_center_nm": 675,
-                            "bandwidth_nm": 50,
+                            "collection_center_nm": 675,
+                            "collection_width_nm": 50,
                         }
                     ],
                     "light_path": {},
@@ -758,8 +758,8 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(detector["default_gate_width_ns"], 6.0)
         self.assertEqual(detector["collection_min_nm"], 650.0)
         self.assertEqual(detector["collection_max_nm"], 700.0)
-        self.assertEqual(detector["channel_center_nm"], 675.0)
-        self.assertEqual(detector["bandwidth_nm"], 50.0)
+        self.assertEqual(detector["collection_center_nm"], 675.0)
+        self.assertEqual(detector["collection_width_nm"], 50.0)
         self.assertNotIn("default_gain", detector)
 
     def test_runtime_projection_uses_unified_endpoint_inventory_for_terminals_and_detectors(self) -> None:

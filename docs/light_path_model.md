@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 115 schema rules in the `canonical_light_paths_v2` section
+Generated from 111 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -166,17 +166,6 @@ Explicit route terminals: detector, camera-port, and eyepiece endpoints. Normali
 | `hardware.endpoints` | optional | list of object | — | 4 | Optional explicit endpoint inventory; canonical normalization merges these rows with endpoint-capable inventories into the unified endpoint registry. |
 | `hardware.endpoints[].id` | conditional — when `hardware.endpoints[]` is present | slug | — | 1 | Stable identifier for the explicit endpoint row. |
 | `hardware.endpoints[].endpoint_type` | conditional — when `hardware.endpoints[]` is present | string | [`endpoint_types`](../vocab/endpoint_types.yaml) | 1 | Canonical endpoint classifier for an explicit endpoint row. |
-
-### `hardware.detectors`
-
-Only the spectral-collection fields belong to the light-path contract; the rest of the detector record is defined in the `detectors` section.
-
-| Field | Status | Type | Vocabulary | In records | What it records |
-| --- | --- | --- | --- | --- | --- |
-| `hardware.detectors[].collection_min_nm` | optional | positive_number | — | 5 | Lower detector collection bound for spectral simulation. |
-| `hardware.detectors[].collection_max_nm` | optional | positive_number | — | 5 | Upper detector collection bound for spectral simulation. |
-| `hardware.detectors[].collection_center_nm` | optional | positive_number | — | — | Detector collection center for derived passband modeling. |
-| `hardware.detectors[].collection_width_nm` | optional | positive_number | — | — | Detector collection bandwidth for derived passband modeling. |
 
 ### `light_paths`
 
@@ -512,8 +501,6 @@ Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`ha
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm`
 - `hardware.eyepieces[].magnification`
 - `hardware.eyepieces[].field_number`
-- `hardware.detectors[].collection_center_nm`
-- `hardware.detectors[].collection_width_nm`
 
 ---
 

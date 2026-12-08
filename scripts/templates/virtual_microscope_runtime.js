@@ -2020,11 +2020,9 @@
     const className = detector && detector.detector_class ? detector.detector_class : detectorClass(detector && (detector.kind || detector.endpoint_type));
     const explicitMin = firstDefinedNumber(
       detector && detector.collection_min_nm,
-      detector && detector.min_nm,
     );
     const explicitMax = firstDefinedNumber(
       detector && detector.collection_max_nm,
-      detector && detector.max_nm,
     );
     if (explicitMin !== null && explicitMax !== null) {
       const low = Math.min(explicitMin, explicitMax);
@@ -2035,12 +2033,10 @@
     if (className === 'camera' || className === 'camera_port') return { min: null, max: null };
     const center = firstDefinedNumber(
       detector && detector.collection_center_nm,
-      detector && detector.channel_center_nm,
       detector && detector.wavelength_nm,
     );
     const width = firstDefinedNumber(
       detector && detector.collection_width_nm,
-      detector && detector.bandwidth_nm,
       detector && detector.width_nm,
     );
     if (center === null || width === null) return { min: null, max: null };

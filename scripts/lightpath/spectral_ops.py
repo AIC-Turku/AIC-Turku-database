@@ -251,8 +251,6 @@ def _normalize_component_numeric_fields(
         "collection_max_nm",
         "collection_center_nm",
         "collection_width_nm",
-        "channel_center_nm",
-        "bandwidth_nm",
         "min_nm",
         "max_nm",
     ):
@@ -587,21 +585,9 @@ def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, An
     - dichroic in transmission mode
     - emission_filter
     """
-    exc = (
-        component.get("excitation_filter")
-        or component.get("excitation")
-        or component.get("ex")
-    )
-    di = (
-        component.get("dichroic")
-        or component.get("dichroic_filter")
-        or component.get("di")
-    )
-    em = (
-        component.get("emission_filter")
-        or component.get("emission")
-        or component.get("em")
-    )
+    exc = component.get("excitation_filter")
+    di = component.get("dichroic")
+    em = component.get("emission_filter")
 
     linked_components = component.get("linked_components")
     if not isinstance(linked_components, dict):
@@ -952,7 +938,6 @@ def _detector_position(
     channel_name = (
         _clean_string(
             detector.get("channel_name")
-            or detector.get("channel")
             or detector.get("name")
         )
         or f"Detector {slot}"
@@ -995,7 +980,7 @@ def _detector_position(
         "manufacturer": detector.get("manufacturer"),
         "product_code": detector.get("product_code"),
         "model": detector.get("model"),
-        "pixel_pitch_um": detector.get("pixel_pitch_um") or detector.get("pixel_size_um"),
+        "pixel_pitch_um": detector.get("pixel_pitch_um"),
         "sensor_format_px": detector.get("sensor_format_px"),
         "binning": detector.get("binning"),
         "bit_depth": detector.get("bit_depth"),
@@ -1004,14 +989,10 @@ def _detector_position(
         "supports_time_gating": detector.get("supports_time_gating"),
         "default_gating_delay_ns": detector.get("default_gating_delay_ns"),
         "default_gate_width_ns": detector.get("default_gate_width_ns"),
-        "collection_min_nm": detector.get("collection_min_nm") or detector.get("min_nm"),
-        "collection_max_nm": detector.get("collection_max_nm") or detector.get("max_nm"),
-        "collection_center_nm": detector.get("collection_center_nm") or detector.get("channel_center_nm"),
-        "collection_width_nm": detector.get("collection_width_nm") or detector.get("bandwidth_nm"),
-        "channel_center_nm": detector.get("channel_center_nm"),
-        "bandwidth_nm": detector.get("bandwidth_nm"),
-        "min_nm": detector.get("min_nm"),
-        "max_nm": detector.get("max_nm"),
+        "collection_min_nm": detector.get("collection_min_nm"),
+        "collection_max_nm": detector.get("collection_max_nm"),
+        "collection_center_nm": detector.get("collection_center_nm"),
+        "collection_width_nm": detector.get("collection_width_nm"),
         "notes": detector.get("notes"),
         "details": _build_details(detector),
         "source_mechanism_id": mechanism_id,
@@ -1077,7 +1058,7 @@ def _terminal_payload_from_endpoint(
         "manufacturer": endpoint.get("manufacturer"),
         "product_code": endpoint.get("product_code"),
         "model": endpoint.get("model"),
-        "pixel_pitch_um": endpoint.get("pixel_pitch_um") or endpoint.get("pixel_size_um"),
+        "pixel_pitch_um": endpoint.get("pixel_pitch_um"),
         "sensor_format_px": endpoint.get("sensor_format_px"),
         "binning": endpoint.get("binning"),
         "bit_depth": endpoint.get("bit_depth"),
@@ -1086,14 +1067,10 @@ def _terminal_payload_from_endpoint(
         "supports_time_gating": endpoint.get("supports_time_gating"),
         "default_gating_delay_ns": endpoint.get("default_gating_delay_ns"),
         "default_gate_width_ns": endpoint.get("default_gate_width_ns"),
-        "collection_min_nm": endpoint.get("collection_min_nm") or endpoint.get("min_nm"),
-        "collection_max_nm": endpoint.get("collection_max_nm") or endpoint.get("max_nm"),
-        "collection_center_nm": endpoint.get("collection_center_nm") or endpoint.get("channel_center_nm"),
-        "collection_width_nm": endpoint.get("collection_width_nm") or endpoint.get("bandwidth_nm"),
-        "channel_center_nm": endpoint.get("channel_center_nm"),
-        "bandwidth_nm": endpoint.get("bandwidth_nm"),
-        "min_nm": endpoint.get("min_nm"),
-        "max_nm": endpoint.get("max_nm"),
+        "collection_min_nm": endpoint.get("collection_min_nm"),
+        "collection_max_nm": endpoint.get("collection_max_nm"),
+        "collection_center_nm": endpoint.get("collection_center_nm"),
+        "collection_width_nm": endpoint.get("collection_width_nm"),
         "notes": endpoint.get("notes"),
         "details": _build_details(endpoint),
         "default_enabled": (

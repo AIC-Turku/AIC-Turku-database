@@ -499,7 +499,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         )
         self.assertEqual(optical_path["route_renderables"], optical_path["light_paths"])
 
-    def test_normalize_hardware_preserves_tunable_source_and_detector_path_metadata(self) -> None:
+    def test_normalize_hardware_preserves_tunable_source_and_detector_metadata(self) -> None:
         hardware = normalize_hardware(
             {
                 "light_sources": [
@@ -510,7 +510,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                         "tunable_min_nm": 440,
                         "tunable_max_nm": 790,
                         "width_nm": 2,
-                        "path": "confocal",
                         "role": "excitation",
                         "simultaneous_lines_max": 8,
                     }
@@ -521,12 +520,11 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                         "manufacturer": "Leica",
                         "model": "HyD S",
                         "channel_name": "HyD1",
-                        "path": "confocal",
                         "qe_peak_pct": 45,
                         "collection_min_nm": 650,
                         "collection_max_nm": 700,
-                        "channel_center_nm": 675,
-                        "bandwidth_nm": 50,
+                        "collection_center_nm": 675,
+                        "collection_width_nm": 50,
                     }
                 ],
             }
@@ -536,17 +534,15 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         self.assertEqual(light["tunable_min_nm"], 440)
         self.assertEqual(light["tunable_max_nm"], 790)
         self.assertEqual(light["width_nm"], 2)
-        self.assertEqual(light["path"], "confocal")
         self.assertEqual(light["simultaneous_lines_max"], 8)
 
         detector = hardware["detectors"][0]
         self.assertEqual(detector["channel_name"], "HyD1")
-        self.assertEqual(detector["path"], "confocal")
         self.assertEqual(detector["qe_peak_pct"], 45)
         self.assertEqual(detector["collection_min_nm"], 650)
         self.assertEqual(detector["collection_max_nm"], 700)
-        self.assertEqual(detector["channel_center_nm"], 675)
-        self.assertEqual(detector["bandwidth_nm"], 50)
+        self.assertEqual(detector["collection_center_nm"], 675)
+        self.assertEqual(detector["collection_width_nm"], 50)
 
     def test_normalize_hardware_preserves_authored_source_id(self) -> None:
         hardware = normalize_hardware(

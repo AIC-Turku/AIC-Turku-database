@@ -160,12 +160,12 @@ def _detector_readiness_issue(index: int, detector: dict[str, Any], vocabulary: 
     issues: list[dict[str, str]] = []
     if not detector.get("kind"):
         issues.append({"severity": "warning", "field": "kind", "message": f"Detector '{label}' is missing kind/type metadata."})
-    if not detector.get("channel_name") and not detector.get("path"):
+    if not detector.get("channel_name"):
         issues.append(
             {
                 "severity": "info",
                 "field": "channel_name",
-                "message": f"Detector '{label}' has no explicit channel/path label; UI routing may be less clear.",
+                "message": f"Detector '{label}' has no explicit channel label; UI routing may be less clear.",
             }
         )
     raw_kind = detector.get("kind")

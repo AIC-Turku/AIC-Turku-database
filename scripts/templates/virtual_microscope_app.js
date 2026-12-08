@@ -1159,13 +1159,13 @@
     const parsed = [detector && detector.channel_name, detector && detector.display_label, detector && detector.name]
       .map(parseCollectionWindow)
       .find((entry) => entry.min !== null && entry.max !== null) || { min: null, max: null };
-    const explicitMin = numberOrNull(detector && (detector.collection_min_nm ?? detector.min_nm));
-    const explicitMax = numberOrNull(detector && (detector.collection_max_nm ?? detector.max_nm));
+    const explicitMin = numberOrNull(detector && (detector.collection_min_nm));
+    const explicitMax = numberOrNull(detector && (detector.collection_max_nm));
     if (explicitMin !== null && explicitMax !== null) {
       return { min: Math.min(explicitMin, explicitMax), max: Math.max(explicitMin, explicitMax) };
     }
-    const center = numberOrNull(detector && (detector.collection_center_nm ?? detector.channel_center_nm ?? detector.wavelength_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? ((parsed.min + parsed.max) / 2) : 550);
-    const width = numberOrNull(detector && (detector.collection_width_nm ?? detector.bandwidth_nm ?? detector.width_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? (parsed.max - parsed.min) : 40);
+    const center = numberOrNull(detector && (detector.collection_center_nm ?? detector.wavelength_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? ((parsed.min + parsed.max) / 2) : 550);
+    const width = numberOrNull(detector && (detector.collection_width_nm ?? detector.width_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? (parsed.max - parsed.min) : 40);
     const halfWidth = Math.max(2, width / 2);
     return { min: center - halfWidth, max: center + halfWidth };
   }
