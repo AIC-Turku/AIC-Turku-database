@@ -302,17 +302,11 @@ hardware:
         name: CYR71010
         product_code: '11525416'
         component_type: filter_cube
-        bands:
-        - center_nm: 473
-          width_nm: 22
-        - center_nm: 539
-          width_nm: 24
-        - center_nm: 641
-          width_nm: 78
-        - center_nm: 810
-          width_nm: 80
         notes: 'Quad-band. Excitation: 436/28, 506/21, 578/24, 730/40 nm. Dichroic Cutoffs: 459, 523, 598, 763 nm.'
         # Bands transcribed from existing notes. Dichroic transmission/reflection bands still need confirmation.
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm: [459, 523, 598, 763]
         excitation_filter:
           component_type: multiband_bandpass
           bands:
@@ -339,17 +333,11 @@ hardware:
         name: DFT51010
         product_code: '11525418'
         component_type: filter_cube
-        bands:
-        - center_nm: 435
-          width_nm: 30
-        - center_nm: 519
-          width_nm: 25
-        - center_nm: 594
-          width_nm: 32
-        - center_nm: 695
-          width_nm: 58
         notes: 'Quad-band. Excitation: 391/32, 479/33, 554/24, 638/31 nm. Dichroic Cutoffs: 415, 500, 572, 660 nm.'
         # Bands transcribed from existing notes. Dichroic transmission/reflection bands still need confirmation.
+        dichroic:
+          component_type: multiband_dichroic
+          cutoffs_nm: [415, 500, 572, 660]
         excitation_filter:
           component_type: multiband_bandpass
           bands:
@@ -375,9 +363,6 @@ hardware:
       Pos_3:
         name: CY3
         component_type: filter_cube
-        bands:
-        - center_nm: 572
-          width_nm: 23
         notes: 'LED: 555. Excitation: 546/10 nm. Dichroic Cutoff: 556 nm.'
         excitation_filter:
           component_type: bandpass
@@ -393,9 +378,6 @@ hardware:
       Pos_4:
         name: A594
         component_type: filter_cube
-        bands:
-        - center_nm: 630
-          width_nm: 30
         notes: 'LED: 575. Excitation: 592/21 nm. Dichroic Cutoff: 610 nm.'
         excitation_filter:
           component_type: bandpass
@@ -472,6 +454,7 @@ light_paths:
   - source_id: led_8_7
   - source_id: led_8_8
   - optical_path_element_id: filter_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: filter_turret
   - optical_path_element_id: standalone_emission_wheel
@@ -492,6 +475,7 @@ light_paths:
   - widefield_fluorescence
 - id: transmitted_light
   illumination_sequence: []
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port_selector
   - branches:

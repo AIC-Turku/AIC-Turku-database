@@ -330,6 +330,21 @@
     return (Array.isArray(rows) ? rows : []).filter((row) => row && typeof row === 'object');
   }
 
+  // A stage mechanism lists its positions once; its selector options are the
+  // same positions, each as its own copy.
+  function withPositionOptions(mechanism) {
+    if (Array.isArray(mechanism.options)) return mechanism;
+    const positions = Array.isArray(mechanism.positions) ? mechanism.positions : Object.values(mechanism.positions || {});
+    return {
+      ...mechanism,
+      options: positions.map((position) => ({
+        slot: position.slot,
+        display_label: position.display_label,
+        value: JSON.parse(JSON.stringify(position)),
+      })),
+    };
+  }
+
   function virtualMicroscopeProjection(payload, runtimeProjection) {
     if (runtimeProjection && typeof runtimeProjection === 'object') return runtimeProjection;
     const projections = payload && payload.projections && typeof payload.projections === 'object' ? payload.projections : {};
@@ -617,8 +632,6 @@
           explicitSourceIds,
           explicitEndpointIds,
           explicitElementIds,
-          illuminationTraversal: Array.isArray(route.illumination_traversal) ? route.illumination_traversal.map((step) => ({ ...step })) : [],
-          detectionTraversal: Array.isArray(route.detection_traversal) ? route.detection_traversal.map((step) => ({ ...step })) : [],
         };
       });
 
@@ -685,7 +698,7 @@
 
     if (projectionStages) {
       stageRoles.forEach((stageRole) => {
-        out[stageRole] = canonicalElements(projectionStages[stageRole]).map((mechanism) => enrichMechanism(mechanism, stageRole));
+        out[stageRole] = canonicalElements(projectionStages[stageRole]).map((mechanism) => enrichMechanism(withPositionOptions(mechanism), stageRole));
       });
     } else {
       canonicalElements(payload && payload.optical_path_elements).forEach((element) => {
@@ -940,7 +953,7 @@
         ? payload.hardware_index_map
         : {},
       routeHardwareUsage: Array.isArray(payload.route_hardware_usage) ? payload.route_hardware_usage : [],
-      normalizedEndpoints: Array.isArray(payload.normalized_endpoints || payload.endpoints) ? (payload.normalized_endpoints || payload.endpoints) : [],
+      normalizedEndpoints: Array.isArray(payload.endpoints) ? payload.endpoints : [],
       opticalPathElements: canonicalElements(payload.optical_path_elements),
       authoritativeTopologyContract: {
         routes: 'routeTopology.routes',
@@ -1705,12 +1718,7 @@
       return reflected.map((value) => 1 - clamp(value, 0, 1));
     }
 
-    // Generic bands array (used by multiband_dichroic YAML definitions that
-    // store transmission windows in the common "bands" field).
-    const genericBandMasks = normalizedBandMasks(grid, component && component.bands);
-    if (genericBandMasks.length) return sumMasks(genericBandMasks, grid);
-
-    throw new Error('[VM] dichroicTransmitMask: parser op missing required dichroic spectral data (transmission_bands, reflection_bands, bands, or cut_on_nm)');
+    throw new Error('[VM] dichroicTransmitMask: parser op missing required dichroic spectral data (transmission_bands, reflection_bands, or cut_on_nm)');
   }
 
   /**
@@ -2025,11 +2033,9 @@
     const className = detector && detector.detector_class ? detector.detector_class : detectorClass(detector && (detector.kind || detector.endpoint_type));
     const explicitMin = firstDefinedNumber(
       detector && detector.collection_min_nm,
-      detector && detector.min_nm,
     );
     const explicitMax = firstDefinedNumber(
       detector && detector.collection_max_nm,
-      detector && detector.max_nm,
     );
     if (explicitMin !== null && explicitMax !== null) {
       const low = Math.min(explicitMin, explicitMax);
@@ -2040,12 +2046,10 @@
     if (className === 'camera' || className === 'camera_port') return { min: null, max: null };
     const center = firstDefinedNumber(
       detector && detector.collection_center_nm,
-      detector && detector.channel_center_nm,
       detector && detector.wavelength_nm,
     );
     const width = firstDefinedNumber(
       detector && detector.collection_width_nm,
-      detector && detector.bandwidth_nm,
       detector && detector.width_nm,
     );
     if (center === null || width === null) return { min: null, max: null };

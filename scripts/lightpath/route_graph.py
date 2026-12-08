@@ -25,7 +25,6 @@ from scripts.lightpath.model import (
     _coerce_slot_key,
     _format_numeric,
     _normalize_endpoint_type,
-    _normalize_modalities,
     _normalize_routes,
     _resolve_cube_link_label,
     _resolve_route_label,
@@ -34,6 +33,7 @@ from scripts.lightpath.spectral_ops import (
     _build_details,
     _component_payload,
     _cube_spectral_ops,
+    spectral_ops_are_unsupported,
 )
 
 def _route_tags(selection: dict[str, Any]) -> set[str]:
@@ -184,14 +184,7 @@ def _resolve_position_candidate_payload(
         for link_key, linked_component in linked_components.items():
             component_payload[link_key] = linked_component
 
-        routes = _normalize_routes(
-            position.get("path")
-            or position.get("paths")
-            or position.get("route")
-            or position.get("routes")
-            or parent_element.get("path")
-            or parent_element.get("routes")
-        )
+        routes = _normalize_routes(position.get("routes") or parent_element.get("routes"))
         if routes:
             component_payload["routes"] = routes
             component_payload["path"] = routes[0]
@@ -201,6 +194,8 @@ def _resolve_position_candidate_payload(
             component_payload.setdefault("_unsupported_spectral_model", True)
 
         component_payload["spectral_ops"] = _cube_spectral_ops(component_payload)
+        if spectral_ops_are_unsupported(component_payload["spectral_ops"]):
+            component_payload["_unsupported_spectral_model"] = True
     else:
         component_payload = _component_payload(position, default_name=default_name)
 
@@ -495,7 +490,7 @@ def _component_inventory_class(component_type: str, row: dict[str, Any]) -> str:
     if component_type == "source":
         return "light_source"
     if component_type == "endpoint":
-        endpoint_type = _normalize_endpoint_type(row.get("endpoint_type") or row.get("type") or row.get("kind"))
+        endpoint_type = _normalize_endpoint_type(row.get("endpoint_type"))
         if endpoint_type == "eyepiece":
             return "eyepiece"
         if endpoint_type == "camera_port":
@@ -509,14 +504,14 @@ def _component_inventory_class(component_type: str, row: dict[str, Any]) -> str:
 
 def _component_display_label(component_type: str, row: dict[str, Any]) -> str:
     if component_type == "source":
-        wavelength = row.get("wavelength_nm") or row.get("wavelength")
+        wavelength = row.get("wavelength_nm")
         parts = []
         if wavelength not in (None, ""):
             parts.append(_format_numeric(wavelength) + " nm")
         parts.extend(
             part
             for part in (
-                _clean_string(row.get("kind") or row.get("type")),
+                _clean_string(row.get("kind")),
                 _clean_string(row.get("manufacturer")),
                 _clean_string(row.get("model")),
             )
@@ -621,7 +616,7 @@ def _build_hardware_inventory(
         if not component_id:
             continue
         inventory_id = _component_inventory_key(component_type, component_id)
-        modalities = _normalize_modalities(row.get("modalities") or row.get("path") or row.get("routes"))
+        modalities = _normalize_routes(row.get("routes"))
         item = {
             "id": inventory_id,
             "hardware_id": component_id,
@@ -679,13 +674,13 @@ def _resolve_graph_component(
         "display_number": inventory_item.get("display_number"),
         "inventory_display_number": inventory_item.get("display_number"),
         "inventory_identity": json.loads(json.dumps(inventory_item.get("inventory_identity") or {})),
-        "modalities": inventory_item.get("modalities") or _normalize_modalities(row.get("modalities") or row.get("path") or row.get("routes")),
+        "modalities": inventory_item.get("modalities") or _normalize_routes(row.get("routes")),
     }
     if component_type == "optical_path_element":
         resolved["stage_role"] = _clean_string(row.get("stage_role") or row.get("element_type")).lower()
-        resolved["element_type"] = _clean_string(row.get("element_type") or row.get("type"))
+        resolved["element_type"] = _clean_string(row.get("element_type"))
     if component_type == "endpoint":
-        resolved["endpoint_type"] = _normalize_endpoint_type(row.get("endpoint_type") or row.get("type") or row.get("kind"))
+        resolved["endpoint_type"] = _normalize_endpoint_type(row.get("endpoint_type"))
     if component_type == "source":
         resolved["role"] = _clean_string(row.get("role")).lower()
     return resolved
@@ -719,11 +714,7 @@ def _build_route_steps(
         if kind == "source":
             return "source"
         if kind == "endpoint":
-            endpoint_type = _normalize_endpoint_type(
-                entry.get("endpoint_type")
-                or entry.get("type")
-                or entry.get("kind")
-            )
+            endpoint_type = _normalize_endpoint_type(entry.get("endpoint_type"))
             return "detector" if endpoint_type == "detector" else "endpoint"
         if kind == "branch_block":
             return "routing_component"
@@ -789,11 +780,7 @@ def _build_route_steps(
                     )
                     continue
                 if seq_kind == "endpoint":
-                    endpoint_type = _normalize_endpoint_type(
-                        seq_step.get("endpoint_type")
-                        or seq_step.get("type")
-                        or seq_step.get("kind")
-                    )
+                    endpoint_type = _normalize_endpoint_type(seq_step.get("endpoint_type"))
                     step_kind = "detector" if endpoint_type == "detector" else "endpoint"
                     normalized.append(
                         {
@@ -858,7 +845,7 @@ def _build_route_steps(
                 "source_ref": deepcopy(inventory_item.get("source_ref")) if inventory_item else None,
                 "stage_role": entry.get("stage_role"),
                 "endpoint_type": entry.get("endpoint_type"),
-                "component_type": _clean_string(component_payload.get("component_type") or component_payload.get("type")).lower() or None,
+                "component_type": _clean_string(component_payload.get("component_type")).lower() or None,
                 "position_id": position_id,
                 "position_key": position_key,
                 "position_label": position_label,
@@ -1237,11 +1224,6 @@ def _build_route_sequences_and_graph(
     )
 
     route_type = _clean_identifier(route.get("route_type")) or _clean_identifier(route.get("id")) or ""
-    legacy_route_modalities = _normalize_modalities(
-        route.get("modalities")
-        or route.get("routes")
-        or route.get("path")
-    )
     route_steps, route_warnings = _build_route_steps(
         illumination_sequence,
         detection_sequence,
@@ -1266,8 +1248,6 @@ def _build_route_sequences_and_graph(
             "contrast_methods": list(route.get("contrast_methods") or []),
         },
         "illumination_mode": route_type or _clean_identifier(route.get("id")) or "",
-        "illumination_traversal": illumination_sequence,
-        "detection_traversal": detection_sequence,
         "graph_nodes": graph_nodes,
         "graph_edges": graph_edges,
         "route_steps": route_steps,
@@ -1282,15 +1262,80 @@ def _build_route_sequences_and_graph(
         "endpoints": list(usage["endpoint_inventory_ids"]),
         "hardware_inventory_ids": list(usage["hardware_inventory_ids"]),
         }
-    if legacy_route_modalities:
-        resolved_route["route_identity"]["_legacy_modalities"] = legacy_route_modalities
-        resolved_route["_legacy_route_modalities"] = legacy_route_modalities
-    resolved_route["graph_tree"] = {
-        "illumination": illumination_sequence,
-        "sample": {"node_id": sample_node_id, "label": "Objective / Sample Plane"},
-        "detection": detection_sequence,
-    }
     return resolved_route, usage
+
+
+def resolve_routes(
+    sources: list[dict[str, Any]],
+    elements: list[dict[str, Any]],
+    endpoints: list[dict[str, Any]],
+    raw_light_paths: list[Any],
+) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Number the hardware, resolve every route and record which routes use each item.
+
+    Returns the hardware inventory, its index map, the resolved light paths and
+    each route's hardware usage.
+    """
+    hardware_inventory, hardware_index_map = _build_hardware_inventory(
+        sources,
+        elements,
+        endpoints,
+    )
+
+    inventory_lookup = {
+        item["id"]: item
+        for item in hardware_inventory
+        if isinstance(item, dict) and item.get("id")
+    }
+    source_lookup = {
+        entry.get("id"): entry
+        for entry in sources
+        if isinstance(entry, dict) and entry.get("id")
+    }
+    element_lookup = {
+        entry.get("id"): entry
+        for entry in elements
+        if isinstance(entry, dict) and entry.get("id")
+    }
+    endpoint_lookup = {
+        entry.get("id"): entry
+        for entry in endpoints
+        if isinstance(entry, dict) and entry.get("id")
+    }
+
+    light_paths: list[dict[str, Any]] = []
+    route_hardware_usage: list[dict[str, Any]] = []
+
+    for route in raw_light_paths:
+        if not isinstance(route, dict):
+            continue
+
+        resolved_route, usage = _build_route_sequences_and_graph(
+            route,
+            source_lookup=source_lookup,
+            element_lookup=element_lookup,
+            endpoint_lookup=endpoint_lookup,
+            inventory_lookup=inventory_lookup,
+        )
+        light_paths.append(resolved_route)
+        route_hardware_usage.append(usage)
+
+    route_usage_by_inventory_id: dict[str, list[str]] = {}
+    for usage in route_hardware_usage:
+        route_id = _clean_string(usage.get("route_id"))
+        for inventory_id in usage.get("hardware_inventory_ids") or []:
+            route_usage_by_inventory_id.setdefault(inventory_id, [])
+            if route_id and route_id not in route_usage_by_inventory_id[inventory_id]:
+                route_usage_by_inventory_id[inventory_id].append(route_id)
+
+    for item in hardware_inventory:
+        inventory_id = item.get("id")
+        if inventory_id:
+            item["route_usage_summary"] = route_usage_by_inventory_id.get(
+                inventory_id,
+                [],
+            )
+    return hardware_inventory, hardware_index_map, light_paths, route_hardware_usage
 
 
 __all__ = [
@@ -1313,4 +1358,5 @@ __all__ = [
     "_resolve_graph_component",
     "_build_route_steps",
     "_build_route_sequences_and_graph",
+    "resolve_routes",
 ]

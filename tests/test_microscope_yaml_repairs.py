@@ -20,7 +20,7 @@ def position(name, stage, mechanism_id, index):
     payload = generate_virtual_microscope_payload(ledger(name))
     mechanisms = payload['projections']['virtual_microscope']['stages'][stage]
     mechanism = next(item for item in mechanisms if item['id'] == mechanism_id)
-    return mechanism['options'][index]['value']
+    return mechanism['positions'][index]
 
 
 def test_objective_working_distance_repairs_match_exact_identified_models():
@@ -196,7 +196,8 @@ def test_3i_widefield_semrock_spectra_are_not_reused_from_the_old_25_nm_placehol
     elements = {row['id']: row for row in record['hardware']['optical_path_elements']}
     dichroic = elements['widefield_dichroic']['positions']['Pos_1']
     emitter = elements['widefield_emission']['positions']['Pos_1']
-    assert [(b['center_nm'], b['width_nm']) for b in dichroic['bands']] == [
+    assert 'bands' not in dichroic  # on a dichroic, `bands` would not say transmitted or reflected
+    assert [(b['center_nm'], b['width_nm']) for b in dichroic['transmission_bands']] == [
         (440, 40), (520.5, 21), (606.5, 34), (699.5, 45),
     ]
     assert [(b['center_nm'], b['width_nm']) for b in emitter['bands']] == [
@@ -223,7 +224,6 @@ def test_named_zeiss_filter_sets_have_phase_specific_composite_ops(index, ex, di
 
 
 @pytest.mark.parametrize('name, mechanism, count', [
-    ('Leica Thunder.yaml', 'filter_turret', 2),
     ('xCELLigence RTCA eSight.yaml', 'internal_filter_turret', 3),
 ])
 def test_partial_cube_repairs_preserve_missing_dichroic_diagnostics(name, mechanism, count):
@@ -236,9 +236,24 @@ def test_partial_cube_repairs_preserve_missing_dichroic_diagnostics(name, mechan
     for index in range(count):
         cube = source['positions'][f'Pos_{index + 1}']
         assert cube['emission_filter']
+        assert cube['excitation_filter']  # the excitation range given in the notes
         assert 'dichroic' not in cube
-        if name != 'Leica Thunder.yaml':
-            assert 'excitation_filter' not in cube
+        assert 'bands' not in cube  # spectra live on the parts, not copied to the cube
+
+
+def test_cube_dichroic_recorded_only_by_edges_is_flagged_not_simulated():
+    # Leica Thunder cubes: the dichroic edges are recorded (cutoffs_nm), which does
+    # not say which side of each edge transmits, so the cube cannot be simulated.
+    source = next(item for item in ledger('Leica Thunder.yaml')['hardware']['optical_path_elements']
+                  if item['id'] == 'filter_turret')
+    for index in range(2):
+        cube = source['positions'][f'Pos_{index + 1}']
+        assert cube['excitation_filter'] and cube['emission_filter']
+        assert cube['dichroic']['cutoffs_nm']
+        pos = position('Leica Thunder.yaml', 'cube', 'filter_turret', index)
+        assert pos.get('_unsupported_spectral_model')
+        reasons = [op.get('unsupported_reason') or '' for op in pos['spectral_ops']['illumination']]
+        assert any('cutoffs_nm' in reason for reason in reasons)
 
 
 
@@ -263,3 +278,26 @@ def test_med_c_semrock_led_cubes_carry_their_catalogue_prescription(index, ex, d
 def test_remaining_zeiss_multiband_cubes_are_not_falsely_completed():
     for index in (2, 3):
         assert position('Zeiss TIRF.yaml', 'cube', 'epi_turret', index).get('_cube_incomplete')
+
+
+def test_filter_cube_spectra_live_only_on_its_parts():
+    # A cube-level `bands` or `cut_on_nm` copied the emission filter (or, alone,
+    # did not say which filter it belonged to). Spectra are recorded on the parts.
+    import glob
+    for path in glob.glob(str(Path(__file__).resolve().parents[1] / 'instruments' / '*.yaml')):
+        record = yaml.safe_load(Path(path).read_text(encoding='utf-8'))
+        for element in record['hardware'].get('optical_path_elements') or []:
+            for key, pos in (element.get('positions') or {}).items():
+                if isinstance(pos, dict) and pos.get('component_type') == 'filter_cube':
+                    assert 'bands' not in pos and 'cut_on_nm' not in pos, (path, element['id'], key)
+
+
+def test_axiozoom_filter_sets_carry_the_zeiss_prescription():
+    source = next(item for item in ledger('Zeiss AxioZoom V16.yaml')['hardware']['optical_path_elements']
+                  if item['id'] == 'epi_turret')
+    expected = {'Pos_2': (470, 495, 525), 'Pos_3': (560, 585, 630), 'Pos_4': (640, 660, 690)}
+    for key, (ex, ft, em) in expected.items():
+        cube = source['positions'][key]
+        assert cube['excitation_filter']['center_nm'] == ex
+        assert cube['dichroic']['cut_on_nm'] == ft
+        assert cube['emission_filter']['center_nm'] == em

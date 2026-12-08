@@ -134,6 +134,7 @@ light_paths:
   - source_id: multi_led_excitation
   - source_id: multi_led_excitation_2
   - source_id: multi_led_excitation_3
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port_selector
   - branches:

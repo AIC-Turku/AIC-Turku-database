@@ -266,6 +266,7 @@ light_paths:
   - source_id: 514_nm
   - source_id: 568_nm
   - source_id: 642_nm
+  sample: {}
   detection_sequence:
   - optical_path_element_id: omx_emission_filters
   - branches:

@@ -550,8 +550,43 @@ def build_methods_generator_instrument_export(
     return dto
 
 
+# What assets/javascripts/methods_generator_app.js reads from each instrument
+# record of instruments_data.json (None keeps the whole value); nothing else is
+# published there.
+_METHODS_PAGE_FIELDS: dict[str, Any] = {
+    "id": None,
+    "display_name": None,
+    "retired": None,
+    "hardware": {
+        "illumination_logic": None,
+        "magnification_changers": None,
+        "objectives": None,
+        "optical_modulators": None,
+        "optical_path": {"authoritative_route_contract": None, "hardware_inventory_renderables": None},
+        "scanner": None,
+    },
+    "modules": None,
+    "methods": None,
+    "methods_generation": None,
+    "software": None,
+    "runtime_selected_configuration": None,
+}
+
+
+def _pick(value: Any, fields: dict[str, Any] | None) -> Any:
+    if fields is None or not isinstance(value, dict):
+        return copy.deepcopy(value)
+    return {key: _pick(item, fields[key]) for key, item in value.items() if key in fields}
+
+
+def methods_page_record(dto: dict[str, Any]) -> dict[str, Any]:
+    """Keep only the parts of a methods export DTO that the Methods page reads."""
+    return _pick(dto, _METHODS_PAGE_FIELDS)
+
+
 __all__ = [
     "AcknowledgementConfigError",
+    "methods_page_record",
     "build_methods_generator_page_config",
     "build_plan_experiments_page_config",
     "build_methods_generator_instrument_export",

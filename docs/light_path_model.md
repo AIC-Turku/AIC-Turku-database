@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 110 schema rules in the `canonical_light_paths_v2` section
+Generated from 113 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -32,7 +32,7 @@ light_paths:
     detection_sequence: []
 ```
 
-The 10 fields the schema marks required are:
+The 11 fields the schema marks required are:
 
 - `hardware.sources`
 - `hardware.sources[].id`
@@ -41,6 +41,7 @@ The 10 fields the schema marks required are:
 - `hardware.optical_path_elements[].element_type`
 - `light_paths`
 - `light_paths[].id`
+- `light_paths[].sample`
 - `light_paths[].route_type`
 - `light_paths[].illumination_sequence`
 - `light_paths[].detection_sequence`
@@ -79,7 +80,6 @@ Installed illumination sources. The inventory `illumination_sequence[]` referenc
 | `hardware.sources[].tunable_min_nm` | optional | positive_number | — | 3 | Lower tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].tunable_max_nm` | optional | positive_number | — | 3 | Upper tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].simultaneous_lines_max` | optional | positive_number | — | 1 | Maximum simultaneously active lines for multi-line sources. |
-| `hardware.sources[].modalities` | optional | list of string | [`modalities`](../vocab/modalities.yaml) | 3 | Legacy compatibility modality hints for installed sources. Ordered light_paths and route_type remain authoritative. |
 | `hardware.sources[].notes` | optional | text | — | 102 | Free-text source notes for operational caveats. |
 | `hardware.sources[].url` | optional | url | — | 79 | Reference link only. |
 
@@ -92,6 +92,8 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements` | optional | list of object | — | 24 | Canonical optical mechanisms/components referenced by ordered light_paths traversal sequences. |
 | `hardware.optical_path_elements[].id` | required | slug | — | 60 | Stable identifier referenced by light_paths sequences. |
 | `hardware.optical_path_elements[].name` | optional | string | — | 60 | Human-readable element label for authoring clarity and consumer display. |
+| `hardware.optical_path_elements[].notes` | optional | text | — | 29 | Free-text provenance and caveats for the element. Not read by the simulator. |
+| `hardware.optical_path_elements[].url` | optional | url | — | — | Manufacturer page for the element. |
 | `hardware.optical_path_elements[].display_label` | optional | string | — | 10 | Optional alternate display label for UI-facing consumers. |
 | `hardware.optical_path_elements[].stage_role` | optional | string | [`optical_path_stage_roles`](../vocab/optical_path_stage_roles.yaml) | 60 | Descriptive grouping metadata for UI/runtime consumers. `light_paths` remain the sole canonical source of route topology, so stage_role should only be supplied when a stable stage grouping is genuinely useful. |
 | `hardware.optical_path_elements[].element_type` | required | string | [`optical_path_element_types`](../vocab/optical_path_element_types.yaml) | 60 | Canonical mechanism/selector/splitter type used for validator, DTO, and runtime handling. |
@@ -99,47 +101,50 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].selection_mode` | optional | string | [`selection_modes`](../vocab/selection_modes.yaml) | 26 | Inventory-level selector/splitter capability metadata. Canonical route branching now lives in light_paths sequence branch blocks. |
 | `hardware.optical_path_elements[].supported_branch_modes` | optional | list of string | [`branch_modes`](../vocab/branch_modes.yaml) | 23 | Inventory-level capability metadata describing which branch modes a selector/splitter can support. |
 | `hardware.optical_path_elements[].supported_branch_count` | optional | positive_number | — | 21 | Inventory-level capability metadata describing how many branches a selector/splitter can support. |
-| `hardware.optical_path_elements[].modalities` | optional | list of string | [`modalities`](../vocab/modalities.yaml) | — | Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative. |
 | `hardware.optical_path_elements[].positions` | optional | object | — | 37 | Position map for installed filter wheels, turrets, sliders, or cubes. |
 | `hardware.optical_path_elements[].positions{}.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 135 | Canonical optical component classifier for direct position payloads. |
+| `hardware.optical_path_elements[].positions{}.name` | optional | string | — | 101 | Label of the part in this position as staff and the acquisition software call it. |
+| `hardware.optical_path_elements[].positions{}.notes` | optional | text | — | 74 | Free-text provenance and caveats for the part. Not read by the simulator; spectra belong in the structured fields. |
+| `hardware.optical_path_elements[].positions{}.url` | optional | url | — | 2 | Manufacturer page for the part. |
+| `hardware.optical_path_elements[].positions{}.cutoffs_nm` | optional | list of positive_number | — | 2 | Edge wavelengths of a dichroic position, as printed in its name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits. Record transmission_bands or reflection_bands for the virtual microscope. |
 | `hardware.optical_path_elements[].positions{}.manufacturer` | optional | string | — | 31 | Structured provenance for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.model` | optional | string | — | 8 | Vendor-facing model/designation for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.product_code` | optional | string | — | 65 | Explicit catalog/SKU/reference code for direct position payloads when known. |
 | `hardware.optical_path_elements[].positions{}.compatible_source_ids` | optional | list of string | — | 26 | Explicit source-position compatibility when installation evidence identifies which authored sources use a mechanism position. This constrains choices without inferring compatibility from incomplete spectra. |
-| `hardware.optical_path_elements[].positions{}.bands` | optional | list of object | — | 94 | Explicit multiband pass windows for direct position payloads. |
-| `hardware.optical_path_elements[].positions{}.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 135 | Band center for direct multiband position payloads. |
-| `hardware.optical_path_elements[].positions{}.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 135 | Band width for direct multiband position payloads. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter` | optional | object | — | 35 | Explicit excitation-filter sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the excitation filter sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.center_nm` | optional | positive_number | — | 32 | Band center for bandpass-type excitation filters. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.width_nm` | optional | positive_number | — | 32 | Band width for bandpass-type excitation filters. |
+| `hardware.optical_path_elements[].positions{}.bands` | optional | list of object | — | 62 | Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there. |
+| `hardware.optical_path_elements[].positions{}.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 85 | Band center for direct multiband position payloads. |
+| `hardware.optical_path_elements[].positions{}.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 85 | Band width for direct multiband position payloads. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter` | optional | object | — | 41 | Explicit excitation-filter sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 41 | Canonical component classifier for the excitation filter sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.center_nm` | optional | positive_number | — | 38 | Band center for bandpass-type excitation filters. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.width_nm` | optional | positive_number | — | 38 | Band width for bandpass-type excitation filters. |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.bands` | optional | list of object | — | 3 | Explicit multiband pass windows for multiband excitation filters. |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 12 | Band center for multiband excitation filter sub-component. |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 12 | Band width for multiband excitation filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 35 | Explicit dichroic sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 32 | Single-edge dichroic cut-on wavelength. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | — | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
+| `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 43 | Explicit dichroic sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 43 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 36 | Single-edge dichroic cut-on wavelength. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 4 | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
 | `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands` | optional | list of object | — | 2 | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
 | `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 7 | Center of one transmission window. |
 | `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 7 | Full width of one transmission window. |
 | `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands` | optional | list of object | — | 1 | Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
 | `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]` is present | positive_number | — | 4 | Center of one reflection window. |
 | `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]` is present | positive_number | — | 4 | Full width of one reflection window. |
-| `hardware.optical_path_elements[].positions{}.transmission_bands` | optional | list of object | — | — | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
-| `hardware.optical_path_elements[].positions{}.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.transmission_bands[]` is present | positive_number | — | — | Center of one transmission window. |
-| `hardware.optical_path_elements[].positions{}.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.transmission_bands[]` is present | positive_number | — | — | Full width of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.transmission_bands` | optional | list of object | — | 3 | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
+| `hardware.optical_path_elements[].positions{}.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.transmission_bands[]` is present | positive_number | — | 11 | Center of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.transmission_bands[]` is present | positive_number | — | 11 | Full width of one transmission window. |
 | `hardware.optical_path_elements[].positions{}.reflection_bands` | optional | list of object | — | — | Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
 | `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.reflection_bands[]` is present | positive_number | — | — | Center of one reflection window. |
 | `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.reflection_bands[]` is present | positive_number | — | — | Full width of one reflection window. |
-| `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 38 | Explicit emission-filter sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 38 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 30 | Band center for bandpass-type emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.width_nm` | optional | positive_number | — | 30 | Band width for bandpass-type emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 44 | Explicit emission-filter sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 44 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 34 | Band center for bandpass-type emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.width_nm` | optional | positive_number | — | 34 | Band width for bandpass-type emission filters. |
 | `hardware.optical_path_elements[].positions{}.emission_filter.cut_on_nm` | optional | positive_number | — | 5 | Cut-on wavelength for longpass-type emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands` | optional | list of object | — | 3 | Explicit multiband pass windows for multiband emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 12 | Band center for multiband emission filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 12 | Band width for multiband emission filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands` | optional | list of object | — | 5 | Explicit multiband pass windows for multiband emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 18 | Band center for multiband emission filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 18 | Band width for multiband emission filter sub-component. |
 
 ### `hardware.eyepieces`
 
@@ -163,17 +168,6 @@ Explicit route terminals: detector, camera-port, and eyepiece endpoints. Normali
 | `hardware.endpoints[].id` | conditional — when `hardware.endpoints[]` is present | slug | — | 1 | Stable identifier for the explicit endpoint row. |
 | `hardware.endpoints[].endpoint_type` | conditional — when `hardware.endpoints[]` is present | string | [`endpoint_types`](../vocab/endpoint_types.yaml) | 1 | Canonical endpoint classifier for an explicit endpoint row. |
 
-### `hardware.detectors`
-
-Only the spectral-collection fields belong to the light-path contract; the rest of the detector record is defined in the `detectors` section.
-
-| Field | Status | Type | Vocabulary | In records | What it records |
-| --- | --- | --- | --- | --- | --- |
-| `hardware.detectors[].collection_min_nm` | optional | positive_number | — | 5 | Lower detector collection bound for spectral simulation. |
-| `hardware.detectors[].collection_max_nm` | optional | positive_number | — | 5 | Upper detector collection bound for spectral simulation. |
-| `hardware.detectors[].collection_center_nm` | optional | positive_number | — | — | Detector collection center for derived passband modeling. |
-| `hardware.detectors[].collection_width_nm` | optional | positive_number | — | — | Detector collection bandwidth for derived passband modeling. |
-
 ### `light_paths`
 
 The ordered route declarations. Each one is a single explicit traversable path through the inventory, and they are the topology truth: nothing downstream may reconstruct routing from anywhere else.
@@ -183,6 +177,9 @@ The ordered route declarations. Each one is a single explicit traversable path t
 | `light_paths` | required | list of object (min 1) | — | 24 | Canonical ordered YAML-first traversal definitions. These sequences are the authoritative topology contract. |
 | `light_paths[].id` | required | slug | — | 47 | Stable route identifier used by simulator, UI, and graph rendering. |
 | `light_paths[].name` | optional | string | — | 1 | Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type. |
+| `light_paths[].notes` | optional | text | — | 13 | Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator. |
+| `light_paths[].sample` | required | object | — | 47 | The sample plane between illumination_sequence and detection_sequence. The light passes the instrument's installed hardware.objectives[]; the block does not list them, and the objective in use is chosen at the microscope. |
+| `light_paths[].sample.notes` | optional | text | — | — | Free-text nuance about the sample plane, for example a route that uses only some of the objectives. |
 | `light_paths[].route_type` | required | string | [`optical_routes`](../vocab/optical_routes.yaml) | 46 | Controlled optical route family and canonical display-label key. Active dataflow expects light_paths[].id to match light_paths[].route_type. |
 | `light_paths[].imaging_modes` | optional | list of string | [`imaging_modes`](../vocab/imaging_modes.yaml) | 27 | Explicitly associates imaging methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.imaging_modes, must be compatible with route_type, and every declared imaging mode must be mapped to at least one path. |
 | `light_paths[].contrast_methods` | optional | list of string | [`contrast_methods`](../vocab/contrast_methods.yaml) | 20 | Explicitly associates contrast methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.contrast_methods, must be compatible with route_type, and every declared contrast method must be mapped to at least one path. |
@@ -248,21 +245,30 @@ an authored statement and is enforced.
 order is the physical fact being recorded; a consumer that treats either as a set
 has discarded the part that mattered.
 
-### `modalities` are validation aids, never topology
+### The sample sits between the two sequences
 
-`modalities` on `hardware.sources`, `hardware.optical_path_elements` or
-`hardware.endpoints` may be used to sanity-check route membership and to catch
-invalid route assignments. They must not be treated as the primary topology
-definition. Where sequence ordering and modality hints disagree, the ordered route
-declarations win and the disagreement is a validation finding.
+Each route records `sample: {}` between `illumination_sequence[]` and
+`detection_sequence[]`. The block lists no objectives: the light passes the
+instrument's installed `hardware.objectives[]`, and the one in use is chosen at
+the microscope. The parser lists their ids on the parsed route
+(`sample.objective_ids`) for reporting; the simulator does not model
+objectives, so its sample step is unchanged. A route without the block is
+reported as missing a required field.
 
-`light_paths[].modalities` is something else again: the pre-`route_type` spelling.
-The parser still reads it — it surfaces as `_legacy_route_modalities` and is used
-to attribute hardware to routes — and its presence suppresses
-`light_path_route_type_missing`. But a record still using it declares no route
-family, so no method can be mapped to that path and no tool can name the
-technique it implements.
+### Route membership is the sequences, nothing else
 
+A source, optical path element or endpoint belongs to a route because a
+`light_paths[]` sequence names it. Per-component route tags (`modalities`, `path`,
+`paths`, `route`, `routes` on `hardware.*` rows) are not part of the model: the
+validator rejects them (`authored_route_tag`) and the parser ignores them. The
+`routes` a payload row carries is computed from the sequences, so a component
+used by two routes lists both.
+
+`light_paths[].modalities` is something else again: the pre-`route_type` spelling
+of the route family. Its presence still suppresses `light_path_route_type_missing`,
+but the parser does not read it: a record still using it declares no route family,
+so no method can be mapped to that path and no tool can name the technique it
+implements.
 ### The fork belongs to the route, not to the hardware
 
 Branching is explicitly representable, but the fork is owned by `light_paths`:
@@ -349,7 +355,7 @@ invents no topology. `sources`, `optical_path_elements`, `endpoints` and
 `light_paths` are the authoritative contract; anything under `projections` is a
 derived adapter.
 
-Canonical DTO top-level keys (12):
+Canonical DTO top-level keys (11):
 
 - `dto_schema`
 - `endpoints`
@@ -357,7 +363,6 @@ Canonical DTO top-level keys (12):
 - `hardware_inventory`
 - `light_paths`
 - `metadata`
-- `normalized_endpoints`
 - `optical_path_elements`
 - `projections`
 - `route_hardware_usage`
@@ -366,21 +371,17 @@ Canonical DTO top-level keys (12):
 
 Per-route keys under `light_paths[]`:
 
-- `_legacy_route_modalities`
 - `authored_name`
 - `branch_blocks`
 - `contrast_methods`
 - `detection_sequence`
-- `detection_traversal`
 - `endpoints`
 - `graph_edges`
 - `graph_nodes`
-- `graph_tree`
 - `hardware_inventory_ids`
 - `id`
 - `illumination_mode`
 - `illumination_sequence`
-- `illumination_traversal`
 - `imaging_modes`
 - `name`
 - `readouts`
@@ -388,6 +389,7 @@ Per-route keys under `light_paths[]`:
 - `route_steps`
 - `route_type`
 - `route_warnings`
+- `sample`
 - `selected_execution`
 
 `metadata`:
@@ -414,14 +416,8 @@ Per-route keys under `light_paths[]`:
 
 `projections.virtual_microscope` — a derived runtime adapter, never topology truth:
 
-- `available_routes`
-- `default_route`
-- `detectors`
-- `light_sources`
-- `route_hardware_usage`
 - `splitters`
 - `stages`
-- `terminals`
 - `valid_paths`
 
 ### Dashboard view DTO
@@ -430,35 +426,15 @@ Per-route keys under `light_paths[]`:
 Methods generator, and the LLM export actually read. It wraps the canonical DTO
 and adds publication-ready labels and per-route renderables; it adds no topology.
 
-Top-level keys (27):
+Top-level keys (7):
 
 - `authoritative_route_contract`
-- `derived_projection_contract`
-- `dto_schema`
-- `endpoints`
 - `filters`
 - `hardware_index_map`
 - `hardware_inventory`
 - `hardware_inventory_renderables`
-- `light_paths`
-- `metadata`
-- `methods_route_options`
-- `methods_route_views`
-- `normalized_endpoints`
-- `optical_path_elements`
-- `primary_rendering_contract`
-- `projections`
-- `renderables`
-- `route_hardware_usage`
-- `route_renderables`
-- `routes`
-- `runtime_splitters`
 - `sections`
-- `simulation`
-- `sources`
 - `splitters`
-- `terminal_renderables`
-- `view_diagnostics`
 
 ## 6. What is not canonical
 
@@ -495,35 +471,21 @@ Both are the places where the model and the data have parted company.
 | --- | --- |
 | `hardware.endpoints[].display_label` | 1 |
 | `hardware.endpoints[].kind` | 1 |
-| `hardware.endpoints[].modalities` | 1 |
-| `hardware.endpoints[].path` | 1 |
-| `hardware.optical_path_elements[].notes` | 29 |
-| `hardware.optical_path_elements[].positions{}.cut_on_nm` | 11 |
-| `hardware.optical_path_elements[].positions{}.cutoffs_nm` | 2 |
-| `hardware.optical_path_elements[].positions{}.name` | 101 |
-| `hardware.optical_path_elements[].positions{}.notes` | 74 |
+| `hardware.optical_path_elements[].positions{}.cut_on_nm` | 6 |
+| `hardware.optical_path_elements[].positions{}.dichroic.name` | 6 |
 | `hardware.optical_path_elements[].positions{}.slot` | 5 |
-| `hardware.optical_path_elements[].positions{}.url` | 2 |
-| `hardware.sources[].path` | 3 |
-| `light_paths[].modalities` | 1 |
-| `light_paths[].notes` | 13 |
 
 Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`hardware.sources`, `hardware.optical_path_elements`, `hardware.eyepieces`, `hardware.endpoints`, `light_paths`).
 
 ### Defined but never authored
 
-- `hardware.optical_path_elements[].modalities`
-- `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm`
-- `hardware.optical_path_elements[].positions{}.transmission_bands`
-- `hardware.optical_path_elements[].positions{}.transmission_bands[].center_nm`
-- `hardware.optical_path_elements[].positions{}.transmission_bands[].width_nm`
+- `hardware.optical_path_elements[].url`
 - `hardware.optical_path_elements[].positions{}.reflection_bands`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm`
 - `hardware.eyepieces[].magnification`
 - `hardware.eyepieces[].field_number`
-- `hardware.detectors[].collection_center_nm`
-- `hardware.detectors[].collection_width_nm`
+- `light_paths[].sample.notes`
 
 ---
 

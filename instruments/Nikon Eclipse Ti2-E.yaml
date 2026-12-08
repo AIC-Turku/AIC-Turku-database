@@ -538,6 +538,7 @@ light_paths:
   - source_id: laser_561
   - source_id: laser_638
   - optical_path_element_id: upper_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: upper_turret
   - optical_path_element_id: trinocular_port
@@ -565,6 +566,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_illuminator
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:

@@ -7,7 +7,7 @@ import re
 
 from scripts.validation.events import YEAR_PATTERN
 from scripts.validation.model import InstrumentCompletenessReport, PolicyRule, ValidationIssue
-from scripts.lightpath.parse_canonical import canonicalize_light_path_model
+from scripts.lightpath.parse_canonical import _AUTHORED_ROUTE_TAG_KEYS, canonicalize_light_path_model
 from scripts.lightpath.validate_contract import validate_filter_cube_warnings, validate_light_path, validate_light_path_warnings
 from scripts.validation.io import _iter_yaml_files, _is_non_empty_string, _is_number, _load_yaml
 from scripts.validation.policy import (
@@ -380,6 +380,47 @@ def _append_product_code_redundancy_warnings(
                         _check_mapping(item, f"{node.path}[{index}]")
             elif isinstance(node.value, dict):
                 _check_mapping(node.value, node.path)
+
+
+_LEGACY_TOPOLOGY_HARDWARE_KEYS = frozenset({"light_path", "light_sources"})
+
+
+def _append_authored_route_tag_issues(
+    issues: list[ValidationIssue],
+    payload: dict[str, Any],
+    instrument_file: Path,
+) -> None:
+    """Reject per-component route tags: route membership comes from light_paths alone.
+
+    The parser ignores these keys, so without this check a tag would be dropped
+    silently instead of telling the author that it has no effect.
+    """
+    def _walk(node: Any, path: str) -> None:
+        if isinstance(node, list):
+            for index, item in enumerate(node):
+                _walk(item, f"{path}[{index}]")
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                if key in _AUTHORED_ROUTE_TAG_KEYS and isinstance(value, (str, list)):
+                    issues.append(ValidationIssue(
+                        code='authored_route_tag',
+                        path=f"{instrument_file.as_posix()}:{path}.{key}",
+                        message=(
+                            f"'{key}' tags a component with routes; route membership comes from "
+                            "light_paths[] sequences alone. Remove the tag and list the component "
+                            "in the light_paths that use it."
+                        ),
+                    ))
+                else:
+                    _walk(value, f"{path}.{key}")
+
+    hardware = payload.get("hardware")
+    if not isinstance(hardware, dict):
+        return
+    for key, value in hardware.items():
+        # Legacy trees keep their tags: the legacy import adapter reads them.
+        if key not in _LEGACY_TOPOLOGY_HARDWARE_KEYS:
+            _walk(value, f"hardware.{key}")
 
 
 def _append_light_path_route_warnings(
@@ -963,6 +1004,8 @@ def validate_instrument_ledgers(
                     (vocabulary.resolve_canonical('measurement_readouts' if axis == 'readouts' else axis if axis not in {'workflows','non_optical'} else ('workflow_tags' if axis=='workflows' else 'non_optical_capabilities'), value) or value)
                     for value in values if isinstance(value, str)
                 }
+
+        _append_authored_route_tag_issues(issues, payload, instrument_file)
 
         _append_light_path_route_warnings(
             warnings=warnings,

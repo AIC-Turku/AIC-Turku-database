@@ -478,11 +478,8 @@ def build_staff_validation_packet(
             {
                 "selected_execution",
                 "route_steps",
-                "illumination_traversal",
-                "detection_traversal",
                 "graph_nodes",
                 "graph_edges",
-                "graph_tree",
                 "branch_blocks",
                 "hardware_inventory_ids",
             }

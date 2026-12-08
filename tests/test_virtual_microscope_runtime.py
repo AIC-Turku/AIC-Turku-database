@@ -56,11 +56,10 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
     @staticmethod
     def _find_stage_option_value(stage_rows: list[dict], target_label: str) -> dict | None:
         for mechanism in stage_rows:
-            for option in mechanism.get("options") or []:
-                option_label = option.get("display_label") or ""
-                value = option.get("value") if isinstance(option.get("value"), dict) else {}
+            for value in mechanism.get("positions") or []:
+                option_label = value.get("display_label") or ""
                 value_label = value.get("display_label") or value.get("label") or value.get("name") or ""
-                slot = option.get("slot")
+                slot = value.get("slot")
                 candidate_labels = {
                     option_label,
                     value_label,
@@ -1671,9 +1670,8 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         result = self.run_node_json(
             f"""
             const payload = {payload_json};
-            // Access the WLL from the VM projection's light_sources options
-            const lsMechs = (payload.projections && payload.projections.virtual_microscope &&
-                              payload.projections.virtual_microscope.light_sources) || [];
+            // Access the WLL the way the page does: from the runtime's own source mechanisms
+            const lsMechs = rt.normalizeInstrumentPayload(payload).lightSources || [];
             let wllPos = null;
             for (const mech of lsMechs) {{
               for (const opt of (mech.options || [])) {{
@@ -1691,7 +1689,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
             const nonzeroWavelengths = grid.filter((nm, i) => spectrum[i] > 0.001);
             return {{
               kind: wllPos.kind,
-              spectralMode: wllPos.spectral_mode,
               tunableMin: wllPos.tunable_min_nm,
               tunableMax: wllPos.tunable_max_nm,
               spectrumBoundsMin: nonzeroWavelengths.length ? nonzeroWavelengths[0] : null,
@@ -1703,7 +1700,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         )
         self.assertNotIn("error", result, result.get("error", ""))
         self.assertEqual(result["kind"], "white_light_laser")
-        self.assertEqual(result["spectralMode"], "tunable_line")
         self.assertEqual(result["tunableMin"], 440)
         self.assertEqual(result["tunableMax"], 790)
         # Spectrum must be bounded within [440, 790]

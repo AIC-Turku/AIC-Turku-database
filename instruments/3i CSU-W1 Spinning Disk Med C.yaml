@@ -444,6 +444,7 @@ light_paths:
   - source_id: laserstack_640
   - optical_path_element_id: csu_w1_dichroic_slider
     position_id: Pos_1
+  sample: {}
   detection_sequence:
   - optical_path_element_id: csu_w1_dichroic_slider
     position_id: Pos_1
@@ -458,6 +459,7 @@ light_paths:
   illumination_sequence:
   - source_id: pe_300
   - optical_path_element_id: zeiss_widefield_fluorescence_positions
+  sample: {}
   detection_sequence:
   - optical_path_element_id: zeiss_widefield_fluorescence_positions
   - optical_path_element_id: trinocular_port_selector
@@ -482,6 +484,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: zeiss_vis_led
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port_selector
   - branches:

@@ -260,7 +260,6 @@ class ContractInvariantTests(unittest.TestCase):
         )
 
         runtime = ((payload.get("projections") or {}).get("virtual_microscope") or {})
-        self.assertEqual(runtime.get("terminals"), [])
         self.assertEqual(runtime.get("splitters", [])[0].get("branches", [])[0].get("target_ids"), [])
         self.assertTrue(payload.get("metadata", {}).get("graph_incomplete"))
 
@@ -291,7 +290,8 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertIn("hardware_inventory", payload)
         self.assertIn("hardware_index_map", payload)
         self.assertIn("route_hardware_usage", payload)
-        self.assertIn("normalized_endpoints", payload)
+        self.assertIn("endpoints", payload)
+        self.assertNotIn("normalized_endpoints", payload)
         self.assertEqual(payload["hardware_inventory"][0]["display_number"], 1)
         self.assertEqual(payload["route_hardware_usage"][0]["route_id"], "epi")
         self.assertTrue(payload["route_hardware_usage"][0]["hardware_inventory_ids"])
@@ -530,7 +530,7 @@ class ContractInvariantTests(unittest.TestCase):
                 "hardware_inventory": [],
                 "hardware_index_map": {},
                 "route_hardware_usage": [],
-                "normalized_endpoints": [],
+                "endpoints": [],
                 "optical_path_elements": [],
                 "splitters": [],
                 "stages": {},
@@ -725,27 +725,17 @@ class ContractInvariantTests(unittest.TestCase):
         """Alias fallback entries must still be emitted when a legacy alias value is actually present."""
         payload = {
             "hardware": {
-                "detectors": [
-                    {
-                        "id": "det1",
-                        "kind": "scmos",
-                        "pixel_size_um": 6.5,
-                        "channel_center_nm": 550,
-                        "bandwidth_nm": 100,
-                        "min_nm": 500,
-                        "max_nm": 600,
-                    }
+                "light_sources": [
+                    {"kind": "laser", "wavelength_nm": 488, "manufacturer": "Example"}
                 ]
             },
         }
         report = build_instrument_completeness_report(payload)
         alias_pairs = {(entry.get("alias"), entry.get("path")) for entry in report.alias_fallbacks}
         expected = {
-            ("hardware.detectors[].pixel_size_um", "hardware.detectors[].pixel_pitch_um"),
-            ("hardware.detectors[].channel_center_nm", "hardware.detectors[].collection_center_nm"),
-            ("hardware.detectors[].bandwidth_nm", "hardware.detectors[].collection_width_nm"),
-            ("hardware.detectors[].min_nm", "hardware.detectors[].collection_min_nm"),
-            ("hardware.detectors[].max_nm", "hardware.detectors[].collection_max_nm"),
+            ("hardware.light_sources[].kind", "hardware.sources[].kind"),
+            ("hardware.light_sources[].wavelength_nm", "hardware.sources[].wavelength_nm"),
+            ("hardware.light_sources[].manufacturer", "hardware.sources[].manufacturer"),
         }
         self.assertTrue(
             expected.issubset(alias_pairs),

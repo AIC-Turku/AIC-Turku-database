@@ -3,6 +3,7 @@ from pathlib import Path
 
 import yaml
 
+from scripts.lightpath.spectral_ops import _extract_dichroic_spectral_data
 from scripts.lightpath.vm_payload import generate_virtual_microscope_payload
 from scripts.lightpath.validate_contract import validate_light_path_warnings, validate_filter_cube_warnings
 
@@ -169,7 +170,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
                 runtime = _runtime_projection(payload)
                 stages = runtime.get("stages", {})
                 mechanism = stages[spec["stage_role"]][0]
-                value = mechanism["options"][0]["value"]
+                value = mechanism["positions"][0]
 
                 self.assertEqual(value["component_type"], component_type)
                 self.assertIn("spectral_ops", value)
@@ -209,7 +210,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
             "light_paths": [],
         }
         payload = generate_virtual_microscope_payload(instrument)
-        value = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        value = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(value.get("_cube_incomplete"))
         self.assertTrue(value.get("_unsupported_spectral_model"))
         self.assertEqual(
@@ -296,7 +297,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
         self.assertTrue(any("emission_filter" in w and "degraded" in w for w in warnings))
 
         payload = generate_virtual_microscope_payload(instrument)
-        value = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        value = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(value.get("_cube_incomplete"))
 
     def test_partial_filter_cube_missing_two_components_warns(self) -> None:
@@ -325,7 +326,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
         self.assertTrue(any("excitation_filter" in w and "dichroic" in w for w in warnings))
 
         payload = generate_virtual_microscope_payload(instrument)
-        value = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        value = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(value.get("_cube_incomplete"))
 
     def test_authored_complete_filter_cubes_in_repo_do_not_degrade(self) -> None:
@@ -346,7 +347,11 @@ class ParserComponentMatrixTests(unittest.TestCase):
                             continue
                         if str(cube_position.get("component_type") or "").lower() != "filter_cube":
                             continue
-                        if all(isinstance(cube_position.get(link_key), dict) for link_key in ("excitation_filter", "dichroic", "emission_filter")):
+                        # Complete means all three parts are present and the dichroic
+                        # records which bands it transmits or reflects; bare edges
+                        # (cutoffs_nm) are rightly reported as unsimulatable.
+                        if all(isinstance(cube_position.get(link_key), dict) for link_key in ("excitation_filter", "dichroic", "emission_filter")) \
+                                and _extract_dichroic_spectral_data(cube_position["dichroic"]):
                             authored_complete.add((mechanism_id, str(position_key)))
             if not authored_complete:
                 continue
@@ -356,8 +361,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
             parsed = {}
             for mechanism in cube_mechanisms:
                 mechanism_id = str(mechanism.get("id") or "")
-                for option in mechanism.get("options") or []:
-                    value = option.get("value") or {}
+                for value in mechanism.get("positions") or []:
                     parsed[(mechanism_id, str(value.get("position_key") or value.get("id") or ""))] = value
 
             for authored_key in authored_complete:
@@ -389,8 +393,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
                 cube_mechanisms = _runtime_projection(payload).get("stages", {}).get("cube", [])
                 self.assertTrue(len(cube_mechanisms) > 0, f"{filename} should have cube mechanisms")
                 for mechanism in cube_mechanisms:
-                    for option in mechanism.get("options") or []:
-                        value = option.get("value") or {}
+                    for value in mechanism.get("positions") or []:
                         if str(value.get("component_type", "")).lower() != "filter_cube":
                             continue
                         self.assertFalse(value.get("_cube_incomplete", False), f"Cube {value.get('label')} in {filename} should not be incomplete")
@@ -408,7 +411,8 @@ class ParserComponentMatrixTests(unittest.TestCase):
         still_degraded = [
             # 38 HE/43 HE are now documented; 76 HE/77 HE remain incomplete.
             ("Zeiss TIRF.yaml", 2),
-            ("Zeiss AxioZoom V16.yaml", 4),
+            # Sets 38 HE/45/50 now carry the Zeiss prescription; set 49's G 365 width is unpublished.
+            ("Zeiss AxioZoom V16.yaml", 1),
             ("xCELLigence RTCA eSight.yaml", 3),
             # Ti2-E: the TIRF cube has no recorded excitation passbands or in-cube emitter.
             ("Nikon Eclipse Ti2-E.yaml", 2),

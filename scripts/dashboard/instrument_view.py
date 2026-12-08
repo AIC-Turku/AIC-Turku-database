@@ -330,9 +330,8 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
     manufacturer = clean_text(det.get("manufacturer"))
     model = clean_text(det.get("model"))
     product_code = clean_text(det.get("product_code"))
-    kind_label = _vocab_display(vocabulary, "detector_kinds", det.get("kind") or det.get("type"))
-    route_label = _vocab_display(vocabulary, "optical_routes", det.get("path") or det.get("route"))
-    pixel_pitch = _fmt_num(det.get("pixel_pitch_um") or det.get("pixel_size_um"))
+    kind_label = _vocab_display(vocabulary, "detector_kinds", det.get("kind"))
+    pixel_pitch = _fmt_num(det.get("pixel_pitch_um"))
     sensor_format = clean_text(det.get("sensor_format_px"))
     binning = clean_text(det.get("binning"))
     bit_depth = _fmt_num(det.get("bit_depth"))
@@ -370,7 +369,6 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
     method_sentence = _append_quarep_specs(method_sentence, manufacturer, model, product_code)
     spec_lines = _spec_lines(
         ("Type", kind_label),
-        ("Optical route", route_label),
         ("Supports time gating", _bool_display(supports_time_gating) if supports_time_gating is not None else None),
         ("Default gating delay", f"`{gating_delay_ns} ns`" if gating_delay_ns else None),
         ("Default gate width", f"`{gate_width_ns} ns`" if gate_width_ns else None),
@@ -388,7 +386,6 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
         "display_label": display_label,
         "display_subtitle": kind_label,
         "kind_label": kind_label,
-        "route_label": route_label,
         "spec_lines": spec_lines,
         "method_sentence": method_sentence,
         "review_prompts": [
@@ -407,15 +404,14 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
 
     manufacturer = clean_text(src.get("manufacturer"))
     model = clean_text(src.get("model"))
-    kind_label = _vocab_display(vocabulary, "light_source_kinds", src.get("kind") or src.get("type"))
+    kind_label = _vocab_display(vocabulary, "light_source_kinds", src.get("kind"))
     role_label = _vocab_display(vocabulary, "light_source_roles", normalized_role)
     timing_mode_label = _vocab_display(vocabulary, "light_source_timing_modes", normalized_timing_mode)
-    route_label = _vocab_display(vocabulary, "optical_routes", src.get("path") or src.get("route"))
     pulse_width_ps = _fmt_num(src.get("pulse_width_ps"))
     repetition_rate_mhz = _fmt_num(src.get("repetition_rate_mhz"))
     depletion_targets_nm = [_fmt_num(item) for item in (src.get("depletion_targets_nm") or []) if _fmt_num(item)] if isinstance(src.get("depletion_targets_nm"), list) else []
-    wavelength = _fmt_num(src.get("wavelength_nm") or src.get("wavelength"))
-    wavelength_label = _format_wavelength_label(src.get("wavelength_nm") or src.get("wavelength"))
+    wavelength = _fmt_num(src.get("wavelength_nm"))
+    wavelength_label = _format_wavelength_label(src.get("wavelength_nm"))
     technology = clean_text(src.get("technology"))
     product_code = clean_text(src.get("product_code"))
     power = clean_text(src.get("power"))
@@ -466,7 +462,6 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
     spec_lines = _spec_lines(
         ("Type", kind_label),
         ("Role", role_label),
-        ("Optical route", route_label),
         ("Timing mode", timing_mode_label),
         ("Pulse width", f"`{pulse_width_ps} ps`" if pulse_width_ps else None),
         ("Repetition rate", f"`{repetition_rate_mhz} MHz`" if repetition_rate_mhz else None),
@@ -484,7 +479,6 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
         "kind_label": kind_label,
         "role_label": role_label,
         "timing_mode_label": timing_mode_label,
-        "route_label": route_label,
         "spec_lines": spec_lines,
         "method_sentence": method_sentence,
         "role": normalized_role,
@@ -781,9 +775,9 @@ def build_hardware_dto(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_d
         {
             **copy.deepcopy(endpoint),
             "display_label": clean_text(endpoint.get("display_label") or endpoint.get("channel_name") or endpoint.get("name") or endpoint.get("id")) or "Endpoint",
-            "display_subtitle": resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type") or endpoint.get("kind") or endpoint.get("type")), vocabulary) or "Endpoint",
+            "display_subtitle": resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type")), vocabulary) or "Endpoint",
             "spec_lines": _spec_lines(
-                ("Endpoint type", resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type") or endpoint.get("kind") or endpoint.get("type")), vocabulary)),
+                ("Endpoint type", resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type")), vocabulary)),
                 ("Source section", clean_text(endpoint.get("source_section"))),
                 ("Model", clean_text(endpoint.get("model"))),
                 ("Notes", clean_text(endpoint.get("notes"))),

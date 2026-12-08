@@ -92,6 +92,7 @@ light_paths:
 - id: confocal_point
   illumination_sequence:
   - source_id: source_1
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:
@@ -111,6 +112,7 @@ light_paths:
 - id: transmitted_light
   route_type: transmitted_light
   illumination_sequence: []
+  sample: {}
   detection_sequence: []
   contrast_methods:
   - transmitted_brightfield

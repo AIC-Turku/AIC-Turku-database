@@ -285,9 +285,6 @@ hardware:
         name: DAPI Ti2 32mm Cube SB LFOV
         product_code: MXR00714
         component_type: filter_cube
-        bands:
-        - center_nm: 447
-          width_nm: 60
         notes: 'For widefield imaging with D-LEDI. Excitation: 377/50 nm. Dichroic Cutoff: 409 nm.'
         excitation_filter:
           component_type: bandpass
@@ -304,9 +301,6 @@ hardware:
         name: FITC Ti2 32mm Cube SB LFOV
         product_code: MXR00716
         component_type: filter_cube
-        bands:
-        - center_nm: 525
-          width_nm: 50
         notes: 'Excitation: 470/40 nm. Dichroic Cutoff: 495 nm.'
         excitation_filter:
           component_type: bandpass
@@ -323,9 +317,6 @@ hardware:
         name: mCherry Ti2 32mm Cube SB LFOV
         product_code: MXR00719
         component_type: filter_cube
-        bands:
-        - center_nm: 630
-          width_nm: 75
         notes: 'Excitation: 560/40 nm. Dichroic Cutoff: 585 nm.'
         excitation_filter:
           component_type: bandpass
@@ -342,9 +333,6 @@ hardware:
         name: Cy5 Ti2 32mm Cube SB LFOV
         product_code: MXR00720
         component_type: filter_cube
-        bands:
-        - center_nm: 700
-          width_nm: 75
         notes: 'Excitation: 620/60 nm. Dichroic Cutoff: 660 nm.'
         excitation_filter:
           component_type: bandpass
@@ -401,7 +389,7 @@ hardware:
         name: Celesta-DA/FI/TR/Cy5/Cy7-A
         component_type: multiband_dichroic
         product_code: MXR00543
-        bands:
+        transmission_bands:
         - center_nm: 441
           width_nm: 36.1
         - center_nm: 511
@@ -417,7 +405,7 @@ hardware:
         name: Celesta CFP-YFP-A
         component_type: multiband_dichroic
         product_code: MXR00544
-        bands:
+        transmission_bands:
         - center_nm: 484
           width_nm: 25.9
         - center_nm: 561
@@ -539,6 +527,7 @@ light_paths:
   - source_id: celesta_7ch_7
   - optical_path_element_id: crest_excitation_wheel
   - optical_path_element_id: crest_dichroic_wheel
+  sample: {}
   detection_sequence:
   - optical_path_element_id: crest_dichroic_wheel
   - optical_path_element_id: crest_emission_wheel
@@ -566,6 +555,7 @@ light_paths:
   illumination_sequence:
   - source_id: d_ledi_fluorescence_led_illumination_system
   - optical_path_element_id: epi_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: epi_turret
   - optical_path_element_id: nikon_dia
@@ -591,6 +581,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: t12_d_lhled_led_lamp_house
+  sample: {}
   detection_sequence:
   - optical_path_element_id: nikon_dia
   - optical_path_element_id: trinocular_port

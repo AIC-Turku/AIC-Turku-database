@@ -174,14 +174,14 @@ hardware:
       tunable_min_nm: ""  # Source tunable minimum wavelength: Lower tunable wavelength bound for tunable or white-light sources.
       tunable_max_nm: ""  # Source tunable maximum wavelength: Upper tunable wavelength bound for tunable or white-light sources.
       simultaneous_lines_max: ""  # Source simultaneous line count: Maximum simultaneously active lines for multi-line sources.
-      modalities:  # Source modalities: Legacy compatibility modality hints for installed sources. Ordered light_paths and route_type remain authoritative. | Allowed values (canonical IDs): widefield_fluorescence, transmitted_brightfield, phase_contrast, differential_phase_contrast, polarized_light, dic, darkfield, confocal_point, confocal_spinning_disk, tirf, tirf_sim, light_sheet, multiphoton, shg, thg, optical_sectioning, sim, sted, resolft, smlm, spt, ism, flim, fcs, frap, photoactivation, fret, spectral_imaging, afm, impedance_cytometry, live_cell_imaging, reflected_brightfield, epi, confocal, transmitted
-        - ""
       notes: ""  # Source notes: Free-text source notes for operational caveats.
       url: ""  # Source URL: Reference link only.
   optical_path_elements:  # Optical path elements: Canonical optical mechanisms/components referenced by ordered light_paths traversal sequences.
     -
       id: ""  # Optical path element ID: Stable identifier referenced by light_paths sequences.
       name: ""  # Optical path element name: Human-readable element label for authoring clarity and consumer display.
+      notes: ""  # Optical path element notes: Free-text provenance and caveats for the element. Not read by the simulator.
+      url: ""  # Optical path element product page: Manufacturer page for the element.
       display_label: ""  # Optical path element display label: Optional alternate display label for UI-facing consumers.
       stage_role: ""  # Optical path element stage role: Descriptive grouping metadata for UI/runtime consumers. `light_paths` remain the sole canonical source of route topology, so stage_role should only be supplied when a stable stage grouping is genuinely useful. | Allowed values (canonical IDs): excitation, cube, dichroic, emission, analyzer, splitter
       element_type: ""  # Optical path element type: Canonical mechanism/selector/splitter type used for validator, DTO, and runtime handling. | Allowed values (canonical IDs): filter_wheel, slider, turret, fixed, tunable, spectral_slider, spectral_array, selector, splitter, emission_splitter, image_splitter, dual_view, quad_view
@@ -190,17 +190,20 @@ hardware:
       supported_branch_modes:  # Supported branch modes: Inventory-level capability metadata describing which branch modes a selector/splitter can support. | Allowed values (canonical IDs): transmitted, reflected, selected, passthrough
         - ""
       supported_branch_count: ""  # Supported branch count: Inventory-level capability metadata describing how many branches a selector/splitter can support.
-      modalities:  # Optical path element modalities: Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative. | Allowed values (canonical IDs): widefield_fluorescence, transmitted_brightfield, phase_contrast, differential_phase_contrast, polarized_light, dic, darkfield, confocal_point, confocal_spinning_disk, tirf, tirf_sim, light_sheet, multiphoton, shg, thg, optical_sectioning, sim, sted, resolft, smlm, spt, ism, flim, fcs, frap, photoactivation, fret, spectral_imaging, afm, impedance_cytometry, live_cell_imaging, reflected_brightfield, epi, confocal, transmitted
-        - ""
       positions:  # Optical path element positions: Position map for installed filter wheels, turrets, sliders, or cubes.
         Pos_1:
           component_type: ""  # Optical path position component type: Canonical optical component classifier for direct position payloads. | Allowed values (canonical IDs): bandpass, multiband_bandpass, longpass, shortpass, dichroic, multiband_dichroic, polychroic, notch, filter_cube, analyzer, empty, mirror, block, passthrough, neutral_density
+          name: ""  # Optical path position name: Label of the part in this position as staff and the acquisition software call it.
+          notes: ""  # Optical path position notes: Free-text provenance and caveats for the part. Not read by the simulator; spectra belong in the structured fields.
+          url: ""  # Optical path position product page: Manufacturer page for the part.
+          cutoffs_nm:  # Dichroic edge wavelengths (nm): Edge wavelengths of a dichroic position, as printed in its name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits. Record transmission_bands or reflection_bands for the virtual microscope.
+            - ""
           manufacturer: ""  # Optical path position manufacturer: Structured provenance for direct position payloads.
           model: ""  # Optical path position model: Vendor-facing model/designation for direct position payloads.
           product_code: ""  # Optical path position product code: Explicit catalog/SKU/reference code for direct position payloads when known.
           compatible_source_ids:  # Compatible source IDs: Explicit source-position compatibility when installation evidence identifies which authored sources use a mechanism position. This constrains choices without inferring compatibility from incomplete spectra.
             - ""
-          bands:  # Optical path position multiband array: Explicit multiband pass windows for direct position payloads.
+          bands:  # Optical path position multiband array: Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there.
             -
               center_nm: ""  # Optical path position band center (nm): Band center for direct multiband position payloads.
               width_nm: ""  # Optical path position band width (nm): Band width for direct multiband position payloads.
@@ -260,6 +263,9 @@ light_paths:  # Light paths: Canonical ordered YAML-first traversal definitions.
   -
     id: ""  # Light path ID: Stable route identifier used by simulator, UI, and graph rendering.
     name: ""  # Light path name: Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type.
+    notes: ""  # Light path notes: Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator.
+    sample:  # Sample: The sample plane between illumination_sequence and detection_sequence. The light passes the instrument's installed hardware.objectives[]; the block does not list them, and the objective in use is chosen at the microscope.
+      notes: ""  # Sample notes: Free-text nuance about the sample plane, for example a route that uses only some of the objectives.
     route_type: ""  # Light path route type: Controlled optical route family and canonical display-label key. Active dataflow expects light_paths[].id to match light_paths[].route_type. | Allowed values (canonical IDs): confocal_point, confocal_spinning_disk, widefield_fluorescence, reflected_light, transmitted_light, light_sheet, multiphoton
     imaging_modes:  # Light path imaging modes: Explicitly associates imaging methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.imaging_modes, must be compatible with route_type, and every declared imaging mode must be mapped to at least one path. | Allowed values (canonical IDs): confocal_point, confocal_spinning_disk, widefield_fluorescence, tirf, multiphoton, light_sheet, sim, sted, resolft, smlm, ism
       - ""

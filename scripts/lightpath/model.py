@@ -203,19 +203,6 @@ def _coerce_slot_key(value: Any) -> int | None:
     return None
 
 
-def _normalize_modalities(value: Any) -> list[str]:
-    """Normalize route/modality values into stable lowercase unique strings."""
-    items = value if isinstance(value, list) else [value]
-    modalities: list[str] = []
-
-    for item in items:
-        cleaned = _clean_string(item).lower()
-        if cleaned and cleaned not in modalities:
-            modalities.append(cleaned)
-
-    return modalities
-
-
 def _normalize_routes(value: Any) -> list[str]:
     """Normalize route/path values into stable lowercase unique strings."""
     candidates = value if isinstance(value, list) else [value]
@@ -371,7 +358,6 @@ __all__ = [
     "_clean_string",
     "_clean_identifier",
     "_coerce_slot_key",
-    "_normalize_modalities",
     "_normalize_routes",
     "_routes_overlap",
     "_modality_match",

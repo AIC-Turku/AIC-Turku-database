@@ -259,6 +259,56 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual([route["id"] for route in canonical["light_paths"]], ["confocal"])
         self.assertEqual(canonical["light_paths"][0]["illumination_sequence"][0], {"source_id": canonical["sources"][0]["id"]})
 
+    def test_legacy_import_reads_light_source_type_as_kind(self) -> None:
+        """Legacy light_sources[] spelled the kind as `type`; only the adapter translates it."""
+        canonical = import_legacy_light_path_model(
+            {"hardware": {"light_sources": [{"type": "laser", "wavelength_nm": 488, "path": "confocal"}]}}
+        )
+
+        source = canonical["sources"][0]
+        self.assertEqual(source["kind"], "laser")
+        self.assertNotIn("type", source)
+
+    def test_sample_block_passes_every_installed_objective(self) -> None:
+        """The sample block lists no objectives; the route passes the installed ones."""
+        model = canonicalize_light_path_model(
+            {
+                "hardware": {
+                    "sources": [{"id": "lamp", "kind": "halogen_lamp"}],
+                    "endpoints": [{"id": "cam", "endpoint_type": "camera_port"}],
+                    "objectives": [
+                        {"id": "2.5x_air", "is_installed": True},
+                        {"id": "63x_oil", "is_installed": True},
+                        {"id": "100x_oil", "is_installed": False},
+                    ],
+                },
+                "light_paths": [
+                    {
+                        "id": "transmitted",
+                        "illumination_sequence": [{"source_id": "lamp"}],
+                        "sample": {},
+                        "detection_sequence": [{"endpoint_id": "cam"}],
+                    },
+                    {
+                        "id": "unrecorded",
+                        "illumination_sequence": [{"source_id": "lamp"}],
+                        "detection_sequence": [{"endpoint_id": "cam"}],
+                    },
+                ],
+            }
+        )
+
+        recorded, unrecorded = model["light_paths"]
+        self.assertEqual(recorded["sample"], {"objective_ids": ["2.5x_air", "63x_oil"]})
+        self.assertNotIn("sample", unrecorded)
+
+    def test_every_route_in_the_repository_records_its_sample(self) -> None:
+        for path in sorted((Path(__file__).resolve().parents[1] / "instruments").rglob("*.yaml")):
+            record = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            for route in record.get("light_paths") or []:
+                with self.subTest(record=path.name, route=route.get("id")):
+                    self.assertIsInstance(route.get("sample"), dict)
+
     def test_authoritative_dto_keeps_runtime_projection_nested(self) -> None:
         payload = generate_virtual_microscope_payload(
             {
@@ -288,7 +338,8 @@ class LightPathParserTests(unittest.TestCase):
         self.assertIn("virtual_microscope", payload["projections"])
         self.assertIn("hardware_inventory", payload)
         self.assertIn("route_hardware_usage", payload)
-        self.assertIn("normalized_endpoints", payload)
+        self.assertIn("endpoints", payload)
+        self.assertNotIn("normalized_endpoints", payload)
 
     def test_authoritative_dto_builds_numbered_inventory_and_route_graph(self) -> None:
         payload = generate_virtual_microscope_payload(
@@ -491,13 +542,13 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(excitation["display_label"], "Exc 1")
         self.assertEqual(excitation["control_kind"], "dropdown")
         self.assertEqual(excitation["control_label"], "Exc 1")
-        self.assertEqual(excitation["options"][0]["display_label"], "Slot 1: 405/10")
+        self.assertEqual(excitation["positions"][0]["display_label"], "Slot 1: 405/10")
 
         cube = _runtime_projection(payload)["stages"]["cube"][0]
         self.assertEqual(cube["display_label"], "Cube 1")
         self.assertEqual(cube["control_kind"], "dropdown")
         self.assertEqual(cube["control_label"], "Cube 1")
-        self.assertEqual(cube["options"][0]["display_label"], "GFP Cube")
+        self.assertEqual(cube["positions"][0]["display_label"], "GFP Cube")
 
     def test_splitter_payload_is_derived_from_route_owned_branch_blocks(self) -> None:
         payload = generate_virtual_microscope_payload(
@@ -679,89 +730,6 @@ class LightPathParserTests(unittest.TestCase):
 
         self.assertTrue(any("does not match any declared detector or endpoint" in message for message in errors))
 
-    def test_light_source_metadata_is_preserved_for_runtime_simulation(self) -> None:
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "light_sources": [
-                        {
-                            "kind": "white_light_laser",
-                            "role": "depletion",
-                            "manufacturer": "Leica",
-                            "model": "WLL-STED",
-                            "tunable_min_nm": 440,
-                            "tunable_max_nm": 790,
-                            "width_nm": 2,
-                            "path": "confocal",
-                            "power": "20 mW",
-                            "timing_mode": "pulsed",
-                            "pulse_width_ps": 600,
-                            "repetition_rate_mhz": 80,
-                            "depletion_targets_nm": [640],
-                        }
-                    ],
-                    "light_path": {},
-                }
-            },
-            compatibility_mode=True,
-        )
-
-        source = _runtime_projection(payload)["light_sources"][0]["options"][0]["value"]
-        self.assertEqual(source["kind"], "white_light_laser")
-        self.assertEqual(source["role"], "depletion")
-        self.assertEqual(source["spectral_mode"], "tunable_line")
-        self.assertEqual(source["tunable_min_nm"], 440.0)
-        self.assertEqual(source["tunable_max_nm"], 790.0)
-        self.assertEqual(source["width_nm"], 2.0)
-        self.assertEqual(source["path"], "confocal")
-        self.assertEqual(source["timing_mode"], "pulsed")
-        self.assertEqual(source["pulse_width_ps"], 600.0)
-        self.assertEqual(source["repetition_rate_mhz"], 80.0)
-        self.assertEqual(source["depletion_targets_nm"], [640])
-        self.assertEqual(source["power_weight"], 20.0)
-
-    def test_detector_metadata_is_preserved_for_runtime_simulation(self) -> None:
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "detectors": [
-                        {
-                            "kind": "hyd",
-                            "manufacturer": "Leica",
-                            "model": "HyD S",
-                            "channel_name": "HyD1",
-                            "path": "confocal",
-                            "qe_peak_pct": 45,
-                            "supports_time_gating": True,
-                            "default_gating_delay_ns": 0.5,
-                            "default_gate_width_ns": 6,
-                            "collection_min_nm": 650,
-                            "collection_max_nm": 700,
-                            "channel_center_nm": 675,
-                            "bandwidth_nm": 50,
-                        }
-                    ],
-                    "light_path": {},
-                }
-            },
-            compatibility_mode=True,
-        )
-
-        detector = _runtime_projection(payload)["detectors"][0]["options"][0]["value"]
-        self.assertEqual(detector["kind"], "hyd")
-        self.assertEqual(detector["detector_class"], "hybrid")
-        self.assertEqual(detector["channel_name"], "HyD1")
-        self.assertEqual(detector["path"], "confocal")
-        self.assertEqual(detector["qe_peak_pct"], 45.0)
-        self.assertTrue(detector["supports_time_gating"])
-        self.assertEqual(detector["default_gating_delay_ns"], 0.5)
-        self.assertEqual(detector["default_gate_width_ns"], 6.0)
-        self.assertEqual(detector["collection_min_nm"], 650.0)
-        self.assertEqual(detector["collection_max_nm"], 700.0)
-        self.assertEqual(detector["channel_center_nm"], 675.0)
-        self.assertEqual(detector["bandwidth_nm"], 50.0)
-        self.assertNotIn("default_gain", detector)
-
     def test_runtime_projection_uses_unified_endpoint_inventory_for_terminals_and_detectors(self) -> None:
         payload = generate_virtual_microscope_payload(
             {
@@ -786,8 +754,8 @@ class LightPathParserTests(unittest.TestCase):
 
         runtime = _runtime_projection(payload)
         self.assertEqual([row["id"] for row in payload["endpoints"]], ["detector_1", "eyepieces"])
-        self.assertEqual([row["terminal_id"] for row in runtime["terminals"]], ["detector_1", "eyepieces"])
-        self.assertEqual(runtime["detectors"][0]["id"], "detector_1")
+        self.assertNotIn("terminals", runtime)
+        self.assertNotIn("detectors", runtime)
 
     def test_duplicate_endpoint_ids_across_endpoint_capable_inventories_raise_validation_error(self) -> None:
         errors = validate_light_path(
@@ -1372,101 +1340,10 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertEqual(cube["excitation_filter"]["center_nm"], 550.0)
         self.assertEqual(cube["dichroic"]["cutoffs_nm"], [570.0])
         self.assertEqual(cube["emission_filter"]["center_nm"], 605.0)
-
-    def test_filter_cube_single_band_synthesizes_bandpass_emission_filter(self) -> None:
-        """filter_cube positions with a single band should produce a bandpass emission_filter."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "CY3 Cube",
-                                    "component_type": "filter_cube",
-                                    "bands": [{"center_nm": 605, "width_nm": 70}],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube_options = _runtime_projection(payload)["stages"]["cube"][0]["options"]
-        cube = cube_options[0]["value"]
-        self.assertIn("emission_filter", cube["linked_components"])
-        ef = cube["emission_filter"]
-        self.assertEqual(ef["component_type"], "bandpass")
-        self.assertEqual(ef["center_nm"], 605.0)
-        self.assertEqual(ef["width_nm"], 70.0)
-
-    def test_filter_cube_multiband_synthesizes_multiband_bandpass_emission_filter(self) -> None:
-        """filter_cube positions with multiple bands should produce a multiband_bandpass emission_filter."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "Triple Band Cube",
-                                    "component_type": "filter_cube",
-                                    "bands": [
-                                        {"center_nm": 459, "width_nm": 25},
-                                        {"center_nm": 525, "width_nm": 30},
-                                        {"center_nm": 608, "width_nm": 30},
-                                    ],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        ef = cube["emission_filter"]
-        self.assertEqual(ef["component_type"], "multiband_bandpass")
-        self.assertEqual(len(ef["bands"]), 3)
-        self.assertEqual(ef["bands"][0]["center_nm"], 459.0)
-        self.assertEqual(ef["bands"][1]["center_nm"], 525.0)
-        self.assertEqual(ef["bands"][2]["center_nm"], 608.0)
-
-    def test_filter_cube_longpass_synthesizes_longpass_emission_filter(self) -> None:
-        """filter_cube positions with cut_on_nm list produce a longpass emission_filter."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "DAPI Cube",
-                                    "component_type": "filter_cube",
-                                    "cut_on_nm": [425],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        ef = cube["emission_filter"]
-        self.assertEqual(ef["component_type"], "longpass")
-        self.assertEqual(ef["cut_on_nm"], 425.0)
 
     def test_filter_cube_with_explicit_linked_components_keeps_them(self) -> None:
         """filter_cube should not override explicit linked_components."""
@@ -1490,97 +1367,45 @@ class LightPathParserTests(unittest.TestCase):
                 }
             }
         )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertEqual(cube["excitation_filter"]["center_nm"], 550.0)
         self.assertEqual(cube["emission_filter"]["center_nm"], 605.0)
 
-    def test_flattened_cube_synthesizes_dichroic_from_emission_band(self) -> None:
-        """Flattened filter_cube should synthesize a dichroic estimated from the emission band edge."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "GFP Cube",
-                                    "component_type": "filter_cube",
-                                    "bands": [{"center_nm": 525, "width_nm": 50}],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        self.assertIn("dichroic", cube["linked_components"])
-        di = cube["dichroic"]
-        self.assertEqual(di["component_type"], "dichroic")
-        # Dichroic cut-on: (525 - 50/2) - 20 = 480.0
-        self.assertEqual(di["cut_on_nm"], 480.0)
+    def test_flattened_cube_builds_no_filters_from_unlabelled_spectra(self) -> None:
+        """A cube's top-level bands or cut-on do not say which filter they belong to.
 
-    def test_flattened_cube_multiband_dichroic_uses_lowest_band_edge(self) -> None:
-        """Multiband flattened cube dichroic should use lowest emission band edge."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "Triple Band",
-                                    "component_type": "filter_cube",
-                                    "bands": [
-                                        {"center_nm": 459, "width_nm": 25},
-                                        {"center_nm": 525, "width_nm": 30},
-                                        {"center_nm": 608, "width_nm": 30},
-                                    ],
+        The parser used to read them as the emission filter and place a dichroic
+        ~20 nm below them. That invented a dichroic the record never mentions; the
+        cube is now reported as incomplete instead.
+        """
+        for spectra in (
+            {"bands": [{"center_nm": 605, "width_nm": 70}]},
+            {"bands": [{"center_nm": 460, "width_nm": 50}, {"center_nm": 605, "width_nm": 70}]},
+            {"cut_on_nm": [515]},
+            {},
+        ):
+            with self.subTest(spectra=spectra):
+                payload = generate_virtual_microscope_payload(
+                    {
+                        "hardware": {
+                            "optical_path_elements": [
+                                {
+                                    "id": "cube_turret",
+                                    "stage_role": "cube",
+                                    "element_type": "turret",
+                                    "positions": {
+                                        "Pos_1": {"name": "Cube", "component_type": "filter_cube", **spectra},
+                                    },
                                 }
-                            },
+                            ],
                         }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        di = cube["dichroic"]
-        # Lowest band edge: 459 - 25/2 = 446.5, dichroic = 446.5 - 20 = 426.5
-        self.assertEqual(di["cut_on_nm"], 426.5)
-
-    def test_flattened_cube_longpass_dichroic_estimate(self) -> None:
-        """Longpass flattened cube should also get a synthesized dichroic."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "DAPI LP",
-                                    "component_type": "filter_cube",
-                                    "cut_on_nm": [425],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        di = cube["dichroic"]
-        self.assertEqual(di["component_type"], "dichroic")
-        # Dichroic: 425 - 20 = 405.0
-        self.assertEqual(di["cut_on_nm"], 405.0)
+                    }
+                )
+                cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
+                self.assertEqual(cube["linked_components"], {})
+                self.assertIsNone(cube.get("dichroic"))
+                self.assertIsNone(cube.get("emission_filter"))
+                self.assertTrue(cube.get("_cube_incomplete"))
 
     def test_flattened_cube_flagged_incomplete_without_excitation(self) -> None:
         """Flattened cubes without excitation data should be flagged _cube_incomplete."""
@@ -1604,7 +1429,7 @@ class LightPathParserTests(unittest.TestCase):
                 }
             }
         )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(cube.get("_cube_incomplete"), "Flattened cube without excitation should be flagged incomplete")
         self.assertTrue(cube.get("_unsupported_spectral_model"), "Flattened incomplete cube should be marked unsupported")
         self.assertEqual(cube["spectral_ops"]["illumination"][0].get("unsupported_reason"), "filter_cube_incomplete_reconstruction")
@@ -1633,7 +1458,7 @@ class LightPathParserTests(unittest.TestCase):
                 }
             }
         )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertFalse(cube.get("_cube_incomplete", False), "Explicit cube should not be flagged incomplete")
         self.assertFalse(cube.get("_unsupported_spectral_model", False), "Explicit cube should remain supported")
 
@@ -1650,7 +1475,7 @@ class LightPathParserTests(unittest.TestCase):
                             "Pos_1": {
                                 "name": "FITC Cube",
                                 "component_type": "filter_cube",
-                                "excitation_filter": {"center_nm": 470, "width_nm": 40},
+                                "excitation_filter": {"component_type": "bandpass", "center_nm": 470, "width_nm": 40},
                                 "dichroic": {"component_type": "dichroic", "cut_on_nm": 495},
                                 "emission_filter": {"component_type": "longpass", "cut_on_nm": 510},
                             }
@@ -1814,7 +1639,7 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        dichroic = _runtime_projection(payload)["stages"]["dichroic"][0]["options"][0]["value"]
+        dichroic = _runtime_projection(payload)["stages"]["dichroic"][0]["positions"][0]
         self.assertEqual(dichroic["transmission_bands"], [{"center_nm": 520.0, "width_nm": 30.0}])
         self.assertEqual(dichroic["reflection_bands"], [{"center_nm": 450.0, "width_nm": 40.0}])
         self.assertEqual(dichroic["label"], "Dichroic T[520/30] | R[450/40]")
@@ -1884,7 +1709,7 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        dichroic = _runtime_projection(payload)["stages"]["dichroic"][0]["options"][0]["value"]
+        dichroic = _runtime_projection(payload)["stages"]["dichroic"][0]["positions"][0]
         self.assertIn({"center_nm": 521.0, "width_nm": 25.0}, dichroic["transmission_bands"])
         self.assertIn("521/25", dichroic["label"])
 
@@ -1970,8 +1795,8 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        self.assertEqual([entry["id"] for entry in _runtime_projection(payload)["available_routes"]], ["confocal", "epi"])
-        self.assertEqual(_runtime_projection(payload)["default_route"], "confocal")
+        self.assertEqual([entry["id"] for entry in payload["simulation"]["route_catalog"]], ["confocal", "epi"])
+        self.assertEqual(payload["simulation"]["default_route"], "confocal")
         self.assertGreaterEqual(len(_runtime_projection(payload)["valid_paths"]), 1)
 
 
@@ -1988,24 +1813,7 @@ class LightPathParserTests(unittest.TestCase):
             include_inferred_terminals=False,
         )
 
-        self.assertEqual(_runtime_projection(payload)["terminals"], [])
         self.assertTrue(payload["metadata"].get("graph_incomplete"))
-
-    def test_source_position_role_stays_missing_when_yaml_role_is_missing(self) -> None:
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "light_sources": [
-                        {"kind": "halogen_lamp", "path": "transmitted", "name": "Lamp"},
-                    ]
-                }
-            },
-            compatibility_mode=True,
-        )
-
-        source = _runtime_projection(payload)["light_sources"][0]["options"][0]["value"]
-        self.assertEqual(source.get("role"), "")
-        self.assertEqual(source.get("simulator_inferred_role"), "transmitted_illumination")
 
     def test_product_code_is_not_backfilled_from_model_or_name(self) -> None:
         payload = generate_virtual_microscope_payload(
@@ -2021,13 +1829,9 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        source = _runtime_projection(payload)["light_sources"][0]["options"][0]["value"]
-        detector = _runtime_projection(payload)["detectors"][0]["options"][0]["value"]
-        endpoint = next(row for row in _runtime_projection(payload)["terminals"] if row.get("terminal_id") == "ep_1")
-
-        self.assertIsNone(source.get("product_code"))
-        self.assertIsNone(detector.get("product_code"))
-        self.assertIsNone(endpoint.get("product_code"))
+        self.assertTrue(payload["sources"] and payload["endpoints"])
+        for row in [*payload["sources"], *payload["endpoints"]]:
+            self.assertIsNone(row.get("product_code"))
 
     def test_detector_manufacturer_is_not_backfilled_from_name(self) -> None:
         payload = generate_virtual_microscope_payload(
@@ -2040,14 +1844,13 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        detector = _runtime_projection(payload)["detectors"][0]["options"][0]["value"]
-        self.assertIsNone(detector.get("manufacturer"))
+        self.assertIsNone(payload["endpoints"][0].get("manufacturer"))
 
-    def test_infer_transmitted_light_source_role_from_path_and_kind(self) -> None:
+    def test_infer_transmitted_light_source_role_from_routes_and_kind(self) -> None:
         self.assertEqual(
             infer_light_source_role({
                 "kind": "halogen_lamp",
-                "path": "transmitted",
+                "routes": ["transmitted"],
                 "notes": "Brightfield and DIC source",
             }),
             "transmitted_illumination",
@@ -2142,10 +1945,10 @@ class LightPathParserTests(unittest.TestCase):
                 compatibility_mode=True,
             )
             stages = _runtime_projection(payload).get("stages", {})
-            positions = stages.get("excitation", [{}])[0].get("options", [])
+            positions = stages.get("excitation", [{}])[0].get("positions", [])
             if not positions:
                 continue
-            render_kind = positions[0].get("value", {}).get("render_kind", "other")
+            render_kind = positions[0].get("render_kind", "other")
             self.assertEqual(
                 render_kind,
                 expected_non_other.get(comp_type, "other"),
@@ -2187,10 +1990,10 @@ class LightPathParserTests(unittest.TestCase):
         )
         stages = _runtime_projection(payload).get("stages", {})
         self.assertIn("analyzer", stages)
-        positions = stages["analyzer"][0].get("options", [])
+        positions = stages["analyzer"][0].get("positions", [])
         self.assertTrue(len(positions) > 0)
         self.assertTrue(
-            positions[0]["value"].get("_unsupported_spectral_model"),
+            positions[0].get("_unsupported_spectral_model"),
             "Analyzer positions should be flagged _unsupported_spectral_model",
         )
 
@@ -2209,10 +2012,10 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
         stages = _runtime_projection(payload).get("stages", {})
-        positions = stages.get("excitation", [{}])[0].get("options", [])
+        positions = stages.get("excitation", [{}])[0].get("positions", [])
         self.assertTrue(len(positions) > 0)
         self.assertFalse(
-            positions[0]["value"].get("_unsupported_spectral_model", False),
+            positions[0].get("_unsupported_spectral_model", False),
             "Bandpass should not have _unsupported_spectral_model flag",
         )
 
@@ -2269,9 +2072,9 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
         stages = _runtime_projection(payload).get("stages", {})
-        positions = stages.get("excitation", [{}])[0].get("options", [])
+        positions = stages.get("excitation", [{}])[0].get("positions", [])
         self.assertTrue(len(positions) >= 2)
-        position_keys = [p["value"].get("position_key") for p in positions]
+        position_keys = [p.get("position_key") for p in positions]
         self.assertIn("Pos_1", position_keys, "Original position key Pos_1 should be preserved")
         self.assertIn("Pos_2", position_keys, "Original position key Pos_2 should be preserved")
 
@@ -2298,9 +2101,9 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
         stages = _runtime_projection(payload).get("stages", {})
-        cube_positions = stages.get("cube", [{}])[0].get("options", [])
+        cube_positions = stages.get("cube", [{}])[0].get("positions", [])
         self.assertTrue(len(cube_positions) > 0)
-        position_keys = [p["value"].get("position_key") for p in cube_positions]
+        position_keys = [p.get("position_key") for p in cube_positions]
         self.assertIn("Pos_1", position_keys, "Original cube position key should be preserved")
 
     # ── spectral_ops contract tests ──────────────────────────────────────
@@ -2324,7 +2127,7 @@ class LightPathParserTests(unittest.TestCase):
             }
         )
         stages = _runtime_projection(payload).get("stages", {})
-        pos = stages["excitation"][0]["options"][0]["value"]
+        pos = stages["excitation"][0]["positions"][0]
         self.assertIn("spectral_ops", pos)
         ops = pos["spectral_ops"]
         self.assertIn("illumination", ops)
@@ -2352,7 +2155,7 @@ class LightPathParserTests(unittest.TestCase):
             }
         )
         stages = _runtime_projection(payload).get("stages", {})
-        pos = stages["dichroic"][0]["options"][0]["value"]
+        pos = stages["dichroic"][0]["positions"][0]
         ops = pos["spectral_ops"]
         self.assertEqual(ops["illumination"][0]["op"], "dichroic_reflect")
         self.assertEqual(ops["detection"][0]["op"], "dichroic_transmit")
@@ -2381,8 +2184,7 @@ class LightPathParserTests(unittest.TestCase):
             },
             compatibility_mode=True,
         )
-        cube_options = _runtime_projection(payload)["stages"]["cube"][0]["options"]
-        cube = cube_options[0]["value"]
+        cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         ops = cube["spectral_ops"]
         # Illumination: excitation_filter + dichroic_reflect
         self.assertTrue(len(ops["illumination"]) >= 2)
@@ -2414,7 +2216,7 @@ class LightPathParserTests(unittest.TestCase):
             }
         )
         stages = _runtime_projection(payload).get("stages", {})
-        pos = stages["analyzer"][0]["options"][0]["value"]
+        pos = stages["analyzer"][0]["positions"][0]
         ops = pos["spectral_ops"]
         self.assertEqual(ops["illumination"][0]["op"], "passthrough")
         self.assertIsNotNone(ops["illumination"][0].get("unsupported_reason"))
@@ -2438,7 +2240,7 @@ class LightPathParserTests(unittest.TestCase):
             }
         )
         stages = _runtime_projection(payload).get("stages", {})
-        pos = stages["excitation"][0]["options"][0]["value"]
+        pos = stages["excitation"][0]["positions"][0]
         ops = pos["spectral_ops"]
         self.assertIn("unsupported_reason", ops["illumination"][0])
 
@@ -2890,13 +2692,13 @@ class LightPathParserTests(unittest.TestCase):
         rfp = by_id["rfp_route"]
         wf = by_id["widefield_detection_only"]
 
-        self.assertEqual([step["id"] for step in gfp["illumination_traversal"] if step.get("kind") == "source"], ["src_488"])
-        self.assertEqual([step["id"] for step in rfp["illumination_traversal"] if step.get("kind") == "source"], ["src_561"])
-        self.assertEqual([step["id"] for step in wf["illumination_traversal"] if step.get("kind") == "source"], [])
+        self.assertEqual([step["component_id"] for step in gfp["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], ["src_488"])
+        self.assertEqual([step["component_id"] for step in rfp["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], ["src_561"])
+        self.assertEqual([step["component_id"] for step in wf["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], [])
 
-        self.assertEqual([step["id"] for step in gfp["detection_traversal"] if step.get("kind") == "endpoint"], ["cam_gfp"])
-        self.assertEqual([step["id"] for step in rfp["detection_traversal"] if step.get("kind") == "endpoint"], ["cam_rfp"])
-        self.assertEqual([step["id"] for step in wf["detection_traversal"] if step.get("kind") == "endpoint"], ["cam_wf"])
+        self.assertEqual([step["component_id"] for step in gfp["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_gfp"])
+        self.assertEqual([step["component_id"] for step in rfp["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_rfp"])
+        self.assertEqual([step["component_id"] for step in wf["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_wf"])
 
         gfp_selected = gfp["selected_execution"]["selected_route_steps"]
         rfp_selected = rfp["selected_execution"]["selected_route_steps"]
@@ -2913,49 +2715,6 @@ class LightPathParserTests(unittest.TestCase):
         self.assertIn("endpoint:cam_wf", usage_by_route["widefield_detection_only"]["hardware_inventory_ids"])
         self.assertNotIn("endpoint:cam_gfp", usage_by_route["widefield_detection_only"]["hardware_inventory_ids"])
 
-    def test_supported_light_source_kinds_are_normalized_and_keep_properties(self) -> None:
-        source_rows = [
-            {"id": "laser_1", "kind": "laser", "wavelength_nm": 488},
-            {"id": "wll_1", "kind": "WLL", "tunable_min_nm": 440, "tunable_max_nm": 730},
-            {"id": "led_1", "kind": "led", "wavelength_nm": 470, "width_nm": 30},
-            {"id": "arc_1", "kind": "arc_lamp"},
-            {"id": "hal_1", "kind": "halogen_lamp"},
-            {"id": "mp_1", "kind": "ti:sapphire", "tunable_min_nm": 700, "tunable_max_nm": 1040, "timing_mode": "pulsed", "pulse_width_ps": 120, "repetition_rate_mhz": 80},
-            {"id": "sc_1", "kind": "white supercontinuum laser", "tunable_min_nm": 420, "tunable_max_nm": 2400, "depletion_targets_nm": [592, 775], "power": "2 W"},
-        ]
-        payload = generate_virtual_microscope_payload({"hardware": {"sources": source_rows}})
-        positions = _runtime_projection(payload)["light_sources"][0]["positions"]
-        ordered = [positions[str(index + 1)] for index in range(len(source_rows))]
-        by_index = {source_rows[index]["id"]: ordered[index] for index in range(len(source_rows))}
-
-        self.assertEqual(by_index["laser_1"]["kind"], "laser")
-        self.assertEqual(by_index["laser_1"]["component_type"], "laser")
-        self.assertEqual(by_index["laser_1"]["spectral_mode"], "line")
-
-        self.assertEqual(by_index["wll_1"]["kind"], "white_light_laser")
-        self.assertEqual(by_index["wll_1"]["spectral_mode"], "tunable_line")
-        self.assertEqual(by_index["wll_1"]["tunable_min_nm"], 440.0)
-        self.assertEqual(by_index["wll_1"]["tunable_max_nm"], 730.0)
-
-        self.assertEqual(by_index["led_1"]["kind"], "led")
-        self.assertEqual(by_index["led_1"]["spectral_mode"], "band")
-
-        self.assertEqual(by_index["arc_1"]["kind"], "arc_lamp")
-        self.assertEqual(by_index["arc_1"]["spectral_mode"], "broadband")
-        self.assertEqual(by_index["hal_1"]["kind"], "halogen_lamp")
-        self.assertEqual(by_index["hal_1"]["spectral_mode"], "broadband")
-
-        self.assertEqual(by_index["mp_1"]["kind"], "ti_sapphire")
-        self.assertEqual(by_index["mp_1"]["spectral_mode"], "tunable_line")
-        self.assertEqual(by_index["mp_1"]["timing_mode"], "pulsed")
-        self.assertEqual(by_index["mp_1"]["pulse_width_ps"], 120.0)
-        self.assertEqual(by_index["mp_1"]["repetition_rate_mhz"], 80.0)
-
-        self.assertEqual(by_index["sc_1"]["kind"], "supercontinuum")
-        self.assertEqual(by_index["sc_1"]["spectral_mode"], "tunable_line")
-        self.assertEqual(by_index["sc_1"]["depletion_targets_nm"], [592, 775])
-        self.assertEqual(by_index["sc_1"]["power"], "2 W")
-
     def test_andor_bc43_yaml_validates_and_parser_understands_all_authored_routes(self) -> None:
         instrument_path = Path("instruments/Andor BC43 Benchtop Confocal.yaml")
         instrument = yaml.safe_load(instrument_path.read_text(encoding="utf-8"))
@@ -2970,22 +2729,22 @@ class LightPathParserTests(unittest.TestCase):
 
         by_id = {route["id"]: route for route in payload["light_paths"]}
         self.assertEqual(
-            [step["id"] for step in by_id["confocal_spinning_disk"]["illumination_traversal"] if step.get("kind") == "source"],
+            [step["component_id"] for step in by_id["confocal_spinning_disk"]["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"],
             ["borealis_illumination", "borealis_illumination_2", "borealis_illumination_3", "borealis_illumination_4"],
         )
         self.assertEqual(
-            [step["id"] for step in by_id["transmitted_light"]["illumination_traversal"] if step.get("kind") == "source"],
+            [step["component_id"] for step in by_id["transmitted_light"]["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"],
             ["transmitted_light_illuminator"],
         )
         self.assertEqual(
-            [step["id"] for step in by_id["transmitted_light"]["detection_traversal"] if step.get("kind") == "endpoint"],
+            [step["component_id"] for step in by_id["transmitted_light"]["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"],
             ["detector_1"],
         )
         self.assertNotIn("bc43_internal_emission_filters", json.dumps(by_id["transmitted_light"]))
         self.assertNotIn("bc43_internal_dichroic", json.dumps(by_id["transmitted_light"]))
         self.assertIn("differential_phase_contrast", instrument["light_paths"][2]["contrast_methods"])
         self.assertEqual(
-            [step["id"] for step in by_id["widefield_fluorescence"]["detection_traversal"] if step.get("kind") == "endpoint"],
+            [step["component_id"] for step in by_id["widefield_fluorescence"]["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"],
             ["detector_1"],
         )
 

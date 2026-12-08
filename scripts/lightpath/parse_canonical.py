@@ -30,7 +30,7 @@ from scripts.lightpath.model import (
     _copy_mapping,
     _modality_match,
     _normalize_endpoint_type,
-    _normalize_modalities,
+    _normalize_routes,
     _resolve_route_label,
 )
 
@@ -129,9 +129,6 @@ def _normalize_endpoint_capable_row(
             if source_section == "eyepieces"
             else ""
         )
-        or entry.get("type")
-        or entry.get("kind")
-        or source_section
     )
 
     display_label = _clean_string(
@@ -144,16 +141,7 @@ def _normalize_endpoint_capable_row(
     if display_label:
         entry["display_label"] = display_label
 
-    modalities = _normalize_modalities(
-        entry.get("modalities")
-        or entry.get("path")
-        or entry.get("paths")
-        or entry.get("route")
-        or entry.get("routes")
-    )
-    if modalities:
-        entry["modalities"] = modalities
-        entry["path"] = modalities[0]
+    _drop_authored_route_tags(entry)
 
     return entry
 
@@ -255,16 +243,7 @@ def _normalize_canonical_source_rows(raw_sources: Any) -> list[dict[str, Any]]:
         entry["id"] = base_id if base_id not in seen_ids else f"{base_id}_{index}"
         seen_ids.add(entry["id"])
 
-        modalities = _normalize_modalities(
-            entry.get("modalities")
-            or entry.get("path")
-            or entry.get("paths")
-            or entry.get("route")
-            or entry.get("routes")
-        )
-        if modalities:
-            entry["modalities"] = modalities
-            entry["path"] = modalities[0]
+        _drop_authored_route_tags(entry)
 
         rows.append(entry)
 
@@ -334,9 +313,24 @@ def _normalize_splitter_branch(
     return entry
 
 
+_AUTHORED_ROUTE_TAG_KEYS = ("modalities", "path", "paths", "route", "routes")
+
+
+def _drop_authored_route_tags(entry: dict[str, Any]) -> None:
+    """Route membership comes from light_paths alone.
+
+    Older records also tagged sources, elements and endpoints with the routes
+    they belong to, under five spellings. Those tags can disagree with the
+    light paths, so they are dropped here; membership is added back from the
+    light paths when the routes are walked.
+    """
+    for key in _AUTHORED_ROUTE_TAG_KEYS:
+        entry.pop(key, None)
+
+
 def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
     """Infer an optical path element stage role from authored fields."""
-    stage_role = _clean_string(entry.get("stage_role") or entry.get("role")).lower()
+    stage_role = _clean_string(entry.get("stage_role")).lower()
     if stage_role:
         return stage_role
 
@@ -351,7 +345,7 @@ def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
         ):
             return "cube"
 
-    element_type = _clean_string(entry.get("element_type") or entry.get("type")).lower()
+    element_type = _clean_string(entry.get("element_type")).lower()
     if element_type in {
         "selector",
         "splitter",
@@ -390,18 +384,9 @@ def _normalize_canonical_optical_path_elements(raw_elements: Any) -> list[dict[s
             entry["id"] = f"{entry['id']}_{index}"
         seen.add(entry["id"])
 
-        entry.setdefault("element_type", entry.get("type") or "mechanism")
+        entry.setdefault("element_type", "mechanism")
 
-        modalities = _normalize_modalities(
-            entry.get("modalities")
-            or entry.get("path")
-            or entry.get("paths")
-            or entry.get("route")
-            or entry.get("routes")
-        )
-        if modalities:
-            entry["modalities"] = modalities
-            entry["path"] = modalities[0]
+        _drop_authored_route_tags(entry)
 
         inferred_stage_role = _stage_role_from_element(entry)
         if inferred_stage_role:
@@ -557,11 +542,45 @@ def _canonicalize_sequence_item(
     return normalized_item
 
 
+def _objective_summaries(hardware: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Index hardware.objectives[] by their authored id (kept exactly as written)."""
+    summaries: dict[str, dict[str, Any]] = {}
+    for objective in _as_list(hardware.get("objectives")):
+        if not isinstance(objective, dict):
+            continue
+        objective_id = _clean_string(objective.get("id"))
+        if objective_id:
+            summaries[objective_id] = {"id": objective_id, "is_installed": objective.get("is_installed")}
+    return summaries
+
+
+def _parse_route_sample(
+    raw_sample: Any,
+    objectives: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Parse light_paths[].sample: the sample and the objectives the light passes.
+
+    The sample sits between illumination_sequence and detection_sequence. The
+    block lists no objectives: a route with a sample block passes every installed
+    objective in hardware.objectives[], the one in use being chosen at the
+    microscope. Objectives are not simulated; the ids are kept for reporting.
+    """
+    if not isinstance(raw_sample, dict):
+        return None
+    installed = [summary for summary in objectives.values() if summary.get("is_installed") is not False]
+    sample: dict[str, Any] = {"objective_ids": [summary["id"] for summary in installed]}
+    notes = _clean_string(raw_sample.get("notes"))
+    if notes:
+        sample["notes"] = notes
+    return sample
+
+
 def _parse_canonical_light_paths(
     raw_light_paths: list[dict[str, Any]],
     sources: list[dict[str, Any]],
     elements: list[dict[str, Any]],
     endpoints: list[dict[str, Any]],
+    objectives: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Parse explicit canonical light_paths[]."""
     routes: list[dict[str, Any]] = []
@@ -623,11 +642,6 @@ def _parse_canonical_light_paths(
             detection_sequence.append(normalized)
 
         route_type = _clean_identifier(route.get("route_type")) or route_id
-        legacy_route_modalities = _normalize_modalities(
-            route.get("modalities")
-            or route.get("routes")
-            or route.get("path")
-        )
 
         authored_name = _clean_string(route.get("name"))
         route_payload: dict[str, Any] = {
@@ -654,8 +668,10 @@ def _parse_canonical_light_paths(
         }
         if authored_name:
             route_payload["authored_name"] = authored_name
-        if legacy_route_modalities:
-            route_payload["_legacy_route_modalities"] = legacy_route_modalities
+
+        sample = _parse_route_sample(route.get("sample"), objectives or {})
+        if sample is not None:
+            route_payload["sample"] = sample
 
         if parse_warnings:
             route_payload["_parse_warnings"] = parse_warnings
@@ -688,15 +704,9 @@ def _apply_route_modalities_from_sequences(
         if not row:
             return
 
-        modalities = _normalize_modalities(
-            row.get("modalities")
-            or row.get("path")
-            or row.get("routes")
-        )
-
-        if route_id not in modalities:
-            row["modalities"] = modalities + [route_id] if modalities else [route_id]
-            row["path"] = row["modalities"][0]
+        routes = _normalize_routes(row.get("routes"))
+        if route_id not in routes:
+            row["routes"] = routes + [route_id]
 
     def walk_sequence(sequence: list[dict[str, Any]], route_id: str) -> None:
         for item in sequence:
@@ -716,8 +726,6 @@ def _apply_route_modalities_from_sequences(
 
     for route in light_paths:
         route_ids = [route.get("route_type") or route.get("id")]
-        if route.get("_legacy_route_modalities"):
-            route_ids = list(route.get("_legacy_route_modalities") or route_ids)
 
         for route_id in route_ids:
             for sequence_key in ("illumination_sequence", "detection_sequence"):
@@ -803,6 +811,7 @@ def parse_canonical_light_path_model(
     - normalized hardware endpoints synthesized from hardware.endpoints[] and
       endpoint-capable inventories
     - light_paths[].illumination_sequence[]
+    - light_paths[].sample (the route passes the installed hardware.objectives[])
     - light_paths[].detection_sequence[]
 
     It intentionally does not inspect or synthesize from legacy light-path
@@ -836,6 +845,7 @@ def parse_canonical_light_path_model(
         sources,
         elements,
         endpoints,
+        objectives=_objective_summaries(hardware),
     )
 
     return _canonical_light_path_model(

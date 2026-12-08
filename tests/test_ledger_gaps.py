@@ -102,6 +102,31 @@ def test_recorded_spectra_are_not_reported_as_missing_bands():
     assert position_spectrum_is_missing({"component_type": "filter_cube", "name": "Standard Cubes"})
 
 
+def test_a_cube_is_answered_only_when_all_three_filters_are():
+    """The virtual microscope needs a cube's exciter, dichroic and emitter.
+
+    A cube with a recorded emitter and no dichroic, or one `bands` list that does
+    not say which of the three filters it belongs to, used to count as answered.
+    A plain `bands` list on a dichroic does not say whether the bands are
+    transmitted or reflected, so it leaves the question open too.
+    """
+    from scripts.ledger_gaps import missing_spectrum_parts
+
+    no_dichroic = {
+        "component_type": "filter_cube",
+        "excitation_filter": {"center_nm": 470, "width_nm": 40},
+        "emission_filter": {"center_nm": 525, "width_nm": 50},
+    }
+    assert missing_spectrum_parts(no_dichroic) == ["dichroic"]
+    unlabelled = {"component_type": "filter_cube", "bands": [{"center_nm": 525, "width_nm": 50}]}
+    assert missing_spectrum_parts(unlabelled) == ["excitation", "dichroic", "emission"]
+    edges_only = {**no_dichroic, "dichroic": {"cutoffs_nm": [495]}}
+    assert missing_spectrum_parts(edges_only) == ["dichroic"]
+    assert missing_spectrum_parts(
+        {"component_type": "multiband_dichroic", "bands": [{"center_nm": 520, "width_nm": 40}]}
+    ) == ["multiband_dichroic"]
+
+
 def test_a_holder_whose_positions_serve_their_route_is_not_reported():
     """The same wheel on the fluorescence paths is not a gap."""
     from scripts.ledger_gaps import holder_cannot_serve_route
@@ -170,3 +195,19 @@ def test_the_fluorescence_classification_has_one_source_of_truth():
         "stage_role": fact[1],
         "positions": {"Pos_1": {"component_type": fact[0]}},
     })
+
+
+def test_assumed_source_spectra_are_named_not_hidden():
+    """A source simulated without recorded spectral data says so.
+
+    A laser with a wavelength is a line and a lamp is broadband by what the kinds
+    mean; an LED with only a peak wavelength, or a source with no data, is an
+    assumption the virtual microscope makes to stay usable.
+    """
+    from scripts.lightpath.spectral_ops import source_spectrum_assumption
+
+    assert source_spectrum_assumption({"kind": "laser", "wavelength_nm": 488}) is None
+    assert source_spectrum_assumption({"kind": "halogen_lamp"}) is None
+    assert source_spectrum_assumption({"kind": "led", "wavelength_nm": 470, "width_nm": 20}) is None
+    assert "single line" in source_spectrum_assumption({"kind": "led", "wavelength_nm": 470})
+    assert "no spectrum recorded" in source_spectrum_assumption({"kind": "led"})

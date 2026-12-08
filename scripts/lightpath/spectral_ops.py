@@ -30,13 +30,11 @@ from scripts.lightpath.model import (
     _clean_identifier,
     _clean_string,
     _coerce_number,
-    _coerce_slot_key,
     _detector_class,
     _format_numeric,
     _is_positive_number,
     _normalize_endpoint_type,
     _normalize_light_source_kind,
-    _normalize_power_weight,
     _normalize_routes,
     _resolve_component_type_label,
     _resolve_cube_link_label,
@@ -74,19 +72,6 @@ def is_fluorescence_band_position(component_type: str, stage_role: str) -> bool:
         _clean_string(component_type).lower() in FLUORESCENCE_PASSBAND_TYPES
         and _clean_string(stage_role).lower() in FLUORESCENCE_STAGE_ROLES
     )
-
-
-def _iter_mechanisms(light_path: dict[str, Any], stage_key: str) -> list[dict[str, Any]]:
-    raw_mechanisms = light_path.get(stage_key, [])
-    if isinstance(raw_mechanisms, list):
-        return [entry for entry in raw_mechanisms if isinstance(entry, dict)]
-    if isinstance(raw_mechanisms, dict):
-        return [
-            entry
-            for _, entry in sorted(raw_mechanisms.items(), key=lambda item: str(item[0]))
-            if isinstance(entry, dict)
-        ]
-    return []
 
 
 def _band_strings(component: dict[str, Any], key: str) -> list[str]:
@@ -251,8 +236,6 @@ def _normalize_component_numeric_fields(
         "collection_max_nm",
         "collection_center_nm",
         "collection_width_nm",
-        "channel_center_nm",
-        "bandwidth_nm",
         "min_nm",
         "max_nm",
     ):
@@ -326,9 +309,6 @@ def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]
     if isinstance(component.get("reflection_bands"), list) and component["reflection_bands"]:
         data["reflection_bands"] = component["reflection_bands"]
 
-    if isinstance(component.get("bands"), list) and component["bands"]:
-        data["bands"] = component["bands"]
-
     cut_on = _coerce_number(component.get("cut_on_nm"))
     if cut_on is not None:
         data["cut_on_nm"] = cut_on
@@ -336,6 +316,8 @@ def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]
     # cutoffs_nm (bare edge wavelengths) is deliberately not spectral data:
     # a list of edges does not say which side of each edge transmits, or where
     # the outer bands end, so it cannot be simulated without guessing.
+    # Neither is a plain `bands` list: on a dichroic it does not say whether
+    # the bands are transmitted or reflected, and the two are opposites.
     return data
 
 
@@ -345,7 +327,12 @@ def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
             "dichroic records only edge wavelengths (cutoffs_nm); "
             "transmission_bands or reflection_bands are needed to simulate it"
         )
-    return "dichroic requires transmission_bands, reflection_bands, bands, or cut_on_nm"
+    if isinstance(component.get("bands"), list) and component["bands"]:
+        return (
+            "dichroic records bands without saying whether they are transmitted "
+            "or reflected; use transmission_bands or reflection_bands"
+        )
+    return "dichroic requires transmission_bands, reflection_bands, or cut_on_nm"
 
 
 def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -358,10 +345,7 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
     Returns:
         {"illumination": [...], "detection": [...]}
     """
-    ctype = _clean_string(
-        component.get("component_type")
-        or component.get("type")
-    ).lower()
+    ctype = _clean_string(component.get("component_type")).lower()
 
     passthrough: list[dict[str, Any]] = [{"op": "passthrough"}]
 
@@ -558,6 +542,20 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
     }
 
 
+def spectral_ops_are_unsupported(ops: dict[str, list[dict[str, Any]]]) -> bool:
+    """True when any op in either phase stands in for a filter it cannot simulate.
+
+    A filter cube is three filters in one position. One part that cannot be
+    simulated (an exciter with no bands, a dichroic recorded only by its edges)
+    makes the whole position unsimulatable, exactly as a missing part does.
+    """
+    return any(
+        isinstance(op, dict) and op.get("unsupported_reason")
+        for phase in ("illumination", "detection")
+        for op in (ops or {}).get(phase) or []
+    )
+
+
 def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Compute phase-aware spectral ops for a filter cube.
 
@@ -569,21 +567,9 @@ def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, An
     - dichroic in transmission mode
     - emission_filter
     """
-    exc = (
-        component.get("excitation_filter")
-        or component.get("excitation")
-        or component.get("ex")
-    )
-    di = (
-        component.get("dichroic")
-        or component.get("dichroic_filter")
-        or component.get("di")
-    )
-    em = (
-        component.get("emission_filter")
-        or component.get("emission")
-        or component.get("em")
-    )
+    exc = component.get("excitation_filter")
+    di = component.get("dichroic")
+    em = component.get("emission_filter")
 
     linked_components = component.get("linked_components")
     if not isinstance(linked_components, dict):
@@ -683,20 +669,11 @@ def _component_payload(
 
     component_type = _clean_string(component.get("component_type")).lower()
 
-    # Infer omitted component types based on optical properties to prevent
-    # filter cube internals from resolving to "unknown" and bypassing the
-    # simulator.
+    # An omitted component_type stays unknown: which fields happen to be present
+    # does not say what the optic is (a cut-on is a longpass or a dichroic), and
+    # the validator reports the missing type.
     if not component_type:
-        if "center_nm" in component and "width_nm" in component:
-            component_type = "bandpass"
-        elif "cut_on_nm" in component and "bands" not in component:
-            component_type = "longpass"
-        elif "cut_off_nm" in component:
-            component_type = "shortpass"
-        elif "cutoffs_nm" in component or "transmission_bands" in component:
-            component_type = "dichroic"
-        else:
-            component_type = "unknown"
+        component_type = "unknown"
 
     payload["component_type"] = component_type
     payload["type"] = component_type
@@ -708,12 +685,7 @@ def _component_payload(
     if default_name and not _clean_string(payload.get("name")):
         payload["name"] = default_name
 
-    routes = _normalize_routes(
-        component.get("path")
-        or component.get("paths")
-        or component.get("route")
-        or component.get("routes")
-    )
+    routes = _normalize_routes(component.get("routes"))
     if routes:
         payload["routes"] = routes
         payload["path"] = routes[0]
@@ -730,39 +702,6 @@ def _component_payload(
     return payload
 
 
-def _light_source_display_label(source: dict[str, Any]) -> str:
-    raw_kind = _normalize_light_source_kind(
-        source.get("kind")
-        or source.get("type")
-        or "source"
-    )
-    kind = _resolve_light_source_kind(raw_kind)
-
-    manufacturer = _clean_string(source.get("manufacturer"))
-    model = _clean_string(source.get("model"))
-    wavelength = source.get("wavelength_nm")
-    tunable_min = source.get("tunable_min_nm")
-    tunable_max = source.get("tunable_max_nm")
-
-    prefix = ""
-    if _coerce_number(wavelength) is not None:
-        prefix = f"{_format_numeric(wavelength)} nm"
-    elif (
-        _coerce_number(tunable_min) is not None
-        and _coerce_number(tunable_max) is not None
-    ):
-        prefix = f"{_format_numeric(tunable_min)}-{_format_numeric(tunable_max)} nm"
-    elif isinstance(wavelength, str) and wavelength.strip():
-        prefix = wavelength.strip()
-
-    return (
-        " ".join(part for part in [prefix, kind, manufacturer, model] if part).strip()
-        or model
-        or _resolve_light_source_kind(raw_kind)
-        or "Light Source"
-    )
-
-
 def infer_light_source_role(source: dict[str, Any]) -> str:
     """SIMULATOR-ONLY fallback role inference.
 
@@ -774,20 +713,15 @@ def infer_light_source_role(source: dict[str, Any]) -> str:
     if explicit:
         return explicit
 
-    routes = _normalize_routes(
-        source.get("path")
-        or source.get("paths")
-        or source.get("route")
-        or source.get("routes")
-    )
+    routes = _normalize_routes(source.get("routes"))
     if "transmitted" in routes:
         return "transmitted_illumination"
 
     return "excitation"
 
 
-def _source_role(source: dict[str, Any]) -> str:
-    return _clean_string(source.get("role")).lower()
+_LINE_SOURCE_KINDS = {"laser", "white_light_laser", "multiphoton_laser", "supercontinuum"}
+_BROADBAND_SOURCE_KINDS = {"arc_lamp", "halogen_lamp", "metal_halide"}
 
 
 def _source_behavior_kind(kind: str) -> str:
@@ -800,216 +734,30 @@ def _source_behavior_kind(kind: str) -> str:
     return kind
 
 
-def _source_spectral_mode(
-    kind: str,
-    wavelength: Any,
-    width_nm: Any,
-    tunable_min_nm: Any,
-    tunable_max_nm: Any,
-) -> str:
-    behavior_kind = _source_behavior_kind(kind)
+def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
+    """Why a source's simulated spectrum is an assumption, or None when it is recorded.
+
+    A laser with a wavelength is a line and a lamp is broadband: that is what the
+    kinds mean. An LED with only a peak wavelength, or a source with no spectral
+    data at all, is simulated anyway so the instrument stays usable, and this
+    says so instead of hiding it.
+    """
+    behavior_kind = _source_behavior_kind(_clean_string(source.get("kind")).lower())
     if (
-        _coerce_number(tunable_min_nm) is not None
-        and _coerce_number(tunable_max_nm) is not None
+        _coerce_number(source.get("tunable_min_nm")) is not None
+        and _coerce_number(source.get("tunable_max_nm")) is not None
     ):
-        if behavior_kind in {
-            "laser",
-            "white_light_laser",
-            "multiphoton_laser",
-            "supercontinuum",
-        }:
-            return "tunable_line"
-        return "tunable_band"
-
-    if behavior_kind in {"arc_lamp", "halogen_lamp", "metal_halide"}:
-        return "broadband"
-
-    if _coerce_number(width_nm) is not None and _coerce_number(width_nm) > 0:
-        return "band"
-
-    if _coerce_number(wavelength) is not None:
-        return "line"
-
-    return "broadband"
-
-
-def _source_position(slot: int, source: dict[str, Any]) -> dict[str, Any]:
-    tunable_min = source.get("tunable_min_nm")
-    tunable_max = source.get("tunable_max_nm")
-
-    wavelength = source.get("wavelength_nm")
-    width_nm = source.get("width_nm")
-    kind = _normalize_light_source_kind(source.get("kind") or source.get("type") or "light_source")
-    behavior_kind = _source_behavior_kind(kind)
-
-    display_label = _light_source_display_label(
-        {
-            **source,
-            "tunable_min_nm": tunable_min,
-            "tunable_max_nm": tunable_max,
-        }
-    )
-    role = _source_role(source)
-
-    position: dict[str, Any] = {
-        "slot": slot,
-        "component_type": (
-            "laser"
-            if behavior_kind in {
-                "laser",
-                "white_light_laser",
-                "multiphoton_laser",
-                "supercontinuum",
-            }
-            else "light_source"
-        ),
-        "render_kind": "source",
-        "type": kind,
-        "kind": kind,
-        "role": role,
-        "simulator_inferred_role": infer_light_source_role(source) if not role else role,
-        "name": display_label,
-        "display_label": display_label,
-        "manufacturer": source.get("manufacturer"),
-        "product_code": source.get("product_code"),
-        "model": source.get("model"),
-        "technology": source.get("technology"),
-        "wavelength_nm": wavelength,
-        "width_nm": width_nm,
-        "tunable_min_nm": tunable_min,
-        "tunable_max_nm": tunable_max,
-        "spectral_mode": _source_spectral_mode(
-            kind,
-            wavelength,
-            width_nm,
-            tunable_min,
-            tunable_max,
-        ),
-        "timing_mode": source.get("timing_mode"),
-        "pulse_width_ps": source.get("pulse_width_ps"),
-        "repetition_rate_mhz": source.get("repetition_rate_mhz"),
-        "depletion_targets_nm": (
-            source.get("depletion_targets_nm")
-            if isinstance(source.get("depletion_targets_nm"), list)
-            else []
-        ),
-        "power": source.get("power"),
-        "power_weight": _normalize_power_weight(source.get("power")),
-        "details": _build_details(source),
-        "notes": source.get("notes"),
-    }
-
-    routes = _normalize_routes(
-        source.get("path")
-        or source.get("paths")
-        or source.get("route")
-        or source.get("routes")
-    )
-    if routes:
-        position["routes"] = routes
-        position["path"] = routes[0]
-
-    _normalize_component_numeric_fields(position, position)
-    return position
-
-
-def _detector_position(
-    slot: int,
-    detector: dict[str, Any],
-    *,
-    terminal_id: str | None = None,
-    mechanism_id: str | None = None,
-) -> dict[str, Any]:
-    kind = _clean_string(detector.get("kind") or detector.get("type") or "detector").lower() or "detector"
-    manufacturer = _clean_string(detector.get("manufacturer"))
-    model = _clean_string(detector.get("model"))
-
-    channel_name = (
-        _clean_string(
-            detector.get("channel_name")
-            or detector.get("channel")
-            or detector.get("name")
-        )
-        or f"Detector {slot}"
-    )
-    display_label = (
-        " ".join(
-            part
-            for part in [
-                channel_name if channel_name not in {manufacturer, model} else "",
-                manufacturer,
-                model,
-            ]
-            if part
-        ).strip()
-        or channel_name
-        or manufacturer
-        or model
-        or f"Detector {slot}"
-    )
-
-    resolved_terminal_id = (
-        terminal_id
-        or _clean_identifier(detector.get("id"))
-        or f"terminal_detector_{slot}"
-    )
-
-    position: dict[str, Any] = {
-        "id": resolved_terminal_id,
-        "terminal_id": resolved_terminal_id,
-        "slot": 1,
-        "component_type": "detector",
-        "render_kind": "detector",
-        "type": "detector",
-        "endpoint_type": "detector",
-        "kind": kind,
-        "detector_class": _detector_class(kind),
-        "name": display_label,
-        "display_label": display_label,
-        "channel_name": channel_name,
-        "manufacturer": detector.get("manufacturer"),
-        "product_code": detector.get("product_code"),
-        "model": detector.get("model"),
-        "pixel_pitch_um": detector.get("pixel_pitch_um") or detector.get("pixel_size_um"),
-        "sensor_format_px": detector.get("sensor_format_px"),
-        "binning": detector.get("binning"),
-        "bit_depth": detector.get("bit_depth"),
-        "qe_peak_pct": detector.get("qe_peak_pct"),
-        "read_noise_e": detector.get("read_noise_e"),
-        "supports_time_gating": detector.get("supports_time_gating"),
-        "default_gating_delay_ns": detector.get("default_gating_delay_ns"),
-        "default_gate_width_ns": detector.get("default_gate_width_ns"),
-        "collection_min_nm": detector.get("collection_min_nm") or detector.get("min_nm"),
-        "collection_max_nm": detector.get("collection_max_nm") or detector.get("max_nm"),
-        "collection_center_nm": detector.get("collection_center_nm") or detector.get("channel_center_nm"),
-        "collection_width_nm": detector.get("collection_width_nm") or detector.get("bandwidth_nm"),
-        "channel_center_nm": detector.get("channel_center_nm"),
-        "bandwidth_nm": detector.get("bandwidth_nm"),
-        "min_nm": detector.get("min_nm"),
-        "max_nm": detector.get("max_nm"),
-        "notes": detector.get("notes"),
-        "details": _build_details(detector),
-        "source_mechanism_id": mechanism_id,
-        "default_enabled": (
-            detector.get("default_enabled")
-            if isinstance(detector.get("default_enabled"), bool)
-            else True
-        ),
-        "is_digital": True,
-    }
-
-    routes = _normalize_routes(
-        detector.get("path")
-        or detector.get("paths")
-        or detector.get("route")
-        or detector.get("routes")
-    )
-    if routes:
-        position["routes"] = routes
-        position["path"] = routes[0]
-
-    _normalize_component_numeric_fields(position, position)
-    return position
+        return None
+    if behavior_kind in _BROADBAND_SOURCE_KINDS:
+        return None
+    width = _coerce_number(source.get("width_nm"))
+    if width is not None and width > 0:
+        return None
+    if _coerce_number(source.get("wavelength_nm")) is not None:
+        if behavior_kind in _LINE_SOURCE_KINDS:
+            return None
+        return "no bandwidth recorded; simulated as a single line at the peak wavelength"
+    return "no spectrum recorded; simulated as broadband"
 
 
 def _terminal_payload_from_endpoint(
@@ -1018,12 +766,7 @@ def _terminal_payload_from_endpoint(
     *,
     default_name: str | None = None,
 ) -> dict[str, Any]:
-    endpoint_type = _normalize_endpoint_type(
-        endpoint.get("endpoint_type")
-        or endpoint.get("type")
-        or endpoint.get("kind")
-        or endpoint.get("name")
-    )
+    endpoint_type = _normalize_endpoint_type(endpoint.get("endpoint_type"))
     terminal_id = _clean_identifier(endpoint.get("id")) or f"terminal_{endpoint_type}_{index}"
     kind = _clean_string(endpoint.get("kind") or endpoint_type).lower() or endpoint_type
 
@@ -1057,7 +800,7 @@ def _terminal_payload_from_endpoint(
         "manufacturer": endpoint.get("manufacturer"),
         "product_code": endpoint.get("product_code"),
         "model": endpoint.get("model"),
-        "pixel_pitch_um": endpoint.get("pixel_pitch_um") or endpoint.get("pixel_size_um"),
+        "pixel_pitch_um": endpoint.get("pixel_pitch_um"),
         "sensor_format_px": endpoint.get("sensor_format_px"),
         "binning": endpoint.get("binning"),
         "bit_depth": endpoint.get("bit_depth"),
@@ -1066,14 +809,10 @@ def _terminal_payload_from_endpoint(
         "supports_time_gating": endpoint.get("supports_time_gating"),
         "default_gating_delay_ns": endpoint.get("default_gating_delay_ns"),
         "default_gate_width_ns": endpoint.get("default_gate_width_ns"),
-        "collection_min_nm": endpoint.get("collection_min_nm") or endpoint.get("min_nm"),
-        "collection_max_nm": endpoint.get("collection_max_nm") or endpoint.get("max_nm"),
-        "collection_center_nm": endpoint.get("collection_center_nm") or endpoint.get("channel_center_nm"),
-        "collection_width_nm": endpoint.get("collection_width_nm") or endpoint.get("bandwidth_nm"),
-        "channel_center_nm": endpoint.get("channel_center_nm"),
-        "bandwidth_nm": endpoint.get("bandwidth_nm"),
-        "min_nm": endpoint.get("min_nm"),
-        "max_nm": endpoint.get("max_nm"),
+        "collection_min_nm": endpoint.get("collection_min_nm"),
+        "collection_max_nm": endpoint.get("collection_max_nm"),
+        "collection_center_nm": endpoint.get("collection_center_nm"),
+        "collection_width_nm": endpoint.get("collection_width_nm"),
         "notes": endpoint.get("notes"),
         "details": _build_details(endpoint),
         "default_enabled": (
@@ -1095,48 +834,13 @@ def _terminal_payload_from_endpoint(
         if payload.get("collection_enabled") is None:
             payload["collection_enabled"] = False
 
-    routes = _normalize_routes(
-        endpoint.get("path")
-        or endpoint.get("paths")
-        or endpoint.get("route")
-        or endpoint.get("routes")
-    )
+    routes = _normalize_routes(endpoint.get("routes"))
     if routes:
         payload["routes"] = routes
         payload["path"] = routes[0]
 
     _normalize_component_numeric_fields(payload, payload)
     return payload
-
-
-def _terminal_mechanism_payload(index: int, terminal: dict[str, Any]) -> dict[str, Any]:
-    mechanism_payload: dict[str, Any] = {
-        "id": f"endpoint_{_clean_identifier(terminal.get('id')) or index}",
-        "name": terminal.get("display_label")
-        or terminal.get("name")
-        or f"Endpoint {index}",
-        "display_label": terminal.get("display_label")
-        or terminal.get("name")
-        or f"Endpoint {index}",
-        "type": "endpoint_group",
-        "control_kind": "detector_toggle",
-        "selection_mode": "multi",
-        "positions": {1: dict(terminal)},
-        "options": [
-            {
-                "slot": 1,
-                "display_label": terminal.get("display_label") or terminal.get("name"),
-                "value": dict(terminal),
-            }
-        ],
-    }
-
-    routes = _normalize_routes(terminal.get("routes") or terminal.get("path"))
-    if routes:
-        mechanism_payload["routes"] = routes
-        mechanism_payload["path"] = routes[0]
-
-    return mechanism_payload
 
 
 def _candidate_terminals_for_routes(
@@ -1229,12 +933,7 @@ def _infer_default_terminals(
 
     def has_endpoint(endpoint_type: str) -> bool:
         return any(
-            _normalize_endpoint_type(
-                terminal.get("endpoint_type")
-                or terminal.get("type")
-                or terminal.get("kind")
-            )
-            == endpoint_type
+            _normalize_endpoint_type(terminal.get("endpoint_type")) == endpoint_type
             for terminal in terminals
         )
 
@@ -1267,12 +966,7 @@ def _infer_default_terminals(
             )
             if part
         ).lower()
-        routes = _normalize_routes(
-            splitter.get("path")
-            or splitter.get("paths")
-            or splitter.get("route")
-            or splitter.get("routes")
-        )
+        routes = _normalize_routes(splitter.get("routes"))
         route_hint = routes[0] if routes else "shared"
 
         if "camera" in text and "port" in text and not has_endpoint("camera_port"):
@@ -1381,21 +1075,7 @@ def _mechanism_payload(
         mechanism_payload["default_min_nm"] = mechanism.get("default_min_nm", 500)
         mechanism_payload["default_max_nm"] = mechanism.get("default_max_nm", 550)
 
-    mechanism_payload["options"] = [
-        {
-            "slot": position.get("slot"),
-            "display_label": position.get("display_label"),
-            "value": position,
-        }
-        for position in positions
-    ]
-
-    routes = _normalize_routes(
-        mechanism.get("path")
-        or mechanism.get("paths")
-        or mechanism.get("route")
-        or mechanism.get("routes")
-    )
+    routes = _normalize_routes(mechanism.get("routes"))
     if routes:
         mechanism_payload["routes"] = routes
         mechanism_payload["path"] = routes[0]
@@ -1441,42 +1121,6 @@ def _mechanism_payload(
     return mechanism_payload
 
 
-def _estimate_dichroic_cut_on(
-    bands: Any,
-    cut_on_nm: Any,
-) -> float | None:
-    """Estimate a dichroic cut-on wavelength from emission band data.
-
-    For a single-band cube the dichroic is placed ~20 nm below the lower edge
-    of the emission band. For multiband cubes the lowest band edge is used.
-    When only a longpass cut_on_nm is present the dichroic is placed 20 nm
-    below that cut-on.
-    """
-    if isinstance(bands, list) and bands:
-        edges: list[float] = []
-        for band in bands:
-            if not isinstance(band, dict):
-                continue
-
-            center = _coerce_number(band.get("center_nm"))
-            width = _coerce_number(band.get("width_nm"))
-            if center is not None and width is not None and width > 0:
-                edges.append(center - width / 2)
-
-        if edges:
-            return round(min(edges) - 20, 1)
-
-    raw = cut_on_nm
-    if isinstance(raw, list) and raw:
-        raw = raw[0]
-
-    coerced = _coerce_number(raw)
-    if coerced is not None:
-        return round(coerced - 20, 1)
-
-    return None
-
-
 def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, Any]:
     from scripts.lightpath.route_graph import _iter_element_positions
 
@@ -1499,51 +1143,13 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
 
         cube_label = cube_position.get("name") or f"Cube {slot}"
 
-        if (
+        # A cube that records no excitation filter, dichroic or emission filter
+        # cannot be simulated. A top-level `bands` list does not say which of
+        # the three filters it belongs to, so nothing is built from it.
+        records_no_parts = (
             not linked_components
             and _clean_string(cube_position.get("component_type")).lower() == "filter_cube"
-        ):
-            bands = cube_position.get("bands")
-            cut_on_nm = cube_position.get("cut_on_nm")
-            synth: dict[str, Any] = {"name": cube_label}
-
-            if isinstance(bands, list) and len(bands) > 1:
-                synth["component_type"] = "multiband_bandpass"
-                synth["bands"] = bands
-            elif isinstance(bands, list) and len(bands) == 1:
-                synth["component_type"] = "bandpass"
-                synth["bands"] = bands
-                band = bands[0]
-                if isinstance(band, dict):
-                    if band.get("center_nm") is not None:
-                        synth["center_nm"] = band["center_nm"]
-                    if band.get("width_nm") is not None:
-                        synth["width_nm"] = band["width_nm"]
-            elif isinstance(cut_on_nm, list) and cut_on_nm:
-                synth["component_type"] = "longpass"
-                synth["cut_on_nm"] = _coerce_number(cut_on_nm[0])
-            elif _coerce_number(cut_on_nm) is not None:
-                synth["component_type"] = "longpass"
-                synth["cut_on_nm"] = _coerce_number(cut_on_nm)
-            else:
-                synth["component_type"] = "bandpass"
-
-            if synth.get("component_type"):
-                linked_components["emission_filter"] = _component_payload(
-                    synth,
-                    default_name=cube_label,
-                )
-
-            dichroic_cut_on = _estimate_dichroic_cut_on(bands, cut_on_nm)
-            if dichroic_cut_on is not None:
-                linked_components["dichroic"] = _component_payload(
-                    {
-                        "name": f"{cube_label} (dichroic)",
-                        "component_type": "dichroic",
-                        "cut_on_nm": dichroic_cut_on,
-                    },
-                    default_name=f"{cube_label} (dichroic)",
-                )
+        )
 
         authored_position_id = (
             _clean_string(cube_position.get("id"))
@@ -1570,19 +1176,17 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
             "emission_filter": linked_components.get("emission_filter"),
         }
 
-        if linked_components and any(k not in linked_components for k in CUBE_LINK_KEYS):
+        if records_no_parts or (linked_components and any(k not in linked_components for k in CUBE_LINK_KEYS)):
             position_payload["_cube_incomplete"] = True
             position_payload["_unsupported_spectral_model"] = True
 
         position_payload["spectral_ops"] = _cube_spectral_ops(position_payload)
+        # Only a position that records cube parts: an empty slot or an analyzer
+        # in a cube turret is not a cube with parts missing.
+        if linked_components and spectral_ops_are_unsupported(position_payload["spectral_ops"]):
+            position_payload["_unsupported_spectral_model"] = True
 
-        routes = _normalize_routes(
-            cube_position.get("path")
-            or cube_position.get("paths")
-            or cube_position.get("route")
-            or cube_position.get("routes")
-            or mechanism.get("path")
-        )
+        routes = _normalize_routes(cube_position.get("routes") or mechanism.get("routes"))
         if routes:
             position_payload["routes"] = routes
             position_payload["path"] = routes[0]
@@ -1610,22 +1214,9 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
         "positions": positions,
         "control_kind": "dropdown",
         "control_label": mechanism.get("name") or f"Cube {index + 1}",
-        "options": [
-            {
-                "slot": position.get("slot"),
-                "display_label": position.get("label") or f"Cube {position.get('slot')}",
-                "value": position,
-            }
-            for position in positions
-        ],
     }
 
-    routes = _normalize_routes(
-        mechanism.get("path")
-        or mechanism.get("paths")
-        or mechanism.get("route")
-        or mechanism.get("routes")
-    )
+    routes = _normalize_routes(mechanism.get("routes"))
     if routes:
         mechanism_payload["routes"] = routes
         mechanism_payload["path"] = routes[0]
@@ -1650,12 +1241,7 @@ def _splitter_payload(
     if "cut_on_nm" in dichroic_component and "cutoffs_nm" not in dichroic_component:
         dichroic_component["cutoffs_nm"] = [dichroic_component["cut_on_nm"]]
 
-    routes = _normalize_routes(
-        splitter.get("path")
-        or splitter.get("paths")
-        or splitter.get("route")
-        or splitter.get("routes")
-    )
+    routes = _normalize_routes(splitter.get("routes"))
     candidate_terminals = _candidate_terminals_for_routes(terminals or [], routes)
 
     dichroic_pos = (
@@ -1810,20 +1396,13 @@ __all__ = [
     "_spectral_ops_for_component",
     "_cube_spectral_ops",
     "_component_payload",
-    "_light_source_display_label",
     "infer_light_source_role",
-    "_source_role",
-    "_source_spectral_mode",
-    "_source_position",
-    "_detector_position",
     "_terminal_payload_from_endpoint",
-    "_terminal_mechanism_payload",
     "_candidate_terminals_for_routes",
     "_resolve_target_ids",
     "_append_inferred_terminal",
     "_infer_default_terminals",
     "_mechanism_payload",
-    "_estimate_dichroic_cut_on",
     "_cube_mechanism_payload",
     "_splitter_payload",
 ]

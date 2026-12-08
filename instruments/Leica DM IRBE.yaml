@@ -131,8 +131,6 @@ hardware:
       Pos_1:
         name: Filter Cube A (DAPI/Hoechst)
         component_type: filter_cube
-        cut_on_nm:
-        - 425
         notes: 'Excitation: 360/40 nm. Dichroic Cutoff: 400 nm.'
         excitation_filter:
           component_type: bandpass
@@ -147,9 +145,6 @@ hardware:
       Pos_2:
         name: Filter Cube EGFP
         component_type: filter_cube
-        bands:
-        - center_nm: 525
-          width_nm: 50
         notes: 'Excitation: 470/40 nm. Dichroic Cutoff: 495 nm.'
         excitation_filter:
           component_type: bandpass
@@ -165,9 +160,6 @@ hardware:
       Pos_3:
         name: Filter Cube CY3 (TRITC/RFP)
         component_type: filter_cube
-        bands:
-        - center_nm: 605
-          width_nm: 70
         notes: 'Excitation: 545.5/25 nm. Dichroic Cutoff: 565 nm.'
         excitation_filter:
           component_type: bandpass
@@ -194,6 +186,7 @@ light_paths:
   illumination_sequence:
   - source_id: 50w_hbo_short_arc_bulb
   - optical_path_element_id: fluorescence_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: fluorescence_turret
   - optical_path_element_id: camera_port
@@ -214,6 +207,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: 12v_100w_halogen_bulb
+  sample: {}
   detection_sequence:
   - optical_path_element_id: camera_port
   - branches:

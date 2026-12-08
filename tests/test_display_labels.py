@@ -193,8 +193,7 @@ class VocabBackedParserIntegrationTests(unittest.TestCase):
             ],
         }
         payload = generate_virtual_microscope_payload(instrument, vocab=vocab)
-        projections = (payload.get("projections") or {}).get("virtual_microscope") or {}
-        routes = projections.get("available_routes", [])
+        routes = payload["simulation"]["route_catalog"]
         self.assertTrue(len(routes) >= 1)
         confocal = next((r for r in routes if r["id"] == "confocal"), None)
         self.assertIsNotNone(confocal)
@@ -218,8 +217,7 @@ class VocabBackedParserIntegrationTests(unittest.TestCase):
             ],
         }
         payload = generate_virtual_microscope_payload(instrument, vocab=None)
-        projections = (payload.get("projections") or {}).get("virtual_microscope") or {}
-        routes = projections.get("available_routes", [])
+        routes = payload["simulation"]["route_catalog"]
         confocal = next((r for r in routes if r["id"] == "confocal"), None)
         self.assertIsNotNone(confocal)
         # Without vocab, the route ID is returned directly as the label

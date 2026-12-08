@@ -19,6 +19,7 @@ from copy import deepcopy
 from typing import Any
 
 from scripts.lightpath.parse_canonical import (
+    _AUTHORED_ROUTE_TAG_KEYS,
     CANONICAL_ENDPOINT_COLLECTION_KEYS,
     ENDPOINT_CAPABLE_INVENTORY_KEYS,
     _canonical_light_path_model,
@@ -28,7 +29,7 @@ from scripts.lightpath.parse_canonical import (
     _normalize_canonical_optical_path_elements,
     _normalize_canonical_source_rows,
     _normalize_endpoint_capable_row,
-    _normalize_modalities,
+    _normalize_routes,
     _normalized_endpoint_inventory,
     _resolve_route_label,
 )
@@ -50,13 +51,49 @@ def has_legacy_light_path_input(instrument_dict: dict[str, Any]) -> bool:
     )
 
 
+_LEGACY_ROUTES_KEY = "_legacy_routes"
+
+
+def _stash_legacy_route_tags(node: Any) -> Any:
+    """Copy ``node``, moving each row's legacy route tags into ``_legacy_routes``.
+
+    The canonical normalizers drop authored route tags (route membership comes
+    from ``light_paths``), but a legacy record has no ``light_paths``: its tags
+    are the only route information it has, so they are kept under a private key.
+    """
+    if isinstance(node, list):
+        return [_stash_legacy_route_tags(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    out = {key: _stash_legacy_route_tags(value) for key, value in node.items()}
+    tags: list[str] = []
+    for key in _AUTHORED_ROUTE_TAG_KEYS:
+        for tag in _normalize_routes(out.get(key)):
+            if tag not in tags:
+                tags.append(tag)
+    if tags:
+        out[_LEGACY_ROUTES_KEY] = tags
+    return out
+
+
+def _legacy_routes(row: dict[str, Any]) -> list[str]:
+    return _normalize_routes(row.get(_LEGACY_ROUTES_KEY))
+
+
 def _import_legacy_source_rows(hardware: dict[str, Any]) -> list[dict[str, Any]]:
     """Import legacy hardware.light_sources[] as canonical hardware.sources[]."""
     raw_sources = hardware.get("light_sources")
     if not isinstance(raw_sources, list):
         return []
 
-    return _normalize_canonical_source_rows(raw_sources)
+    # Legacy light_sources[] spelled the source kind as `type`.
+    renamed = [
+        {**{k: v for k, v in source.items() if k != "type"}, "kind": source.get("kind") or source.get("type")}
+        if isinstance(source, dict) and source.get("type") and not source.get("kind")
+        else source
+        for source in raw_sources
+    ]
+    return _normalize_canonical_source_rows(renamed)
 
 
 def _import_legacy_endpoint_rows(
@@ -112,13 +149,7 @@ def _import_legacy_light_paths(
 
     for collection in (sources, elements, endpoints):
         for row in collection:
-            route_ids.update(
-                _normalize_modalities(
-                    row.get("modalities")
-                    or row.get("path")
-                    or row.get("routes")
-                )
-            )
+            route_ids.update(_legacy_routes(row))
 
     if not route_ids:
         route_ids = {"epi"}
@@ -137,11 +168,7 @@ def _import_legacy_light_paths(
             {"source_id": source["id"]}
             for source in sources
             if _modality_match(
-                _normalize_modalities(
-                    source.get("modalities")
-                    or source.get("path")
-                    or source.get("routes")
-                ),
+                _legacy_routes(source),
                 route_id,
             )
         ]
@@ -152,11 +179,7 @@ def _import_legacy_light_paths(
                 for element in elements
                 if element.get("stage_role") == stage_role
                 and _modality_match(
-                    _normalize_modalities(
-                        element.get("modalities")
-                        or element.get("path")
-                        or element.get("routes")
-                    ),
+                    _legacy_routes(element),
                     route_id,
                 )
             )
@@ -169,11 +192,7 @@ def _import_legacy_light_paths(
                 for element in elements
                 if element.get("stage_role") == stage_role
                 and _modality_match(
-                    _normalize_modalities(
-                        element.get("modalities")
-                        or element.get("path")
-                        or element.get("routes")
-                    ),
+                    _legacy_routes(element),
                     route_id,
                 )
             )
@@ -181,11 +200,7 @@ def _import_legacy_light_paths(
         has_route_splitter = any(
             element.get("stage_role") == "splitter"
             and _modality_match(
-                _normalize_modalities(
-                    element.get("modalities")
-                    or element.get("path")
-                    or element.get("routes")
-                ),
+                _legacy_routes(element),
                 route_id,
             )
             for element in elements
@@ -196,11 +211,7 @@ def _import_legacy_light_paths(
                 {"endpoint_id": endpoint["id"]}
                 for endpoint in endpoints
                 if _modality_match(
-                    _normalize_modalities(
-                        endpoint.get("modalities")
-                        or endpoint.get("path")
-                        or endpoint.get("routes")
-                    ),
+                    _legacy_routes(endpoint),
                     route_id,
                 )
             )
@@ -226,7 +237,7 @@ def import_legacy_light_path_model(instrument_dict: dict[str, Any]) -> dict[str,
     This adapter is the only place where legacy `hardware.light_path` and
     `hardware.light_sources` structures are converted into canonical v2 data.
     """
-    hardware = (
+    hardware = _stash_legacy_route_tags(
         instrument_dict.get("hardware")
         if isinstance(instrument_dict.get("hardware"), dict)
         else {}
@@ -241,6 +252,8 @@ def import_legacy_light_path_model(instrument_dict: dict[str, Any]) -> dict[str,
     elements = _import_legacy_optical_path_elements(hardware, legacy_light_path)
     endpoints = _import_legacy_endpoint_rows(hardware, legacy_light_path)
     light_paths = _import_legacy_light_paths(sources, elements, endpoints)
+    for row in (*sources, *elements, *endpoints):
+        row.pop(_LEGACY_ROUTES_KEY, None)
 
     return _canonical_light_path_model(
         sources=sources,

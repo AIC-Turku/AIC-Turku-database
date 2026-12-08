@@ -1159,13 +1159,13 @@
     const parsed = [detector && detector.channel_name, detector && detector.display_label, detector && detector.name]
       .map(parseCollectionWindow)
       .find((entry) => entry.min !== null && entry.max !== null) || { min: null, max: null };
-    const explicitMin = numberOrNull(detector && (detector.collection_min_nm ?? detector.min_nm));
-    const explicitMax = numberOrNull(detector && (detector.collection_max_nm ?? detector.max_nm));
+    const explicitMin = numberOrNull(detector && (detector.collection_min_nm));
+    const explicitMax = numberOrNull(detector && (detector.collection_max_nm));
     if (explicitMin !== null && explicitMax !== null) {
       return { min: Math.min(explicitMin, explicitMax), max: Math.max(explicitMin, explicitMax) };
     }
-    const center = numberOrNull(detector && (detector.collection_center_nm ?? detector.channel_center_nm ?? detector.wavelength_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? ((parsed.min + parsed.max) / 2) : 550);
-    const width = numberOrNull(detector && (detector.collection_width_nm ?? detector.bandwidth_nm ?? detector.width_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? (parsed.max - parsed.min) : 40);
+    const center = numberOrNull(detector && (detector.collection_center_nm ?? detector.wavelength_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? ((parsed.min + parsed.max) / 2) : 550);
+    const width = numberOrNull(detector && (detector.collection_width_nm ?? detector.width_nm)) ?? ((parsed.min !== null && parsed.max !== null) ? (parsed.max - parsed.min) : 40);
     const halfWidth = Math.max(2, width / 2);
     return { min: center - halfWidth, max: center + halfWidth };
   }
@@ -1614,46 +1614,9 @@
     });
   }
 
-  async function fetchInstrumentsFromDataJson() {
-    const candidates = ['../assets/instruments_data.json', 'assets/instruments_data.json'];
-    for (const url of candidates) {
-      try {
-        const data = await requestJSON(url);
-        const rows = Array.isArray(data) ? data : (Array.isArray(data && data.instruments) ? data.instruments : []);
-        const loaded = {};
-        rows.forEach((inst) => {
-          const id = cleanString((inst && inst.id) || (inst && inst.identity && inst.identity.id));
-          if (id) loaded[id] = inst;
-        });
-        if (Object.keys(loaded).length) {
-          if (!state.allInstruments || typeof state.allInstruments !== 'object' || Array.isArray(state.allInstruments)) {
-            state.allInstruments = {};
-          }
-          Object.assign(state.allInstruments, loaded);
-          return;
-        }
-      } catch (err) {
-        // try next URL
-      }
-    }
-  }
-
   function initInstrumentList() {
     const entries = Object.entries(state.allInstruments || {});
-    if (!entries.length) {
-      fetchInstrumentsFromDataJson()
-        .then(() => {
-          const loaded = Object.entries(state.allInstruments || {});
-          if (!loaded.length) return;
-          populateScopeSelector();
-          const requestedScope = new URLSearchParams(window.location.search).get('scope');
-          currentInstrumentId = (requestedScope && state.allInstruments[requestedScope]) ? requestedScope : loaded[0][0];
-          DOM.scopeSel.value = currentInstrumentId;
-          loadInstrument();
-        })
-        .catch((err) => console.error('Could not load instrument data', err));
-      return;
-    }
+    if (!entries.length) return;
     populateScopeSelector();
     const requestedScope = new URLSearchParams(window.location.search).get('scope');
     currentInstrumentId = (requestedScope && state.allInstruments[requestedScope]) ? requestedScope : entries[0][0];
@@ -2587,7 +2550,7 @@
     if (dichroic) expanded.push({ stage: 'dichroic', name: `${mechanismName} (Cube Di)`, component: dichroic });
     if (emission) expanded.push({ stage: 'emission', name: `${mechanismName} (Cube Em)`, component: emission });
     if (cubePosition._cube_incomplete) {
-      console.warn(`[VM] Cube "${cubePosition.label || cubePosition.display_label || mechanismName}" has no explicit excitation filter data; simulation uses estimated dichroic + emission only.`);
+      console.warn(`[VM] Cube "${cubePosition.label || cubePosition.display_label || mechanismName}" does not record all of its excitation filter, dichroic and emission filter; only the recorded parts are simulated.`);
     }
     if (!expanded.length && cubePosition.spectral_ops) {
       console.warn(`[VM] Cube "${cubePosition.label || cubePosition.display_label || mechanismName}" has spectral_ops but no linked sub-components — using parser spectral_ops directly.`);

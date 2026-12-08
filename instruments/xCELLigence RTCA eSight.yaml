@@ -121,11 +121,12 @@ hardware:
       Pos_1:
         name: Blue Channel
         component_type: filter_cube
-        bands:
-        - center_nm: 445
-          width_nm: 35
         notes: 'e.g., DAPI/Hoechst. Excitation: 381-404 nm.'
         # Recorded emission band only. Excitation filter and dichroic specifications remain unverified.
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 392.5
+          width_nm: 23
         emission_filter:
           component_type: bandpass
           center_nm: 445
@@ -133,11 +134,12 @@ hardware:
       Pos_2:
         name: Green Channel
         component_type: filter_cube
-        bands:
-        - center_nm: 532
-          width_nm: 58
         notes: 'e.g., FITC/GFP. Excitation: 473-491 nm.'
         # Recorded emission band only. Excitation filter and dichroic specifications remain unverified.
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 482.0
+          width_nm: 18
         emission_filter:
           component_type: bandpass
           center_nm: 532
@@ -145,11 +147,12 @@ hardware:
       Pos_3:
         name: Red Channel
         component_type: filter_cube
-        bands:
-        - center_nm: 671
-          width_nm: 99
         notes: 'e.g., Cy3/Texas Red. Excitation: 584-605 nm.'
         # Recorded emission band only. Excitation filter and dichroic specifications remain unverified.
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 594.5
+          width_nm: 21
         emission_filter:
           component_type: bandpass
           center_nm: 671
@@ -161,6 +164,7 @@ light_paths:
   - source_id: high_power_led_green
   - source_id: high_power_led_red
   - optical_path_element_id: internal_filter_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: internal_filter_turret
   - endpoint_id: detector_1
@@ -170,6 +174,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_led
+  sample: {}
   detection_sequence:
   - endpoint_id: detector_1
   route_type: transmitted_light

@@ -224,6 +224,7 @@ light_paths:
   - source_id: ldh_d_c_640
   - source_id: vfl_p_1000_580
   - source_id: katana_hp_775
+  sample: {}
   detection_sequence:
   - optical_path_element_id: emission_filter_wheel
   - branches:

@@ -636,19 +636,10 @@ sections:
         title: Detector pixel pitch (um)
         status: conditional
         type: positive_number
-        aliases: ["hardware.detectors[].pixel_size_um"]
         required_if:
           item_kind_in: [scmos, cmos, emccd, ccd]
         used_by: [audit_pdf, method_generator, dashboard]
         rationale: Required for camera-based detectors because reporting completeness depends on it.
-
-      - path: hardware.detectors[].pixel_size_um
-        title: Detector pixel size (legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].pixel_pitch_um
-        used_by: [audit_pdf, method_generator, dashboard]
-        rationale: Backward-compatible alias retained for existing files; normalize to pixel_pitch_um when possible.
 
       - path: hardware.detectors[].sensor_format_px
         title: Detector sensor format (px)
@@ -734,65 +725,29 @@ sections:
         title: Detector collection window minimum wavelength (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].min_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Explicit lower bound of detector collection window for virtual microscope response modeling.
 
       - path: hardware.detectors[].collection_max_nm
         title: Detector collection window maximum wavelength (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].max_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Explicit upper bound of detector collection window for virtual microscope response modeling.
 
       - path: hardware.detectors[].collection_center_nm
         title: Detector collection window center wavelength (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].channel_center_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Collection center wavelength used to derive detector passband when min/max are not supplied.
 
       - path: hardware.detectors[].collection_width_nm
         title: Detector collection window width (nm)
         status: optional
         type: positive_number
-        aliases: ["hardware.detectors[].bandwidth_nm"]
-        used_by: [dashboard]
+        used_by: [dashboard, method_generator]
         rationale: Collection bandwidth used with collection_center_nm to derive detector passband.
-
-      - path: hardware.detectors[].channel_center_nm
-        title: Detector channel center wavelength (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_center_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_center_nm.
-
-      - path: hardware.detectors[].bandwidth_nm
-        title: Detector bandwidth (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_width_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_width_nm.
-
-      - path: hardware.detectors[].min_nm
-        title: Detector minimum wavelength (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_min_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_min_nm.
-
-      - path: hardware.detectors[].max_nm
-        title: Detector maximum wavelength (nm, legacy alias)
-        status: optional
-        type: positive_number
-        superseded_by: hardware.detectors[].collection_max_nm
-        used_by: [dashboard]
-        rationale: Deprecated alias retained for compatibility; prefer collection_max_nm.
 
       - path: hardware.detectors[].url
         title: Detector URL
@@ -1376,16 +1331,6 @@ sections:
         rationale: Maximum simultaneously active lines for multi-line sources.
         aliases: ["hardware.light_sources[].simultaneous_lines_max"]
 
-      - path: hardware.sources[].modalities
-        title: Source modalities
-        status: optional
-        type: list
-        item_type: string
-        vocab: modalities
-        used_by: [dashboard, method_generator]
-        rationale: Legacy compatibility modality hints for installed sources. Ordered light_paths and route_type remain authoritative.
-        aliases: ["hardware.light_sources[].modalities", "hardware.light_sources[].path", "hardware.light_sources[].paths", "hardware.light_sources[].route", "hardware.light_sources[].routes"]
-
       - path: hardware.sources[].notes
         title: Source notes
         status: optional
@@ -1423,6 +1368,20 @@ sections:
         type: string
         used_by: [dashboard, method_generator]
         rationale: Human-readable element label for authoring clarity and consumer display.
+
+      - path: hardware.optical_path_elements[].notes
+        title: Optical path element notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text provenance and caveats for the element. Not read by the simulator.
+
+      - path: hardware.optical_path_elements[].url
+        title: Optical path element product page
+        status: optional
+        type: url
+        used_by: [dashboard, method_generator]
+        rationale: Manufacturer page for the element.
 
       - path: hardware.optical_path_elements[].display_label
         title: Optical path element display label
@@ -1478,14 +1437,6 @@ sections:
         used_by: [dashboard, method_generator]
         rationale: Inventory-level capability metadata describing how many branches a selector/splitter can support.
 
-      - path: hardware.optical_path_elements[].modalities
-        title: Optical path element modalities
-        status: optional
-        type: list
-        item_type: string
-        vocab: modalities
-        used_by: [dashboard, method_generator]
-        rationale: Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative.
 
       - path: hardware.optical_path_elements[].positions
         title: Optical path element positions
@@ -1502,6 +1453,35 @@ sections:
         vocab: optical_component_types
         used_by: [dashboard, method_generator]
         rationale: Canonical optical component classifier for direct position payloads.
+
+      - path: hardware.optical_path_elements[].positions{}.name
+        title: Optical path position name
+        status: optional
+        type: string
+        used_by: [dashboard, method_generator]
+        rationale: Label of the part in this position as staff and the acquisition software call it.
+
+      - path: hardware.optical_path_elements[].positions{}.notes
+        title: Optical path position notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text provenance and caveats for the part. Not read by the simulator; spectra belong in the structured fields.
+
+      - path: hardware.optical_path_elements[].positions{}.url
+        title: Optical path position product page
+        status: optional
+        type: url
+        used_by: [dashboard, method_generator]
+        rationale: Manufacturer page for the part.
+
+      - path: hardware.optical_path_elements[].positions{}.cutoffs_nm
+        title: Dichroic edge wavelengths (nm)
+        status: optional
+        type: list
+        item_type: positive_number
+        used_by: [dashboard, method_generator]
+        rationale: Edge wavelengths of a dichroic position, as printed in its name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits. Record transmission_bands or reflection_bands for the virtual microscope.
 
       - path: hardware.optical_path_elements[].positions{}.manufacturer
         title: Optical path position manufacturer
@@ -1538,7 +1518,7 @@ sections:
         type: list
         item_type: object
         used_by: [dashboard, method_generator]
-        rationale: Explicit multiband pass windows for direct position payloads.
+        rationale: Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there.
 
       - path: hardware.optical_path_elements[].positions{}.bands[].center_nm
         title: Optical path position band center (nm)
@@ -1886,34 +1866,6 @@ sections:
         used_by: [dashboard, method_generator]
         rationale: Canonical endpoint classifier for an explicit endpoint row.
 
-      - path: hardware.detectors[].collection_min_nm
-        title: Detector collection minimum wavelength
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Lower detector collection bound for spectral simulation.
-
-      - path: hardware.detectors[].collection_max_nm
-        title: Detector collection maximum wavelength
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Upper detector collection bound for spectral simulation.
-
-      - path: hardware.detectors[].collection_center_nm
-        title: Detector collection center wavelength
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Detector collection center for derived passband modeling.
-
-      - path: hardware.detectors[].collection_width_nm
-        title: Detector collection width
-        status: optional
-        type: positive_number
-        used_by: [dashboard, method_generator]
-        rationale: Detector collection bandwidth for derived passband modeling.
-
       - path: light_paths
         title: Light paths
         status: required
@@ -1936,6 +1888,27 @@ sections:
         type: string
         used_by: [dashboard, method_generator]
         rationale: Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type.
+
+      - path: light_paths[].notes
+        title: Light path notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator.
+
+      - path: light_paths[].sample
+        title: Sample
+        status: required
+        type: object
+        used_by: [dashboard, method_generator]
+        rationale: The sample plane between illumination_sequence and detection_sequence. The light passes the instrument's installed hardware.objectives[]; the block does not list them, and the objective in use is chosen at the microscope.
+
+      - path: light_paths[].sample.notes
+        title: Sample notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text nuance about the sample plane, for example a route that uses only some of the objectives.
 
       - path: light_paths[].route_type
         title: Light path route type

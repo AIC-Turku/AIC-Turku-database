@@ -160,9 +160,6 @@ hardware:
         compatible_source_ids:
         - evos_dapi_light_cube_led
         product_code: ZP-EPI-9001
-        bands:
-        - center_nm: 447
-          width_nm: 60
         notes: 'Included with base unit. Excitation: 357/44 nm. Dichroic Cutoff: 400 nm.'
         excitation_filter:
           component_type: bandpass
@@ -181,9 +178,6 @@ hardware:
         compatible_source_ids:
         - evos_cfp_light_cube_led
         product_code: AMEP-4653
-        bands:
-        - center_nm: 510
-          width_nm: 42
         notes: 'Excitation: 445/45 nm. Dichroic Cutoff: 480 nm.'
         excitation_filter:
           component_type: bandpass
@@ -202,9 +196,6 @@ hardware:
         compatible_source_ids:
         - evos_gfp_light_cube_led
         product_code: ZP-EPI-9002
-        bands:
-        - center_nm: 510
-          width_nm: 42
         notes: 'Included with base unit. Excitation: 470/22 nm. Dichroic Cutoff: 495 nm.'
         excitation_filter:
           component_type: bandpass
@@ -223,9 +214,6 @@ hardware:
         compatible_source_ids:
         - evos_rfp_light_cube_led
         product_code: ZP-EPI-9003
-        bands:
-        - center_nm: 593
-          width_nm: 40
         notes: 'Included with base unit. Excitation: 531/40 nm. Dichroic Cutoff: 560 nm.'
         excitation_filter:
           component_type: bandpass
@@ -244,9 +232,6 @@ hardware:
         compatible_source_ids:
         - evos_cy5_light_cube_led
         product_code: AMEP-4656
-        bands:
-        - center_nm: 692
-          width_nm: 40
         notes: 'Excitation: 628/40 nm. Dichroic Cutoff: 660 nm.'
         excitation_filter:
           component_type: bandpass
@@ -269,6 +254,7 @@ light_paths:
   - source_id: evos_rfp_light_cube_led
   - source_id: evos_cy5_light_cube_led
   - optical_path_element_id: light_cube_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: light_cube_turret
   - endpoint_id: integrated_fluorescence_camera
@@ -278,6 +264,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_light_led
+  sample: {}
   detection_sequence:
   - endpoint_id: integrated_color_camera
   route_type: transmitted_light

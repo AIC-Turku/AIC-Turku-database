@@ -3,7 +3,6 @@ instrument:
   instrument_id: scope-zeiss-lsm-880-with-airyscan
   manufacturer: Zeiss
   model: LSM 880 with AiryScan
-  serial_number: '2850000143'
   year_of_purchase: ''
   funding: ''
   stand_orientation: inverted
@@ -348,6 +347,7 @@ light_paths:
   - source_id: 514_nm_argon
   - source_id: 543_nm_hene
   - source_id: 633_nm_hene
+  sample: {}
   detection_sequence:
   - optical_path_element_id: secondary_detection_beam_splitter
   - branches:
@@ -377,6 +377,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_illumination
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:
