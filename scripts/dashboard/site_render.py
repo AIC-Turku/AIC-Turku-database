@@ -84,6 +84,7 @@ from scripts.dashboard.qc_metrics import (
     metric_name_lookup,
     metric_raw_lookup,
 )
+from scripts.dashboard.vm_export import vm_page_payload
 
 
 METRIC_NAMES: dict[str, str] = {
@@ -984,9 +985,7 @@ def render_site(
         (instrument_dir / "index.md").write_text(overview_md, encoding="utf-8")
 
         if not is_retired_instrument:
-            vm_payload = copy.deepcopy(context.vm_payload)
-            vm_payload["display_name"] = inst.get("dto", {}).get("display_name")
-            global_vm_payloads[instrument_id] = vm_payload
+            global_vm_payloads[instrument_id] = vm_page_payload(context.vm_payload, inst.get("dto", {}).get("display_name"))
 
         history_events_qc = []
         for log in qc_logs:

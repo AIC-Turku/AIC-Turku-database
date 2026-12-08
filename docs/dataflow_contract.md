@@ -23,7 +23,7 @@ YAML instrument specs
 | `scripts/dashboard/optical_path_view.py` | optical-path dashboard DTOs |
 | `scripts/dashboard/llm_export.py` | LLM inventory export |
 | `scripts/dashboard/methods_export.py` | methods export DTOs |
-| `scripts/dashboard/vm_export.py` | VM aggregation adapters |
+| `scripts/dashboard/vm_export.py` | VM page payload (drops route keys the browser never reads) |
 | `scripts/dashboard/site_render.py` | site rendering / MkDocs orchestration |
 | `scripts/build_context.py` | canonical build context and DTO transfer hub |
 

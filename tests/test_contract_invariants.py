@@ -297,7 +297,8 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertTrue(payload["route_hardware_usage"][0]["hardware_inventory_ids"])
         self.assertTrue(payload["light_paths"][0]["graph_nodes"])
         self.assertTrue(payload["light_paths"][0]["graph_edges"])
-        self.assertTrue(payload["light_paths"][0]["branch_blocks"])
+        self.assertTrue(payload["route_hardware_usage"][0]["branch_blocks"])
+        self.assertNotIn("branch_blocks", payload["light_paths"][0])
         self.assertEqual(payload["metadata"]["primary_rendering_contract"]["routes"], "light_paths")
 
     def test_methods_and_llm_exports_use_dto_contract_not_raw_yaml_fields(self) -> None:
@@ -427,11 +428,6 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertNotIn("collectRouteCatalogFallback", runtime_source)
         self.assertNotIn("adaptLegacyPayloadToCanonicalDto", runtime_source)
         self.assertIn("missing canonical DTO contract", runtime_source)
-        self.assertIn(
-            "authoritativeTopologyContract",
-            runtime_source,
-            msg="Runtime should declare the authoritative topology contract separately from derived stage adapters.",
-        )
         self.assertIn(
             "hardwareIndexMap",
             runtime_source,

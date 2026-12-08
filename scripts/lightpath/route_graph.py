@@ -1258,9 +1258,6 @@ def _build_route_sequences_and_graph(
             "selected_route_steps": selected_route_steps,
         },
         "route_warnings": route_warnings,
-        "branch_blocks": list(usage["branch_blocks"]),
-        "endpoints": list(usage["endpoint_inventory_ids"]),
-        "hardware_inventory_ids": list(usage["hardware_inventory_ids"]),
         }
     return resolved_route, usage
 

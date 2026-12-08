@@ -594,8 +594,6 @@
       .filter((route) => route && typeof route === 'object')
       .map((route, routeIndex) => {
         const routeId = normalizeIdentifier(route.id || route.route || route.name) || `route_${routeIndex + 1}`;
-        const graphNodes = Array.isArray(route.graph_nodes) ? route.graph_nodes.map((node) => ({ ...node })) : [];
-        const graphEdges = Array.isArray(route.graph_edges) ? route.graph_edges.map((edge) => ({ ...edge })) : [];
         const routeUsage = routeUsageById.get(routeId) || null;
         const explicitSourceIds = sequenceStepIds(route.illumination_sequence, 'source_id');
         const explicitEndpointIds = sequenceStepIds(route.detection_sequence, 'endpoint_id');
@@ -608,12 +606,6 @@
           label: cleanString(route.name || route.label || route.display_label) || routeId,
           order: routeIndex,
           record: { ...route },
-          topology: {
-            graph_nodes: graphNodes.map((node) => ({ ...node })),
-            graph_edges: graphEdges.map((edge) => ({ ...edge })),
-          },
-          graphNodes,
-          graphEdges,
           routeHardwareUsage: routeUsage ? { ...routeUsage } : null,
           routeLocalHardwareUsage: routeUsage
             ? {
@@ -622,8 +614,8 @@
               }
             : { hardware_inventory_ids: [], endpoint_inventory_ids: [] },
           branchBlocks: (
-            Array.isArray(route.branch_blocks) && route.branch_blocks.length
-              ? route.branch_blocks
+            routeUsage && Array.isArray(routeUsage.branch_blocks) && routeUsage.branch_blocks.length
+              ? routeUsage.branch_blocks
               : [
                   ...sequenceBranchBlocks(route.illumination_sequence),
                   ...sequenceBranchBlocks(route.detection_sequence),
@@ -640,11 +632,6 @@
         ? topologyBindings.routeCatalog.map((entry) => ({ ...entry }))
         : routes.map((route) => ({ id: route.id, label: route.label, order: route.order })),
       routes,
-      routeUsageById: Object.fromEntries(
-        routes.map((route) => [route.id, route.routeHardwareUsage ? { ...route.routeHardwareUsage } : null])
-      ),
-      graphNodesByRoute: Object.fromEntries(routes.map((route) => [route.id, route.graphNodes.map((node) => ({ ...node }))])),
-      graphEdgesByRoute: Object.fromEntries(routes.map((route) => [route.id, route.graphEdges.map((edge) => ({ ...edge }))])),
     };
   }
 
@@ -955,14 +942,6 @@
       routeHardwareUsage: Array.isArray(payload.route_hardware_usage) ? payload.route_hardware_usage : [],
       normalizedEndpoints: Array.isArray(payload.endpoints) ? payload.endpoints : [],
       opticalPathElements: canonicalElements(payload.optical_path_elements),
-      authoritativeTopologyContract: {
-        routes: 'routeTopology.routes',
-        hardwareInventory: 'hardwareInventory',
-        hardwareIndexMap: 'hardwareIndexMap',
-        routeHardwareUsage: 'routeHardwareUsage',
-        normalizedEndpoints: 'normalizedEndpoints',
-        graphFields: ['graphNodes', 'graphEdges'],
-      },
       // Derived compatibility adapters reconstructed from the authoritative payload.
       stageAdapters: derivedStageAdapters,
       derivedStageAdapters,
