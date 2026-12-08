@@ -7,7 +7,7 @@ instrument:
   funding: ''
   stand_orientation: stereo
   ocular_availability: trinocular
-  location: BioCity, 5th floor, room Dunkel
+  location: BioCity, 4th floor, room 4086
   notes: 'Fluorescence stereo zoom microscope with dual-camera detection (color + monochrome). Imaging modes: Brightfield (top/bottom illumination), Fluorescence, Optical sectioning (ApoTome.2 structured illumination SIM). Reservation system: Zeiss AxioZoom.V16. Fluorophore selection guide available for users.'
   url: ''
 capabilities:
