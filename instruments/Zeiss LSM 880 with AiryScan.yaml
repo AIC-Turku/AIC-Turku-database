@@ -3,7 +3,6 @@ instrument:
   instrument_id: scope-zeiss-lsm-880-with-airyscan
   manufacturer: Zeiss
   model: LSM 880 with AiryScan
-  serial_number: '2850000143'
   year_of_purchase: ''
   funding: ''
   stand_orientation: inverted

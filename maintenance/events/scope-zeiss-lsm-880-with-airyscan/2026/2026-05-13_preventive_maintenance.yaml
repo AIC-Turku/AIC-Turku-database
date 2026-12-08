@@ -74,7 +74,7 @@ followup: >-
 
 notes: >-
   The source provides a service date but no authoritative start time, so started_utc is
-  normalized to 00:00 UTC on 2026-05-13. Instrument serial 2850000143. The checklist
+  normalized to 00:00 UTC on 2026-05-13. The checklist
   marks the instrument as not fully operational. The signed source report is not stored
   in this public repository because it contains personal contact and signature data;
   all ledger text is anonymized. This consolidated event closes the 2026-05-04

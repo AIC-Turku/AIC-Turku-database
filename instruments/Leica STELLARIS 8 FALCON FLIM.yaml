@@ -8,8 +8,6 @@ instrument:
   stand_orientation: inverted
   ocular_availability: trinocular
   location: BioCity, 5th floor, room 5149
-  serial_number: '8300000681'
-  asset_number: '13334341'
   notes: Inverted Leica STELLARIS 8 FALCON/FCS confocal spectral microscope on DMi8 CS Premium stand. Local quotation describes WLL/AOBS prism-based spectral detection, resonant and non-resonant scanning, FALCON Fast FLIM, FCS, TauSense, LIGHTNING, DMi8 stand, Okolab environmental control, K5 camera, five Power HyD spectral detector positions, a BF detector for DMI, and an installed LED/filter-cube observation path.
   url: https://www.leica-microsystems.com/products/confocal-microscopes/p/stellaris/
 capabilities:
