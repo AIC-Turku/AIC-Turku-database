@@ -12,7 +12,7 @@ from scripts.dashboard.methods_export import (
     build_methods_generator_instrument_export,
     build_methods_generator_page_config,
 )
-from scripts.dashboard.optical_path_view import build_optical_path_dto, build_optical_path_view_dto
+from scripts.dashboard.optical_path_view import build_optical_path_dto
 from scripts.dashboard.site_render import json_script_data
 from scripts.dashboard.loaders import load_instruments
 from scripts.validate import Vocabulary
@@ -121,14 +121,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         logic = hardware["illumination_logic"][0]
         self.assertIn("Adaptive illumination", logic["method_sentence"])
         self.assertIn("Default enabled", "\n".join(logic["spec_lines"]))
-
-    def test_optical_path_view_reports_missing_canonical_fields(self) -> None:
-        view = build_optical_path_view_dto({}, vocabulary=self.vocabulary)
-        diagnostics = view.get("view_diagnostics") if isinstance(view, dict) else []
-        self.assertTrue(any(item.get("code") == "missing_hardware_inventory" for item in diagnostics))
-        self.assertTrue(any(item.get("code") == "missing_light_paths" for item in diagnostics))
-
-
 
     def test_explicit_light_source_role_is_used_instead_of_notes_inference(self) -> None:
         inst = {
@@ -266,7 +258,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             ],
             "hardware_inventory": [],
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
         }
         dto = build_instrument_mega_dto(self.vocabulary, inst, lightpath_dto)
         self.assertFalse(dto["methods"]["quarep_light_path_recommendation_needed"])
@@ -299,7 +291,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             ],
             "hardware_inventory": [],
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
         }
         dto = build_instrument_mega_dto(self.vocabulary, inst, lightpath_dto)
         self.assertTrue(dto["methods"]["quarep_light_path_recommendation_needed"])
@@ -311,7 +303,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "display_name": "Missing Optics Scope",
             "canonical": {"instrument": {"manufacturer": "Acme", "model": "S1"}, "software": [], "modalities": [], "modules": [], "hardware": {}},
         }
-        dto = build_instrument_mega_dto(self.vocabulary, inst, {"light_paths": [], "hardware_inventory": [], "route_hardware_usage": [], "normalized_endpoints": []})
+        dto = build_instrument_mega_dto(self.vocabulary, inst, {"light_paths": [], "hardware_inventory": [], "route_hardware_usage": [], "endpoints": []})
         self.assertTrue(dto["methods"]["quarep_light_path_recommendation_needed"])
         self.assertIn("[PLEASE VERIFY:", dto["methods"]["quarep_light_path_recommendation"])
 
@@ -342,7 +334,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 {"id": "optical_path_element:ex_488", "display_label": "EX 488", "display_number": 2, "inventory_class": "optical_element", "route_usage_summary": ["epi"]},
                 {"id": "endpoint:cam", "display_label": "Main Camera", "display_number": 3, "inventory_class": "endpoint", "route_usage_summary": ["epi"]},
             ],
-            "normalized_endpoints": [{"id": "cam", "display_label": "Main Camera", "endpoint_type": "camera_port"}],
+            "endpoints": [{"id": "cam", "display_label": "Main Camera", "endpoint_type": "camera_port"}],
             "light_paths": [
                 {
                     "id": "epi",
@@ -369,39 +361,20 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
 
         self.assertEqual(optical_path["hardware_inventory_renderables"][0]["display_number"], 1)
         self.assertEqual(optical_path["hardware_index_map"]["by_inventory_id"]["source:src_488"], 1)
-        self.assertEqual(optical_path["primary_rendering_contract"]["routes"], "light_paths")
-        self.assertEqual(len(optical_path["light_paths"]), 1)
-        self.assertEqual(optical_path["light_paths"][0]["id"], "epi")
-        self.assertEqual(len(optical_path["route_renderables"]), 1)
-        self.assertEqual(optical_path["route_renderables"][0]["id"], "epi")
-        self.assertEqual(optical_path["route_renderables"][0]["graph_nodes"][0]["display_number"], 1)
-        self.assertEqual(optical_path["route_renderables"][0]["graph_nodes"][0]["inventory_display_number"], 1)
+        routes = optical_path["authoritative_route_contract"]["routes"]
+        self.assertEqual([route["id"] for route in routes], ["epi"])
+        self.assertEqual(routes[0]["topology"]["graph_nodes"][0]["display_number"], 1)
+        self.assertEqual(routes[0]["topology"]["graph_nodes"][0]["id"], "n1")
+        self.assertEqual(routes[0]["endpoint_summary"]["inventory_ids"], ["endpoint:cam"])
         self.assertEqual(
-            optical_path["route_renderables"][0]["graph_nodes"][0]["inventory_identity"]["inventory_id"],
-            "source:src_488",
-        )
-        self.assertEqual(
-            optical_path["route_renderables"][0]["graph_nodes"][0]["graph_occurrence"]["node_id"],
-            "n1",
-        )
-        self.assertEqual(
-            optical_path["route_renderables"][0]["endpoint_summary"]["inventory_ids"],
-            ["endpoint:cam"],
-        )
-        self.assertEqual(
-            optical_path["route_renderables"][0]["route_local_hardware_usage"]["inventory_ids"],
+            routes[0]["route_hardware_usage"]["hardware_inventory_ids"],
             ["source:src_488", "optical_path_element:ex_488", "endpoint:cam"],
         )
-        self.assertEqual(optical_path["methods_route_options"], [{
-            "id": "epi",
-            "label": "Epi",
-            "display_label": "Epi",
-            "method_sentence": "Illumination was provided by 488 Laser. The light path included EX 488. Images were recorded using Main Camera.",
-        }])
-        self.assertEqual(optical_path["light_paths"][0]["route_method_paragraph"], "Illumination was provided by 488 Laser. The light path included EX 488. Images were recorded using Main Camera.")
-        self.assertEqual(optical_path["methods_route_views"][0]["route_method_paragraph"], "Illumination was provided by 488 Laser. The light path included EX 488. Images were recorded using Main Camera.")
-        self.assertEqual(optical_path["methods_route_views"][0]["light_sources"][0]["display_label"], "488 Laser")
-        self.assertEqual(optical_path["methods_route_views"][0]["filters"][0]["display_label"], "EX 488")
+        for removed in ("light_paths", "route_renderables", "routes", "methods_route_views", "renderables", "runtime_splitters", "projections"):
+            self.assertNotIn(removed, optical_path)
+        self.assertEqual(routes[0]["route_method_paragraph"], "Illumination was provided by 488 Laser. The light path included EX 488. Images were recorded using Main Camera.")
+        self.assertEqual(routes[0]["relevant_hardware"]["sources"][0]["display_label"], "488 Laser")
+        self.assertEqual(routes[0]["relevant_hardware"]["filters"][0]["display_label"], "EX 488")
         self.assertEqual(optical_path["authoritative_route_contract"]["available_routes"][0]["id"], "epi")
         self.assertEqual(
             optical_path["authoritative_route_contract"]["routes"][0]["relevant_hardware"]["sources"][0]["id"],
@@ -415,7 +388,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             optical_path["authoritative_route_contract"]["routes"][0]["topology"]["graph_nodes"][0]["hardware_inventory_id"],
             "source:src_488",
         )
-        self.assertEqual(optical_path["authoritative_route_contract"]["primary_rendering_contract"]["routes"], "light_paths")
 
     def test_optical_path_dto_keeps_one_graph_per_route_with_stable_deduplicated_inventory(self) -> None:
         lightpath_dto = {
@@ -426,7 +398,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 {"id": "endpoint:cam_a", "display_label": "Camera A", "display_number": 4, "inventory_class": "endpoint", "route_usage_summary": ["epi"]},
                 {"id": "endpoint:pmt_1", "display_label": "PMT 1", "display_number": 5, "inventory_class": "endpoint", "route_usage_summary": ["confocal"]},
             ],
-            "normalized_endpoints": [
+            "endpoints": [
                 {"id": "cam_a", "display_label": "Camera A", "endpoint_type": "camera_port"},
                 {"id": "pmt_1", "display_label": "PMT 1", "endpoint_type": "detector"},
             ],
@@ -470,12 +442,10 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
 
         optical_path = build_optical_path_dto(lightpath_dto)
 
-        self.assertEqual([route["id"] for route in optical_path["light_paths"]], ["epi", "confocal"])
-        self.assertEqual([route["id"] for route in optical_path["route_renderables"]], ["epi", "confocal"])
-        self.assertTrue(all(route["graph_nodes"] for route in optical_path["light_paths"]))
-        self.assertTrue(all(route["graph_edges"] for route in optical_path["light_paths"]))
-        self.assertTrue(all(route["graph_nodes"] for route in optical_path["route_renderables"]))
-        self.assertTrue(all(route["graph_edges"] for route in optical_path["route_renderables"]))
+        routes = optical_path["authoritative_route_contract"]["routes"]
+        self.assertEqual([route["id"] for route in routes], ["epi", "confocal"])
+        self.assertTrue(all(route["topology"]["graph_nodes"] for route in routes))
+        self.assertTrue(all(route["topology"]["graph_edges"] for route in routes))
         self.assertEqual(
             [item["id"] for item in optical_path["hardware_inventory"]],
             ["source:src_488", "source:src_561", "optical_path_element:shared_di", "endpoint:cam_a", "endpoint:pmt_1"],
@@ -483,13 +453,12 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         self.assertEqual(optical_path["hardware_index_map"]["by_inventory_id"]["optical_path_element:shared_di"], 3)
         repeated_shared_nodes = [
             node
-            for route in optical_path["route_renderables"]
-            for node in route["graph_nodes"]
+            for route in routes
+            for node in route["topology"]["graph_nodes"]
             if node.get("hardware_inventory_id") == "optical_path_element:shared_di"
         ]
         self.assertEqual(len(repeated_shared_nodes), 3)
-        self.assertEqual({node["inventory_display_number"] for node in repeated_shared_nodes}, {3})
-        self.assertEqual({node["inventory_identity"]["inventory_id"] for node in repeated_shared_nodes}, {"optical_path_element:shared_di"})
+        self.assertEqual({node["display_number"] for node in repeated_shared_nodes}, {3})
         self.assertEqual(
             [route["route_hardware_usage"]["hardware_inventory_ids"] for route in optical_path["authoritative_route_contract"]["routes"]],
             [
@@ -497,7 +466,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 ["source:src_561", "optical_path_element:shared_di", "endpoint:pmt_1"],
             ],
         )
-        self.assertEqual(optical_path["route_renderables"], optical_path["light_paths"])
 
     def test_normalize_hardware_preserves_tunable_source_and_detector_metadata(self) -> None:
         hardware = normalize_hardware(
@@ -978,7 +946,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         self.assertNotIn("unspecified_endpoint", node_keys)
         self.assertFalse(any("inferred" in label.lower() for label in edge_labels))
 
-    def test_optical_path_dto_preserves_runtime_splitters_for_virtual_microscope(self) -> None:
+    def test_optical_path_dto_summarises_route_owned_splitters(self) -> None:
         lightpath_dto = {
             "stages": {},
             "splitters": [
@@ -998,10 +966,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
 
         dto = build_optical_path_dto(lightpath_dto)
 
-        self.assertIn("runtime_splitters", dto)
-        self.assertEqual(len(dto["runtime_splitters"]), 1)
-        self.assertEqual(dto["runtime_splitters"][0]["branches"][0]["mode"], "transmitted")
-        self.assertEqual(dto["runtime_splitters"][0]["branches"][1]["component"]["center_nm"], 525)
+        self.assertEqual(len(dto["splitters"]), 1)
         self.assertEqual(dto["splitters"][0]["display_label"], "Di: 560 LP | P1: 700/75 | P2: 525/50")
 
     def test_optical_path_dto_keeps_selected_execution_contract_on_routes(self) -> None:
@@ -1033,7 +998,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "hardware_inventory": [],
             "hardware_index_map": {},
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
             "optical_path_elements": [],
             "splitters": [],
             "stages": {},
@@ -1041,8 +1006,9 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         }
 
         dto = build_optical_path_dto(lightpath_dto)
-        self.assertEqual(dto["light_paths"][0]["selected_execution"]["contract_version"], "selected_execution.v2")
-        self.assertEqual(dto["light_paths"][0]["selected_execution"]["selected_route_steps"][0]["selected_position_key"], "Pos_2")
+        route = dto["authoritative_route_contract"]["routes"][0]
+        self.assertEqual(route["selected_execution"]["contract_version"], "selected_execution.v2")
+        self.assertEqual(route["selected_execution"]["selected_route_steps"][0]["selected_position_key"], "Pos_2")
         self.assertEqual(
             dto["authoritative_route_contract"]["routes"][0]["selected_execution"]["selected_route_steps"][0]["selected_position_id"],
             "2",
@@ -1086,7 +1052,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "hardware_inventory": [],
             "hardware_index_map": {},
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
             "optical_path_elements": [],
             "splitters": [],
             "stages": {},
@@ -1129,7 +1095,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "hardware_inventory": [],
             "hardware_index_map": {},
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
             "optical_path_elements": [],
             "splitters": [],
             "stages": {},
@@ -1173,7 +1139,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "hardware_inventory": [],
             "hardware_index_map": {},
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
             "optical_path_elements": [],
             "splitters": [],
             "stages": {},

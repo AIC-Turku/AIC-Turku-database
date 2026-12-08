@@ -30,13 +30,11 @@ from scripts.lightpath.model import (
     _clean_identifier,
     _clean_string,
     _coerce_number,
-    _coerce_slot_key,
     _detector_class,
     _format_numeric,
     _is_positive_number,
     _normalize_endpoint_type,
     _normalize_light_source_kind,
-    _normalize_power_weight,
     _normalize_routes,
     _resolve_component_type_label,
     _resolve_cube_link_label,
@@ -74,19 +72,6 @@ def is_fluorescence_band_position(component_type: str, stage_role: str) -> bool:
         _clean_string(component_type).lower() in FLUORESCENCE_PASSBAND_TYPES
         and _clean_string(stage_role).lower() in FLUORESCENCE_STAGE_ROLES
     )
-
-
-def _iter_mechanisms(light_path: dict[str, Any], stage_key: str) -> list[dict[str, Any]]:
-    raw_mechanisms = light_path.get(stage_key, [])
-    if isinstance(raw_mechanisms, list):
-        return [entry for entry in raw_mechanisms if isinstance(entry, dict)]
-    if isinstance(raw_mechanisms, dict):
-        return [
-            entry
-            for _, entry in sorted(raw_mechanisms.items(), key=lambda item: str(item[0]))
-            if isinstance(entry, dict)
-        ]
-    return []
 
 
 def _band_strings(component: dict[str, Any], key: str) -> list[str]:
@@ -717,35 +702,6 @@ def _component_payload(
     return payload
 
 
-def _light_source_display_label(source: dict[str, Any]) -> str:
-    raw_kind = _normalize_light_source_kind(source.get("kind") or "source")
-    kind = _resolve_light_source_kind(raw_kind)
-
-    manufacturer = _clean_string(source.get("manufacturer"))
-    model = _clean_string(source.get("model"))
-    wavelength = source.get("wavelength_nm")
-    tunable_min = source.get("tunable_min_nm")
-    tunable_max = source.get("tunable_max_nm")
-
-    prefix = ""
-    if _coerce_number(wavelength) is not None:
-        prefix = f"{_format_numeric(wavelength)} nm"
-    elif (
-        _coerce_number(tunable_min) is not None
-        and _coerce_number(tunable_max) is not None
-    ):
-        prefix = f"{_format_numeric(tunable_min)}-{_format_numeric(tunable_max)} nm"
-    elif isinstance(wavelength, str) and wavelength.strip():
-        prefix = wavelength.strip()
-
-    return (
-        " ".join(part for part in [prefix, kind, manufacturer, model] if part).strip()
-        or model
-        or _resolve_light_source_kind(raw_kind)
-        or "Light Source"
-    )
-
-
 def infer_light_source_role(source: dict[str, Any]) -> str:
     """SIMULATOR-ONLY fallback role inference.
 
@@ -764,8 +720,8 @@ def infer_light_source_role(source: dict[str, Any]) -> str:
     return "excitation"
 
 
-def _source_role(source: dict[str, Any]) -> str:
-    return _clean_string(source.get("role")).lower()
+_LINE_SOURCE_KINDS = {"laser", "white_light_laser", "multiphoton_laser", "supercontinuum"}
+_BROADBAND_SOURCE_KINDS = {"arc_lamp", "halogen_lamp", "metal_halide"}
 
 
 def _source_behavior_kind(kind: str) -> str:
@@ -776,10 +732,6 @@ def _source_behavior_kind(kind: str) -> str:
         if isinstance(classified, str) and classified:
             return classified
     return kind
-
-
-_LINE_SOURCE_KINDS = {"laser", "white_light_laser", "multiphoton_laser", "supercontinuum"}
-_BROADBAND_SOURCE_KINDS = {"arc_lamp", "halogen_lamp", "metal_halide"}
 
 
 def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
@@ -806,204 +758,6 @@ def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
             return None
         return "no bandwidth recorded; simulated as a single line at the peak wavelength"
     return "no spectrum recorded; simulated as broadband"
-
-
-def _source_spectral_mode(
-    kind: str,
-    wavelength: Any,
-    width_nm: Any,
-    tunable_min_nm: Any,
-    tunable_max_nm: Any,
-) -> str:
-    behavior_kind = _source_behavior_kind(kind)
-    if (
-        _coerce_number(tunable_min_nm) is not None
-        and _coerce_number(tunable_max_nm) is not None
-    ):
-        if behavior_kind in {
-            "laser",
-            "white_light_laser",
-            "multiphoton_laser",
-            "supercontinuum",
-        }:
-            return "tunable_line"
-        return "tunable_band"
-
-    if behavior_kind in {"arc_lamp", "halogen_lamp", "metal_halide"}:
-        return "broadband"
-
-    if _coerce_number(width_nm) is not None and _coerce_number(width_nm) > 0:
-        return "band"
-
-    if _coerce_number(wavelength) is not None:
-        return "line"
-
-    return "broadband"
-
-
-def _source_position(slot: int, source: dict[str, Any]) -> dict[str, Any]:
-    tunable_min = source.get("tunable_min_nm")
-    tunable_max = source.get("tunable_max_nm")
-
-    wavelength = source.get("wavelength_nm")
-    width_nm = source.get("width_nm")
-    kind = _normalize_light_source_kind(source.get("kind") or "light_source")
-    behavior_kind = _source_behavior_kind(kind)
-
-    display_label = _light_source_display_label(
-        {
-            **source,
-            "tunable_min_nm": tunable_min,
-            "tunable_max_nm": tunable_max,
-        }
-    )
-    role = _source_role(source)
-
-    position: dict[str, Any] = {
-        "slot": slot,
-        "component_type": (
-            "laser"
-            if behavior_kind in {
-                "laser",
-                "white_light_laser",
-                "multiphoton_laser",
-                "supercontinuum",
-            }
-            else "light_source"
-        ),
-        "render_kind": "source",
-        "type": kind,
-        "kind": kind,
-        "role": role,
-        "simulator_inferred_role": infer_light_source_role(source) if not role else role,
-        "name": display_label,
-        "display_label": display_label,
-        "manufacturer": source.get("manufacturer"),
-        "product_code": source.get("product_code"),
-        "model": source.get("model"),
-        "technology": source.get("technology"),
-        "wavelength_nm": wavelength,
-        "width_nm": width_nm,
-        "tunable_min_nm": tunable_min,
-        "tunable_max_nm": tunable_max,
-        "spectral_mode": _source_spectral_mode(
-            kind,
-            wavelength,
-            width_nm,
-            tunable_min,
-            tunable_max,
-        ),
-        "spectral_assumption": source_spectrum_assumption(source),
-        "timing_mode": source.get("timing_mode"),
-        "pulse_width_ps": source.get("pulse_width_ps"),
-        "repetition_rate_mhz": source.get("repetition_rate_mhz"),
-        "depletion_targets_nm": (
-            source.get("depletion_targets_nm")
-            if isinstance(source.get("depletion_targets_nm"), list)
-            else []
-        ),
-        "power": source.get("power"),
-        "power_weight": _normalize_power_weight(source.get("power")),
-        "details": _build_details(source),
-        "notes": source.get("notes"),
-    }
-
-    routes = _normalize_routes(source.get("routes"))
-    if routes:
-        position["routes"] = routes
-        position["path"] = routes[0]
-
-    _normalize_component_numeric_fields(position, position)
-    return position
-
-
-def _detector_position(
-    slot: int,
-    detector: dict[str, Any],
-    *,
-    terminal_id: str | None = None,
-    mechanism_id: str | None = None,
-) -> dict[str, Any]:
-    kind = _clean_string(detector.get("kind") or "detector").lower() or "detector"
-    manufacturer = _clean_string(detector.get("manufacturer"))
-    model = _clean_string(detector.get("model"))
-
-    channel_name = (
-        _clean_string(
-            detector.get("channel_name")
-            or detector.get("name")
-        )
-        or f"Detector {slot}"
-    )
-    display_label = (
-        " ".join(
-            part
-            for part in [
-                channel_name if channel_name not in {manufacturer, model} else "",
-                manufacturer,
-                model,
-            ]
-            if part
-        ).strip()
-        or channel_name
-        or manufacturer
-        or model
-        or f"Detector {slot}"
-    )
-
-    resolved_terminal_id = (
-        terminal_id
-        or _clean_identifier(detector.get("id"))
-        or f"terminal_detector_{slot}"
-    )
-
-    position: dict[str, Any] = {
-        "id": resolved_terminal_id,
-        "terminal_id": resolved_terminal_id,
-        "slot": 1,
-        "component_type": "detector",
-        "render_kind": "detector",
-        "type": "detector",
-        "endpoint_type": "detector",
-        "kind": kind,
-        "detector_class": _detector_class(kind),
-        "name": display_label,
-        "display_label": display_label,
-        "channel_name": channel_name,
-        "manufacturer": detector.get("manufacturer"),
-        "product_code": detector.get("product_code"),
-        "model": detector.get("model"),
-        "pixel_pitch_um": detector.get("pixel_pitch_um"),
-        "sensor_format_px": detector.get("sensor_format_px"),
-        "binning": detector.get("binning"),
-        "bit_depth": detector.get("bit_depth"),
-        "qe_peak_pct": detector.get("qe_peak_pct"),
-        "read_noise_e": detector.get("read_noise_e"),
-        "supports_time_gating": detector.get("supports_time_gating"),
-        "default_gating_delay_ns": detector.get("default_gating_delay_ns"),
-        "default_gate_width_ns": detector.get("default_gate_width_ns"),
-        "collection_min_nm": detector.get("collection_min_nm"),
-        "collection_max_nm": detector.get("collection_max_nm"),
-        "collection_center_nm": detector.get("collection_center_nm"),
-        "collection_width_nm": detector.get("collection_width_nm"),
-        "notes": detector.get("notes"),
-        "details": _build_details(detector),
-        "source_mechanism_id": mechanism_id,
-        "default_enabled": (
-            detector.get("default_enabled")
-            if isinstance(detector.get("default_enabled"), bool)
-            else True
-        ),
-        "is_digital": True,
-    }
-
-    routes = _normalize_routes(detector.get("routes"))
-    if routes:
-        position["routes"] = routes
-        position["path"] = routes[0]
-
-    _normalize_component_numeric_fields(position, position)
-    return position
 
 
 def _terminal_payload_from_endpoint(
@@ -1087,36 +841,6 @@ def _terminal_payload_from_endpoint(
 
     _normalize_component_numeric_fields(payload, payload)
     return payload
-
-
-def _terminal_mechanism_payload(index: int, terminal: dict[str, Any]) -> dict[str, Any]:
-    mechanism_payload: dict[str, Any] = {
-        "id": f"endpoint_{_clean_identifier(terminal.get('id')) or index}",
-        "name": terminal.get("display_label")
-        or terminal.get("name")
-        or f"Endpoint {index}",
-        "display_label": terminal.get("display_label")
-        or terminal.get("name")
-        or f"Endpoint {index}",
-        "type": "endpoint_group",
-        "control_kind": "detector_toggle",
-        "selection_mode": "multi",
-        "positions": {1: dict(terminal)},
-        "options": [
-            {
-                "slot": 1,
-                "display_label": terminal.get("display_label") or terminal.get("name"),
-                "value": dict(terminal),
-            }
-        ],
-    }
-
-    routes = _normalize_routes(terminal.get("routes"))
-    if routes:
-        mechanism_payload["routes"] = routes
-        mechanism_payload["path"] = routes[0]
-
-    return mechanism_payload
 
 
 def _candidate_terminals_for_routes(
@@ -1351,15 +1075,6 @@ def _mechanism_payload(
         mechanism_payload["default_min_nm"] = mechanism.get("default_min_nm", 500)
         mechanism_payload["default_max_nm"] = mechanism.get("default_max_nm", 550)
 
-    mechanism_payload["options"] = [
-        {
-            "slot": position.get("slot"),
-            "display_label": position.get("display_label"),
-            "value": position,
-        }
-        for position in positions
-    ]
-
     routes = _normalize_routes(mechanism.get("routes"))
     if routes:
         mechanism_payload["routes"] = routes
@@ -1499,14 +1214,6 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
         "positions": positions,
         "control_kind": "dropdown",
         "control_label": mechanism.get("name") or f"Cube {index + 1}",
-        "options": [
-            {
-                "slot": position.get("slot"),
-                "display_label": position.get("label") or f"Cube {position.get('slot')}",
-                "value": position,
-            }
-            for position in positions
-        ],
     }
 
     routes = _normalize_routes(mechanism.get("routes"))
@@ -1689,14 +1396,8 @@ __all__ = [
     "_spectral_ops_for_component",
     "_cube_spectral_ops",
     "_component_payload",
-    "_light_source_display_label",
     "infer_light_source_role",
-    "_source_role",
-    "_source_spectral_mode",
-    "_source_position",
-    "_detector_position",
     "_terminal_payload_from_endpoint",
-    "_terminal_mechanism_payload",
     "_candidate_terminals_for_routes",
     "_resolve_target_ids",
     "_append_inferred_terminal",

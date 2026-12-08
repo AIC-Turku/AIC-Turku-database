@@ -26,8 +26,6 @@ from typing import Any
 from scripts.display_labels import VocabLookup
 from scripts.lightpath.model import (
     _clean_identifier,
-    _clean_string,
-    _normalize_endpoint_type,
     _normalize_routes,
     _resolve_route_label,
     set_active_vocab,
@@ -38,9 +36,7 @@ from scripts.lightpath.parse_canonical import (
     parse_strict_canonical_light_path_model,
 )
 from scripts.lightpath.route_graph import (
-    _build_hardware_inventory,
-    _build_route_sequences_and_graph,
-    _choice_positions,
+    resolve_routes,
     _collect_route_owned_splitters,
     calculate_valid_paths,
 )
@@ -50,7 +46,6 @@ from scripts.lightpath.spectral_ops import (
     _infer_default_terminals,
     _mechanism_payload,
     _resolve_target_ids,
-    _source_position,
     _splitter_payload,
     _terminal_payload_from_endpoint,
 )
@@ -105,67 +100,6 @@ def _normalize_splitter_runtime_contract(splitter_payload: dict[str, Any]) -> No
         splitter_payload["branch_selection_default_source"] = "runtime_projection_first_targeted_branch"
 
 
-def _route_catalog_entries(payload: dict[str, Any]) -> list[dict[str, str]]:
-    """Build route catalog entries discovered from derived runtime controls.
-
-    This is a derived runtime convenience. Canonical route truth remains
-    payload["light_paths"].
-    """
-    constrained_routes: list[str] = []
-
-    def collect_from_component(component: Any) -> None:
-        if not isinstance(component, dict):
-            return
-
-        for route in _normalize_routes(component.get("routes")):
-            if isinstance(route, str) and route and route not in constrained_routes:
-                constrained_routes.append(route)
-
-        linked_components = component.get("linked_components")
-        if isinstance(linked_components, dict):
-            for linked in linked_components.values():
-                collect_from_component(linked)
-
-    for mechanism in payload.get("light_sources", []) or []:
-        if isinstance(mechanism, dict):
-            for position in _choice_positions(mechanism):
-                collect_from_component(position)
-
-    for mechanism in payload.get("detectors", []) or []:
-        if isinstance(mechanism, dict):
-            for position in _choice_positions(mechanism):
-                collect_from_component(position)
-
-    for terminal in payload.get("terminals", []) or []:
-        collect_from_component(terminal)
-
-    stages = payload.get("stages") if isinstance(payload.get("stages"), dict) else {}
-    for stage_name in ("excitation", "dichroic", "emission", "cube"):
-        for mechanism in stages.get(stage_name, []) if isinstance(stages, dict) else []:
-            if not isinstance(mechanism, dict):
-                continue
-            collect_from_component(mechanism)
-            for position in _choice_positions(mechanism):
-                collect_from_component(position)
-
-    for splitter in payload.get("splitters", []) or []:
-        if not isinstance(splitter, dict):
-            continue
-        collect_from_component(splitter)
-        for branch in splitter.get("branches", []) or []:
-            if isinstance(branch, dict):
-                collect_from_component(branch)
-                collect_from_component(branch.get("component"))
-
-    return [
-        {
-            "id": route_id,
-            "label": _resolve_route_label(route_id),
-        }
-        for route_id in constrained_routes
-    ]
-
-
 def generate_virtual_microscope_payload(
     instrument_dict: dict,
     *,
@@ -179,7 +113,7 @@ def generate_virtual_microscope_payload(
     repository:
     - sources
     - optical_path_elements
-    - endpoints / normalized_endpoints
+    - endpoints
     - hardware_inventory / hardware_index_map
     - route_hardware_usage
     - light_paths
@@ -221,65 +155,9 @@ def _generate_virtual_microscope_payload_inner(
     endpoints = canonical["endpoints"]
     raw_light_paths = canonical["light_paths"]
 
-    hardware_inventory, hardware_index_map = _build_hardware_inventory(
-        sources,
-        elements,
-        endpoints,
+    hardware_inventory, hardware_index_map, light_paths, route_hardware_usage = resolve_routes(
+        sources, elements, endpoints, raw_light_paths
     )
-
-    inventory_lookup = {
-        item["id"]: item
-        for item in hardware_inventory
-        if isinstance(item, dict) and item.get("id")
-    }
-    source_lookup = {
-        entry.get("id"): entry
-        for entry in sources
-        if isinstance(entry, dict) and entry.get("id")
-    }
-    element_lookup = {
-        entry.get("id"): entry
-        for entry in elements
-        if isinstance(entry, dict) and entry.get("id")
-    }
-    endpoint_lookup = {
-        entry.get("id"): entry
-        for entry in endpoints
-        if isinstance(entry, dict) and entry.get("id")
-    }
-
-    light_paths: list[dict[str, Any]] = []
-    route_hardware_usage: list[dict[str, Any]] = []
-
-    for route in raw_light_paths:
-        if not isinstance(route, dict):
-            continue
-
-        resolved_route, usage = _build_route_sequences_and_graph(
-            route,
-            source_lookup=source_lookup,
-            element_lookup=element_lookup,
-            endpoint_lookup=endpoint_lookup,
-            inventory_lookup=inventory_lookup,
-        )
-        light_paths.append(resolved_route)
-        route_hardware_usage.append(usage)
-
-    route_usage_by_inventory_id: dict[str, list[str]] = {}
-    for usage in route_hardware_usage:
-        route_id = _clean_string(usage.get("route_id"))
-        for inventory_id in usage.get("hardware_inventory_ids") or []:
-            route_usage_by_inventory_id.setdefault(inventory_id, [])
-            if route_id and route_id not in route_usage_by_inventory_id[inventory_id]:
-                route_usage_by_inventory_id[inventory_id].append(route_id)
-
-    for item in hardware_inventory:
-        inventory_id = item.get("id")
-        if inventory_id:
-            item["route_usage_summary"] = route_usage_by_inventory_id.get(
-                inventory_id,
-                [],
-            )
 
     stage_mappings: dict[str, list[dict[str, Any]]] = {
         "excitation": [],
@@ -317,7 +195,6 @@ def _generate_virtual_microscope_payload_inner(
                 "hardware_inventory": "hardware_inventory",
                 "hardware_index_map": "hardware_index_map",
                 "route_hardware_usage": "route_hardware_usage",
-                "normalized_endpoints": "normalized_endpoints",
                 "graph_fields": ["graph_nodes", "graph_edges"],
             },
             "graph_incomplete": False,
@@ -325,15 +202,12 @@ def _generate_virtual_microscope_payload_inner(
         "sources": _json_clone(sources),
         "optical_path_elements": _json_clone(elements),
         "endpoints": _json_clone(endpoints),
-        "normalized_endpoints": _json_clone(endpoints),
         "hardware_inventory": _json_clone(hardware_inventory),
         "hardware_index_map": _json_clone(hardware_index_map),
         "route_hardware_usage": _json_clone(route_hardware_usage),
         "light_paths": _json_clone(light_paths),
 
         # Derived runtime adapter fields.
-        "light_sources": [],
-        "detectors": [],
         "terminals": [],
         "stages": {
             "excitation": [],
@@ -354,36 +228,6 @@ def _generate_virtual_microscope_payload_inner(
         "default_route": light_paths[0]["id"] if light_paths else None,
     }
 
-    positions: dict[int, dict[str, Any]] = {}
-    for idx, src in enumerate(sources, start=1):
-        positions[idx] = _source_position(idx, src)
-
-        src_modalities = _normalize_routes(src.get("routes"))
-        if src_modalities:
-            positions[idx]["routes"] = src_modalities
-            positions[idx]["path"] = src_modalities[0]
-
-    if positions:
-        payload["light_sources"].append(
-            {
-                "id": "light_sources_0",
-                "name": "Sources",
-                "display_label": "Sources",
-                "type": "light_source_group",
-                "control_kind": "checkboxes",
-                "selection_mode": "multi",
-                "positions": positions,
-                "options": [
-                    {
-                        "slot": slot,
-                        "display_label": entry.get("display_label"),
-                        "value": entry,
-                    }
-                    for slot, entry in sorted(positions.items())
-                ],
-            }
-        )
-
     def terminal_from_endpoint(endpoint: dict[str, Any], index: int) -> dict[str, Any]:
         payload_row = _terminal_payload_from_endpoint(index, endpoint)
 
@@ -394,38 +238,8 @@ def _generate_virtual_microscope_payload_inner(
 
         return payload_row
 
-    explicit_endpoints = endpoints
-    for idx, endpoint in enumerate(explicit_endpoints, start=1):
-        terminal = terminal_from_endpoint(endpoint, idx)
-        payload["terminals"].append(terminal)
-
-        if (
-            _normalize_endpoint_type(endpoint.get("endpoint_type")) != "detector"
-        ):
-            continue
-
-        mechanism_id = _clean_identifier(endpoint.get("id")) or f"detector_{idx}"
-        detector_group: dict[str, Any] = {
-            "id": mechanism_id,
-            "name": terminal.get("channel_name") or terminal.get("display_label"),
-            "display_label": terminal.get("display_label"),
-            "type": "detector_group",
-            "control_kind": "detector_toggle",
-            "selection_mode": "multi",
-            "positions": {1: dict(terminal)},
-            "options": [
-                {
-                    "slot": 1,
-                    "display_label": terminal.get("display_label"),
-                    "value": dict(terminal),
-                }
-            ],
-        }
-        if terminal.get("routes"):
-            detector_group["routes"] = terminal.get("routes")
-            detector_group["path"] = terminal.get("path")
-
-        payload["detectors"].append(detector_group)
+    for idx, endpoint in enumerate(endpoints, start=1):
+        payload["terminals"].append(terminal_from_endpoint(endpoint, idx))
 
     if include_inferred_terminals:
         _infer_default_terminals(
@@ -677,31 +491,12 @@ def _generate_virtual_microscope_payload_inner(
     payload["stages"] = stage_mappings
     payload["valid_paths"] = calculate_valid_paths(payload)
 
-    # If runtime controls reveal additional constrained routes, preserve the
-    # canonical light_paths route catalog as primary but include discovered
-    # routes not already represented.
-    discovered_routes = _route_catalog_entries(payload)
-    known_route_ids = {
-        route.get("id")
-        for route in payload.get("available_routes", [])
-        if isinstance(route, dict)
-    }
-    for route in discovered_routes:
-        route_id = route.get("id")
-        if route_id and route_id not in known_route_ids:
-            payload["available_routes"].append(route)
-            known_route_ids.add(route_id)
-
+    # The runtime rebuilds sources, detectors, endpoints and the route catalog
+    # from the canonical lists; only these mechanism views are its own.
     runtime_projection = {
-        "light_sources": _json_clone(payload["light_sources"]),
-        "detectors": _json_clone(payload["detectors"]),
-        "terminals": _json_clone(payload["terminals"]),
         "stages": _json_clone(payload["stages"]),
         "splitters": _json_clone(payload["splitters"]),
         "valid_paths": _json_clone(payload["valid_paths"]),
-        "available_routes": _json_clone(payload["available_routes"]),
-        "default_route": payload["default_route"],
-        "route_hardware_usage": _json_clone(payload["route_hardware_usage"]),
     }
 
     canonical_payload = {
@@ -723,7 +518,6 @@ def _generate_virtual_microscope_payload_inner(
         "sources": _json_clone(payload["sources"]),
         "optical_path_elements": _json_clone(payload["optical_path_elements"]),
         "endpoints": _json_clone(payload["endpoints"]),
-        "normalized_endpoints": _json_clone(payload["normalized_endpoints"]),
         "hardware_inventory": _json_clone(payload["hardware_inventory"]),
         "hardware_index_map": _json_clone(payload["hardware_index_map"]),
         "route_hardware_usage": _json_clone(payload["route_hardware_usage"]),

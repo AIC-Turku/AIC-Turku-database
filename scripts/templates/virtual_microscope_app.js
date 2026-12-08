@@ -1614,46 +1614,9 @@
     });
   }
 
-  async function fetchInstrumentsFromDataJson() {
-    const candidates = ['../assets/instruments_data.json', 'assets/instruments_data.json'];
-    for (const url of candidates) {
-      try {
-        const data = await requestJSON(url);
-        const rows = Array.isArray(data) ? data : (Array.isArray(data && data.instruments) ? data.instruments : []);
-        const loaded = {};
-        rows.forEach((inst) => {
-          const id = cleanString((inst && inst.id) || (inst && inst.identity && inst.identity.id));
-          if (id) loaded[id] = inst;
-        });
-        if (Object.keys(loaded).length) {
-          if (!state.allInstruments || typeof state.allInstruments !== 'object' || Array.isArray(state.allInstruments)) {
-            state.allInstruments = {};
-          }
-          Object.assign(state.allInstruments, loaded);
-          return;
-        }
-      } catch (err) {
-        // try next URL
-      }
-    }
-  }
-
   function initInstrumentList() {
     const entries = Object.entries(state.allInstruments || {});
-    if (!entries.length) {
-      fetchInstrumentsFromDataJson()
-        .then(() => {
-          const loaded = Object.entries(state.allInstruments || {});
-          if (!loaded.length) return;
-          populateScopeSelector();
-          const requestedScope = new URLSearchParams(window.location.search).get('scope');
-          currentInstrumentId = (requestedScope && state.allInstruments[requestedScope]) ? requestedScope : loaded[0][0];
-          DOM.scopeSel.value = currentInstrumentId;
-          loadInstrument();
-        })
-        .catch((err) => console.error('Could not load instrument data', err));
-      return;
-    }
+    if (!entries.length) return;
     populateScopeSelector();
     const requestedScope = new URLSearchParams(window.location.search).get('scope');
     currentInstrumentId = (requestedScope && state.allInstruments[requestedScope]) ? requestedScope : entries[0][0];

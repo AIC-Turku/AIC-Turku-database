@@ -355,7 +355,7 @@ invents no topology. `sources`, `optical_path_elements`, `endpoints` and
 `light_paths` are the authoritative contract; anything under `projections` is a
 derived adapter.
 
-Canonical DTO top-level keys (12):
+Canonical DTO top-level keys (11):
 
 - `dto_schema`
 - `endpoints`
@@ -363,7 +363,6 @@ Canonical DTO top-level keys (12):
 - `hardware_inventory`
 - `light_paths`
 - `metadata`
-- `normalized_endpoints`
 - `optical_path_elements`
 - `projections`
 - `route_hardware_usage`
@@ -376,16 +375,13 @@ Per-route keys under `light_paths[]`:
 - `branch_blocks`
 - `contrast_methods`
 - `detection_sequence`
-- `detection_traversal`
 - `endpoints`
 - `graph_edges`
 - `graph_nodes`
-- `graph_tree`
 - `hardware_inventory_ids`
 - `id`
 - `illumination_mode`
 - `illumination_sequence`
-- `illumination_traversal`
 - `imaging_modes`
 - `name`
 - `readouts`
@@ -420,14 +416,8 @@ Per-route keys under `light_paths[]`:
 
 `projections.virtual_microscope` — a derived runtime adapter, never topology truth:
 
-- `available_routes`
-- `default_route`
-- `detectors`
-- `light_sources`
-- `route_hardware_usage`
 - `splitters`
 - `stages`
-- `terminals`
 - `valid_paths`
 
 ### Dashboard view DTO
@@ -436,35 +426,15 @@ Per-route keys under `light_paths[]`:
 Methods generator, and the LLM export actually read. It wraps the canonical DTO
 and adds publication-ready labels and per-route renderables; it adds no topology.
 
-Top-level keys (27):
+Top-level keys (7):
 
 - `authoritative_route_contract`
-- `derived_projection_contract`
-- `dto_schema`
-- `endpoints`
 - `filters`
 - `hardware_index_map`
 - `hardware_inventory`
 - `hardware_inventory_renderables`
-- `light_paths`
-- `metadata`
-- `methods_route_options`
-- `methods_route_views`
-- `normalized_endpoints`
-- `optical_path_elements`
-- `primary_rendering_contract`
-- `projections`
-- `renderables`
-- `route_hardware_usage`
-- `route_renderables`
-- `routes`
-- `runtime_splitters`
 - `sections`
-- `simulation`
-- `sources`
 - `splitters`
-- `terminal_renderables`
-- `view_diagnostics`
 
 ## 6. What is not canonical
 

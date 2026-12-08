@@ -260,7 +260,6 @@ class ContractInvariantTests(unittest.TestCase):
         )
 
         runtime = ((payload.get("projections") or {}).get("virtual_microscope") or {})
-        self.assertEqual(runtime.get("terminals"), [])
         self.assertEqual(runtime.get("splitters", [])[0].get("branches", [])[0].get("target_ids"), [])
         self.assertTrue(payload.get("metadata", {}).get("graph_incomplete"))
 
@@ -291,7 +290,8 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertIn("hardware_inventory", payload)
         self.assertIn("hardware_index_map", payload)
         self.assertIn("route_hardware_usage", payload)
-        self.assertIn("normalized_endpoints", payload)
+        self.assertIn("endpoints", payload)
+        self.assertNotIn("normalized_endpoints", payload)
         self.assertEqual(payload["hardware_inventory"][0]["display_number"], 1)
         self.assertEqual(payload["route_hardware_usage"][0]["route_id"], "epi")
         self.assertTrue(payload["route_hardware_usage"][0]["hardware_inventory_ids"])
@@ -530,7 +530,7 @@ class ContractInvariantTests(unittest.TestCase):
                 "hardware_inventory": [],
                 "hardware_index_map": {},
                 "route_hardware_usage": [],
-                "normalized_endpoints": [],
+                "endpoints": [],
                 "optical_path_elements": [],
                 "splitters": [],
                 "stages": {},

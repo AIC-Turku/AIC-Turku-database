@@ -20,7 +20,7 @@ def position(name, stage, mechanism_id, index):
     payload = generate_virtual_microscope_payload(ledger(name))
     mechanisms = payload['projections']['virtual_microscope']['stages'][stage]
     mechanism = next(item for item in mechanisms if item['id'] == mechanism_id)
-    return mechanism['options'][index]['value']
+    return mechanism['positions'][index]
 
 
 def test_objective_working_distance_repairs_match_exact_identified_models():

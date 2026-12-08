@@ -1248,8 +1248,6 @@ def _build_route_sequences_and_graph(
             "contrast_methods": list(route.get("contrast_methods") or []),
         },
         "illumination_mode": route_type or _clean_identifier(route.get("id")) or "",
-        "illumination_traversal": illumination_sequence,
-        "detection_traversal": detection_sequence,
         "graph_nodes": graph_nodes,
         "graph_edges": graph_edges,
         "route_steps": route_steps,
@@ -1264,12 +1262,80 @@ def _build_route_sequences_and_graph(
         "endpoints": list(usage["endpoint_inventory_ids"]),
         "hardware_inventory_ids": list(usage["hardware_inventory_ids"]),
         }
-    resolved_route["graph_tree"] = {
-        "illumination": illumination_sequence,
-        "sample": {"node_id": sample_node_id, "label": "Objective / Sample Plane"},
-        "detection": detection_sequence,
-    }
     return resolved_route, usage
+
+
+def resolve_routes(
+    sources: list[dict[str, Any]],
+    elements: list[dict[str, Any]],
+    endpoints: list[dict[str, Any]],
+    raw_light_paths: list[Any],
+) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Number the hardware, resolve every route and record which routes use each item.
+
+    Returns the hardware inventory, its index map, the resolved light paths and
+    each route's hardware usage.
+    """
+    hardware_inventory, hardware_index_map = _build_hardware_inventory(
+        sources,
+        elements,
+        endpoints,
+    )
+
+    inventory_lookup = {
+        item["id"]: item
+        for item in hardware_inventory
+        if isinstance(item, dict) and item.get("id")
+    }
+    source_lookup = {
+        entry.get("id"): entry
+        for entry in sources
+        if isinstance(entry, dict) and entry.get("id")
+    }
+    element_lookup = {
+        entry.get("id"): entry
+        for entry in elements
+        if isinstance(entry, dict) and entry.get("id")
+    }
+    endpoint_lookup = {
+        entry.get("id"): entry
+        for entry in endpoints
+        if isinstance(entry, dict) and entry.get("id")
+    }
+
+    light_paths: list[dict[str, Any]] = []
+    route_hardware_usage: list[dict[str, Any]] = []
+
+    for route in raw_light_paths:
+        if not isinstance(route, dict):
+            continue
+
+        resolved_route, usage = _build_route_sequences_and_graph(
+            route,
+            source_lookup=source_lookup,
+            element_lookup=element_lookup,
+            endpoint_lookup=endpoint_lookup,
+            inventory_lookup=inventory_lookup,
+        )
+        light_paths.append(resolved_route)
+        route_hardware_usage.append(usage)
+
+    route_usage_by_inventory_id: dict[str, list[str]] = {}
+    for usage in route_hardware_usage:
+        route_id = _clean_string(usage.get("route_id"))
+        for inventory_id in usage.get("hardware_inventory_ids") or []:
+            route_usage_by_inventory_id.setdefault(inventory_id, [])
+            if route_id and route_id not in route_usage_by_inventory_id[inventory_id]:
+                route_usage_by_inventory_id[inventory_id].append(route_id)
+
+    for item in hardware_inventory:
+        inventory_id = item.get("id")
+        if inventory_id:
+            item["route_usage_summary"] = route_usage_by_inventory_id.get(
+                inventory_id,
+                [],
+            )
+    return hardware_inventory, hardware_index_map, light_paths, route_hardware_usage
 
 
 __all__ = [
@@ -1292,4 +1358,5 @@ __all__ = [
     "_resolve_graph_component",
     "_build_route_steps",
     "_build_route_sequences_and_graph",
+    "resolve_routes",
 ]

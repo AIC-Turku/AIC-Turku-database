@@ -207,8 +207,8 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
             if str(row.get("endpoint_type")).strip().lower() in {"detector", "camera", "camera_port"}
         ]
     detector_count = len(detector_rows)
-    payload_source_count = sum(len(group.get("positions", {})) for group in runtime_projection.get("light_sources", []) if isinstance(group, dict))
-    payload_detector_count = len([item for item in runtime_projection.get("detectors", []) if isinstance(item, dict)])
+    payload_source_count = len(_coerce_component_list(payload.get("sources")))
+    payload_detector_count = len([item for item in _coerce_component_list(payload.get("endpoints")) if item.get("endpoint_type") == "detector"])
     raw_splitters = {"total_distinct_entries": len([item for item in canonical_model.get("optical_path_elements", []) if item.get("stage_role") == "splitter"])}
     payload_splitter_count = len(runtime_projection.get("splitters", []))
 

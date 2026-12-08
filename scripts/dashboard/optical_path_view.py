@@ -1082,17 +1082,13 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
     """
     Build the downstream optical-path DTO.
 
-    Authoritative downstream contract:
+    Only what the pages, the Methods generator and the LLM export read:
     - hardware_inventory / hardware_index_map
-    - light_paths (one canonical graph-backed route record per route)
-    - authoritative_route_contract (compact route-planning contract for UIs/LLMs)
-
-    Derived-only compatibility helpers:
-    - sections / renderables / splitters / methods_route_views
-    - runtime_splitters and other adapter/card-style projections
+    - authoritative_route_contract (one compact record per route for UIs/LLMs)
+    - sections / filters / splitters / hardware_inventory_renderables cards
     """
     optical_elements = [item for item in (lightpath_dto.get("optical_path_elements") or []) if isinstance(item, dict)] if isinstance(lightpath_dto, dict) else []
-    endpoints_raw = [item for item in (lightpath_dto.get("normalized_endpoints") or lightpath_dto.get("endpoints") or []) if isinstance(item, dict)] if isinstance(lightpath_dto, dict) else []
+    endpoints_raw = [item for item in (lightpath_dto.get("endpoints") or []) if isinstance(item, dict)] if isinstance(lightpath_dto, dict) else []
     light_paths = [item for item in (lightpath_dto.get("light_paths") or []) if isinstance(item, dict)] if isinstance(lightpath_dto, dict) else []
     raw_hardware_inventory = [item for item in (lightpath_dto.get("hardware_inventory") or []) if isinstance(item, dict)] if isinstance(lightpath_dto, dict) else []
     hardware_index_map = _normalized_hardware_index_map(
@@ -1215,159 +1211,6 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
         derived_sections.insert(0, {"id": "hardware_inventory", "display_label": "Hardware Inventory", "items": derived_inventory_cards})
 
     route_usage_map = {clean_text(item.get("route_id")): item for item in route_hardware_usage if clean_text(item.get("route_id"))}
-    runtime_splitters = copy.deepcopy(projection_root.get("splitters", lightpath_dto.get("splitters", []))) if isinstance(lightpath_dto, dict) else []
-
-    canonical_light_paths: list[dict[str, Any]] = []
-    derived_route_summary_cards: list[dict[str, Any]] = []
-    derived_methods_route_views = []
-    derived_branch_summary_cards: list[dict[str, Any]] = []
-
-    for route in light_paths:
-        route_id = clean_text(route.get("id"))
-        usage = copy.deepcopy(route_usage_map.get(route_id, {}))
-        hardware_ids = [clean_text(item) for item in (usage.get("hardware_inventory_ids") or route.get("hardware_inventory_ids") or []) if clean_text(item)]
-        endpoint_summary = _route_endpoint_summary(usage, inventory_lookup)
-        branch_summary = _route_branch_summary(route, usage)
-        route_hardware_items = [
-            copy.deepcopy(inventory_lookup[item_id])
-            for item_id in hardware_ids
-            if item_id in inventory_lookup
-        ]
-        graph_nodes = []
-        for node in route.get("graph_nodes") or []:
-            if not isinstance(node, dict):
-                continue
-            inventory_id = clean_text(node.get("hardware_inventory_id"))
-            inventory_item = inventory_lookup.get(inventory_id) or {}
-            graph_nodes.append({
-                **copy.deepcopy(node),
-                "display_number": node.get("inventory_display_number") or node.get("display_number") or _inventory_display_number(inventory_id, inventory_lookup, hardware_index_map),
-                "inventory_display_number": node.get("inventory_display_number") or node.get("display_number") or _inventory_display_number(inventory_id, inventory_lookup, hardware_index_map),
-                "inventory_item": copy.deepcopy(inventory_item) if inventory_item else None,
-                "inventory_label": clean_text(inventory_item.get("display_label") or node.get("label")),
-                "inventory_class": clean_text(inventory_item.get("inventory_class")),
-                "inventory_identity": copy.deepcopy(node.get("inventory_identity") or inventory_item.get("inventory_identity") or {}),
-                "route_usage": {
-                    "route_id": route_id,
-                    "phase": clean_text(node.get("phase")),
-                },
-                "graph_occurrence": copy.deepcopy(node.get("graph_occurrence") or {
-                    "node_id": clean_text(node.get("id")),
-                    "route_id": route_id,
-                    "phase": clean_text(node.get("phase")),
-                    "column": node.get("column"),
-                    "lane": node.get("lane"),
-                }),
-            })
-        graph_edges = [copy.deepcopy(edge) for edge in (route.get("graph_edges") or []) if isinstance(edge, dict)]
-        graph_node_lookup = {clean_text(item.get("id")): item for item in graph_nodes if clean_text(item.get("id"))}
-        graph_edges = [
-            {
-                **edge,
-                "source_display_number": (graph_node_lookup.get(clean_text(edge.get("source"))) or {}).get("display_number"),
-                "target_display_number": (graph_node_lookup.get(clean_text(edge.get("target"))) or {}).get("display_number"),
-            }
-            for edge in graph_edges
-        ]
-
-        canonical_route = {
-            "id": route_id,
-            "name": clean_text(route.get("name") or route.get("id")),
-            "route_identity": copy.deepcopy(route.get("route_identity") or {}),
-            "graph_nodes": graph_nodes,
-            "graph_edges": graph_edges,
-            "route_hardware_usage": usage,
-            "route_local_hardware_usage": {
-                "inventory_ids": hardware_ids,
-                "items": route_hardware_items,
-            },
-            "endpoint_summary": endpoint_summary,
-            "branch_summary": branch_summary,
-            "illumination_traversal": copy.deepcopy(route.get("illumination_traversal") or []),
-            "detection_traversal": copy.deepcopy(route.get("detection_traversal") or []),
-            "route_steps": copy.deepcopy(route.get("route_steps") or []),
-            "selected_execution": copy.deepcopy(route.get("selected_execution") or {}),
-            "route_warnings": copy.deepcopy(route.get("route_warnings") or []),
-            "illumination_sequence": copy.deepcopy(route.get("illumination_sequence") or []),
-            "detection_sequence": copy.deepcopy(route.get("detection_sequence") or []),
-        }
-
-        route_hw_id_set = set(hardware_ids)
-        route_light_sentences = [
-            clean_text(item.get("method_sentence"))
-            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "light_source")
-            if clean_text(item.get("method_sentence"))
-        ]
-        route_filter_sentences = [
-            clean_text(item.get("method_sentence"))
-            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "optical_element")
-            if clean_text(item.get("method_sentence"))
-        ]
-        route_splitter_sentences = [
-            clean_text(item.get("method_sentence"))
-            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "splitter")
-            if clean_text(item.get("method_sentence"))
-        ]
-        route_detector_sentences = [
-            clean_text(item.get("method_sentence"))
-            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "endpoint", "camera_port", "eyepiece")
-            if clean_text(item.get("method_sentence"))
-        ]
-        route_method_paragraph = " ".join(
-            route_light_sentences + route_filter_sentences + route_splitter_sentences + route_detector_sentences
-        )
-        canonical_route["route_method_paragraph"] = route_method_paragraph
-
-        canonical_light_paths.append(canonical_route)
-
-        hardware_labels = [clean_text(item.get("display_label") or item.get("id")) for item in route_hardware_items if clean_text(item.get("display_label") or item.get("id"))]
-        derived_route_summary_cards.append({
-            "id": route_id,
-            "display_label": canonical_route["name"],
-            "display_subtitle": "Route-owned DTO graph",
-            "spec_lines": _spec_lines(
-                ("Graph nodes", len(graph_nodes)),
-                ("Graph edges", len(graph_edges)),
-                ("Hardware used", _human_list(hardware_labels[:6]) if hardware_labels else None),
-                ("Endpoints", _human_list(endpoint_summary.get("labels") or [])),
-                ("Branching", f"{branch_summary['count']} branch path(s) across {len(branch_summary['branch_blocks'])} block(s)" if branch_summary.get("has_branches") else "No explicit branch blocks"),
-            ),
-            "method_sentence": f"The {canonical_route['name']} route is rendered directly from DTO graph nodes and edges.",
-        })
-        derived_methods_route_views.append({
-            "id": route_id,
-            "display_label": canonical_route["name"],
-            "route_method_paragraph": route_method_paragraph,
-            "light_sources": [item for item in hardware_renderables_from_inventory(derived_inventory_cards, set(hardware_ids), "light_source")],
-            "filters": [item for item in hardware_renderables_from_inventory(derived_inventory_cards, set(hardware_ids), "optical_element")],
-            "splitters": [item for item in hardware_renderables_from_inventory(derived_inventory_cards, set(hardware_ids), "splitter")],
-            "detectors": [item for item in hardware_renderables_from_inventory(derived_inventory_cards, set(hardware_ids), "endpoint", "camera_port", "eyepiece")],
-            "endpoints": copy.deepcopy(endpoint_summary.get("items") or []),
-            "route_hardware_usage": copy.deepcopy(usage),
-            "graph_nodes": copy.deepcopy(graph_nodes),
-            "graph_edges": copy.deepcopy(graph_edges),
-            "branch_summary": copy.deepcopy(branch_summary),
-        })
-        if branch_summary.get("has_branches"):
-            derived_branch_summary_cards.append({
-                "id": route_id,
-                "display_label": canonical_route["name"],
-                "display_subtitle": "Route-owned branch summary",
-                "spec_lines": _spec_lines(
-                    ("Selection modes", ", ".join(branch_summary.get("selection_modes") or [])),
-                    ("Branches", " • ".join(branch.get("label") or branch.get("branch_id") for branch in branch_summary.get("branches") or [] if clean_text(branch.get("label") or branch.get("branch_id")))),
-                    ("Endpoints", _human_list(endpoint_summary.get("labels") or [])),
-                ),
-                "method_sentence": f"Explicit route traversal branches are declared directly on the {canonical_route['name']} route.",
-            })
-
-    if derived_route_summary_cards:
-        derived_sections.append({"id": "light_paths", "display_label": "Light Paths", "items": derived_route_summary_cards})
-    if derived_branch_summary_cards:
-        derived_splitter_cards = derived_branch_summary_cards
-    derived_renderables = [*derived_inventory_cards, *derived_route_summary_cards, *derived_optical_element_cards, *derived_splitter_cards, *derived_endpoint_cards]
-
-    authoritative_route_contract_routes: list[dict[str, Any]] = []
     compact_hardware_inventory = [
         {
             "id": clean_text(item.get("id")),
@@ -1395,23 +1238,72 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
         if isinstance(endpoint, dict)
     ]
 
-    for route_renderable in canonical_light_paths:
-        route_id = clean_text(route_renderable.get("id"))
-        route_usage = route_renderable.get("route_hardware_usage") if isinstance(route_renderable.get("route_hardware_usage"), dict) else {}
-        route_inventory_ids = [
-            clean_text(item)
-            for item in (
-                route_usage.get("hardware_inventory_ids")
-                or ((route_renderable.get("route_local_hardware_usage") or {}).get("inventory_ids") if isinstance(route_renderable.get("route_local_hardware_usage"), dict) else [])
-                or []
-            )
-            if clean_text(item)
+    derived_route_summary_cards: list[dict[str, Any]] = []
+    derived_branch_summary_cards: list[dict[str, Any]] = []
+    authoritative_route_contract_routes: list[dict[str, Any]] = []
+
+    for route in light_paths:
+        route_id = clean_text(route.get("id"))
+        route_label = clean_text(route.get("name") or route.get("id"))
+        usage = copy.deepcopy(route_usage_map.get(route_id, {}))
+        hardware_ids = [clean_text(item) for item in (usage.get("hardware_inventory_ids") or route.get("hardware_inventory_ids") or []) if clean_text(item)]
+        endpoint_summary = _route_endpoint_summary(usage, inventory_lookup)
+        branch_summary = _route_branch_summary(route, usage)
+        route_hardware_items = [inventory_lookup[item_id] for item_id in hardware_ids if item_id in inventory_lookup]
+        graph_nodes = [node for node in (route.get("graph_nodes") or []) if isinstance(node, dict)]
+        graph_edges = [edge for edge in (route.get("graph_edges") or []) if isinstance(edge, dict)]
+
+        route_hw_id_set = set(hardware_ids)
+        route_light_sentences = [
+            clean_text(item.get("method_sentence"))
+            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "light_source")
+            if clean_text(item.get("method_sentence"))
         ]
-        route_inventory_items = [
-            copy.deepcopy(inventory_lookup[item_id])
-            for item_id in route_inventory_ids
-            if item_id in inventory_lookup
+        route_filter_sentences = [
+            clean_text(item.get("method_sentence"))
+            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "optical_element")
+            if clean_text(item.get("method_sentence"))
         ]
+        route_splitter_sentences = [
+            clean_text(item.get("method_sentence"))
+            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "splitter")
+            if clean_text(item.get("method_sentence"))
+        ]
+        route_detector_sentences = [
+            clean_text(item.get("method_sentence"))
+            for item in hardware_renderables_from_inventory(derived_inventory_cards, route_hw_id_set, "endpoint", "camera_port", "eyepiece")
+            if clean_text(item.get("method_sentence"))
+        ]
+        route_method_paragraph = " ".join(
+            route_light_sentences + route_filter_sentences + route_splitter_sentences + route_detector_sentences
+        )
+
+        hardware_labels = [clean_text(item.get("display_label") or item.get("id")) for item in route_hardware_items if clean_text(item.get("display_label") or item.get("id"))]
+        derived_route_summary_cards.append({
+            "id": route_id,
+            "display_label": route_label,
+            "display_subtitle": "Route-owned DTO graph",
+            "spec_lines": _spec_lines(
+                ("Graph nodes", len(graph_nodes)),
+                ("Graph edges", len(graph_edges)),
+                ("Hardware used", _human_list(hardware_labels[:6]) if hardware_labels else None),
+                ("Endpoints", _human_list(endpoint_summary.get("labels") or [])),
+                ("Branching", f"{branch_summary['count']} branch path(s) across {len(branch_summary['branch_blocks'])} block(s)" if branch_summary.get("has_branches") else "No explicit branch blocks"),
+            ),
+            "method_sentence": f"The {route_label} route is rendered directly from DTO graph nodes and edges.",
+        })
+        if branch_summary.get("has_branches"):
+            derived_branch_summary_cards.append({
+                "id": route_id,
+                "display_label": route_label,
+                "display_subtitle": "Route-owned branch summary",
+                "spec_lines": _spec_lines(
+                    ("Selection modes", ", ".join(branch_summary.get("selection_modes") or [])),
+                    ("Branches", " • ".join(branch.get("label") or branch.get("branch_id") for branch in branch_summary.get("branches") or [] if clean_text(branch.get("label") or branch.get("branch_id")))),
+                    ("Endpoints", _human_list(endpoint_summary.get("labels") or [])),
+                ),
+                "method_sentence": f"Explicit route traversal branches are declared directly on the {route_label} route.",
+            })
 
         def summarize_inventory_items(*classes: str) -> list[dict[str, Any]]:
             class_set = {clean_text(value) for value in classes if clean_text(value)}
@@ -1427,15 +1319,28 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
                     "manufacturer": clean_text(item.get("manufacturer")),
                     "model": clean_text(item.get("model")),
                 }
-                for item in route_inventory_items
+                for item in route_hardware_items
                 if clean_text(item.get("inventory_class")) in class_set
             ]
 
-        route_identity = route_renderable.get("route_identity") if isinstance(route_renderable.get("route_identity"), dict) else {}
-        route_label = clean_text(route_renderable.get("name") or route_renderable.get("id"))
+        def topology_node(node: dict[str, Any]) -> dict[str, Any]:
+            inventory_id = clean_text(node.get("hardware_inventory_id"))
+            inventory_item = inventory_lookup.get(inventory_id) or {}
+            return {
+                "id": clean_text(node.get("id")),
+                "label": clean_text(node.get("label") or inventory_item.get("display_label") or node.get("id")),
+                "component_kind": clean_text(node.get("component_kind") or node.get("stage_role") or node.get("endpoint_type")),
+                "phase": clean_text(node.get("phase")),
+                "hardware_inventory_id": inventory_id,
+                "display_number": node.get("inventory_display_number") or node.get("display_number") or _inventory_display_number(inventory_id, inventory_lookup, hardware_index_map),
+                "column": node.get("column"),
+                "lane": node.get("lane"),
+                "endpoint_type": clean_text(node.get("endpoint_type")),
+            }
+
+        route_identity = route.get("route_identity") if isinstance(route.get("route_identity"), dict) else {}
         route_type = clean_text(route_identity.get("route_type") or route_id)
-        illumination_mode = clean_text(route_renderable.get("illumination_mode") or route_type or route_id)
-        selected_execution = copy.deepcopy(route_renderable.get("selected_execution") or {})
+        selected_execution = copy.deepcopy(route.get("selected_execution") or {})
 
         # Enrich route_identity with vocabulary-resolved readout display labels so
         # downstream templates and LLM exports receive {id, display_label} dicts
@@ -1483,7 +1388,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
         authoritative_route_contract_routes.append({
             "id": route_id,
             "display_label": route_label,
-            "illumination_mode": illumination_mode,
+            "illumination_mode": route_type,
             "route_identity": enriched_route_identity,
             "route_type": route_type,
             "route_type_label": clean_text(enriched_route_identity.get("route_type_label")),
@@ -1491,10 +1396,10 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
             "contrast_methods": enriched_route_identity["contrast_methods"],
             "readouts": enriched_route_identity["readouts"],
             "route_hardware_usage": {
-                "hardware_inventory_ids": route_inventory_ids,
-                "endpoint_inventory_ids": list(route_usage.get("endpoint_inventory_ids") or []),
-                "illumination_hardware_inventory_ids": list(route_usage.get("illumination_hardware_inventory_ids") or []),
-                "detection_hardware_inventory_ids": list(route_usage.get("detection_hardware_inventory_ids") or []),
+                "hardware_inventory_ids": hardware_ids,
+                "endpoint_inventory_ids": list(usage.get("endpoint_inventory_ids") or []),
+                "illumination_hardware_inventory_ids": list(usage.get("illumination_hardware_inventory_ids") or []),
+                "detection_hardware_inventory_ids": list(usage.get("detection_hardware_inventory_ids") or []),
             },
             "relevant_hardware": {
                 "sources": summarize_inventory_items("light_source"),
@@ -1502,32 +1407,17 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
                 "splitters": summarize_inventory_items("splitter"),
                 "endpoints": summarize_inventory_items("endpoint", "camera_port", "eyepiece"),
             },
-            "endpoint_summary": copy.deepcopy(route_renderable.get("endpoint_summary") or {}),
-            "branch_summary": copy.deepcopy(route_renderable.get("branch_summary") or {}),
+            "endpoint_summary": endpoint_summary,
+            "branch_summary": branch_summary,
             "topology": {
-                "graph_nodes": [
-                    {
-                        "id": clean_text(node.get("id")),
-                        "label": clean_text(node.get("label") or node.get("inventory_label") or node.get("id")),
-                        "component_kind": clean_text(node.get("component_kind") or node.get("stage_role") or node.get("endpoint_type")),
-                        "phase": clean_text(node.get("phase")),
-                        "hardware_inventory_id": clean_text(node.get("hardware_inventory_id")),
-                        "display_number": node.get("inventory_display_number") or node.get("display_number"),
-                        "column": node.get("column"),
-                        "lane": node.get("lane"),
-                        "endpoint_type": clean_text(node.get("endpoint_type")),
-                    }
-                    for node in (route_renderable.get("graph_nodes") or [])
-                    if isinstance(node, dict)
-                ],
+                "graph_nodes": [topology_node(node) for node in graph_nodes],
                 "graph_edges": [
                     {
                         "source": clean_text(edge.get("source")),
                         "target": clean_text(edge.get("target")),
                         "label": clean_text(edge.get("label") or edge.get("branch_id")),
                     }
-                    for edge in (route_renderable.get("graph_edges") or [])
-                    if isinstance(edge, dict)
+                    for edge in graph_edges
                 ],
             },
             "selected_execution": selected_execution,
@@ -1537,52 +1427,21 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
                 if route_label
                 else ""
             ),
-            "route_method_paragraph": clean_text(route_renderable.get("route_method_paragraph") or ""),
+            "route_method_paragraph": clean_text(route_method_paragraph),
         })
 
-    view_diagnostics: list[dict[str, str]] = []
-    if not hardware_inventory:
-        view_diagnostics.append({"severity": "warning", "code": "missing_hardware_inventory", "message": "missing in DTO: hardware_inventory"})
-    if not canonical_light_paths:
-        view_diagnostics.append({"severity": "warning", "code": "missing_light_paths", "message": "missing in DTO: light_paths"})
+    if derived_route_summary_cards:
+        derived_sections.append({"id": "light_paths", "display_label": "Light Paths", "items": derived_route_summary_cards})
+    if derived_branch_summary_cards:
+        derived_splitter_cards = derived_branch_summary_cards
 
     return {
-        **copy.deepcopy(lightpath_dto),
-        "runtime_splitters": runtime_splitters,
         "hardware_inventory": copy.deepcopy(hardware_inventory),
         "hardware_index_map": copy.deepcopy(hardware_index_map),
-        "light_paths": canonical_light_paths,
-        "route_renderables": canonical_light_paths,
-        "routes": canonical_light_paths,
         "filters": derived_optical_element_cards,
         "splitters": derived_splitter_cards,
-        "terminal_renderables": derived_endpoint_cards,
         "hardware_inventory_renderables": derived_inventory_cards,
-        "methods_route_options": [
-            {
-                "id": item["id"],
-                "label": item["display_label"],
-                "display_label": item["display_label"],
-                "method_sentence": item.get("route_method_paragraph", ""),
-            }
-            for item in derived_methods_route_views
-        ],
-        "methods_route_views": derived_methods_route_views,
         "sections": derived_sections,
-        "renderables": derived_renderables,
-        "primary_rendering_contract": {
-            "routes": "light_paths",
-            "hardware_inventory": "hardware_inventory",
-            "hardware_index_map": "hardware_index_map",
-            "graph_fields": ["graph_nodes", "graph_edges"],
-        },
-        "derived_projection_contract": {
-            "sections": "sections",
-            "splitter_summaries": "splitters",
-            "inventory_cards": "hardware_inventory_renderables",
-            "route_summary_cards": "renderables/light_paths",
-            "methods_route_views": "methods_route_views",
-        },
         "authoritative_route_contract": {
             "contract_version": "authoritative_route_contract.v1",
             "primary_rendering_contract": {
@@ -1593,19 +1452,14 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
                 "graph_fields": ["graph_nodes", "graph_edges"],
             },
             "available_routes": [
-                {
-                    "id": clean_text(item.get("id")),
-                    "display_label": clean_text(item.get("display_label") or item.get("label") or item.get("id")),
-                }
-                for item in derived_methods_route_views
-                if isinstance(item, dict)
+                {"id": route["id"], "display_label": route["display_label"]}
+                for route in authoritative_route_contract_routes
             ],
             "hardware_inventory": compact_hardware_inventory,
             "normalized_endpoints": compact_normalized_endpoints,
             "route_hardware_usage": copy.deepcopy(route_hardware_usage),
             "routes": authoritative_route_contract_routes,
         },
-        "view_diagnostics": view_diagnostics,
     }
 
 

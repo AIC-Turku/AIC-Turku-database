@@ -49,7 +49,7 @@ def _lightpath(sources):
         "light_paths": [],
         "hardware_inventory": sources,
         "route_hardware_usage": [],
-        "normalized_endpoints": [],
+        "endpoints": [],
     }
 
 
@@ -172,7 +172,7 @@ class RouteFactGrounding(unittest.TestCase):
             ],
             "hardware_inventory": [],
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
         }
         inst = {"id": "s", "display_name": "S", "canonical": {
             "instrument": {"manufacturer": "A", "model": "B"}, "software": [],
@@ -196,7 +196,7 @@ class RouteFactGrounding(unittest.TestCase):
             ],
             "hardware_inventory": [],
             "route_hardware_usage": [],
-            "normalized_endpoints": [],
+            "endpoints": [],
         }
         inst = {"id": "s", "display_name": "S", "canonical": {
             "instrument": {"manufacturer": "A", "model": "B"}, "software": [],

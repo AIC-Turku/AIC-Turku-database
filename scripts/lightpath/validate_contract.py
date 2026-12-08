@@ -36,8 +36,7 @@ from scripts.lightpath.parse_canonical import (
     canonicalize_light_path_model,
 )
 from scripts.lightpath.route_graph import (
-    _build_hardware_inventory,
-    _build_route_sequences_and_graph,
+    resolve_routes,
     _position_id_matches_element,
 )
 from scripts.lightpath.spectral_ops import (
@@ -404,64 +403,7 @@ def validate_light_path_diagnostics(
                         f"'{label}' {cube_error}"
                     )
 
-    hardware_inventory, _hardware_index_map = _build_hardware_inventory(
-        sources,
-        elements,
-        endpoints,
-    )
-    inventory_lookup = {
-        item["id"]: item
-        for item in hardware_inventory
-        if isinstance(item, dict) and item.get("id")
-    }
-    source_lookup = {
-        entry.get("id"): entry
-        for entry in sources
-        if isinstance(entry, dict) and entry.get("id")
-    }
-    element_lookup = {
-        entry.get("id"): entry
-        for entry in elements
-        if isinstance(entry, dict) and entry.get("id")
-    }
-    endpoint_lookup = {
-        entry.get("id"): entry
-        for entry in endpoints
-        if isinstance(entry, dict) and entry.get("id")
-    }
-
-    light_paths: list[dict[str, Any]] = []
-    route_hardware_usage: list[dict[str, Any]] = []
-
-    for route in raw_light_paths:
-        if not isinstance(route, dict):
-            continue
-
-        resolved_route, usage = _build_route_sequences_and_graph(
-            route,
-            source_lookup=source_lookup,
-            element_lookup=element_lookup,
-            endpoint_lookup=endpoint_lookup,
-            inventory_lookup=inventory_lookup,
-        )
-        light_paths.append(resolved_route)
-        route_hardware_usage.append(usage)
-
-    route_usage_by_inventory_id: dict[str, list[str]] = {}
-    for usage in route_hardware_usage:
-        route_id = _clean_string(usage.get("route_id"))
-        for inventory_id in usage.get("hardware_inventory_ids") or []:
-            route_usage_by_inventory_id.setdefault(inventory_id, [])
-            if route_id and route_id not in route_usage_by_inventory_id[inventory_id]:
-                route_usage_by_inventory_id[inventory_id].append(route_id)
-
-    for item in hardware_inventory:
-        inventory_id = item.get("id")
-        if inventory_id:
-            item["route_usage_summary"] = route_usage_by_inventory_id.get(
-                inventory_id,
-                [],
-            )
+    _inventory, _index_map, light_paths, _usage = resolve_routes(sources, elements, endpoints, raw_light_paths)
 
     raw_input_light_paths = (
         payload.get("light_paths")

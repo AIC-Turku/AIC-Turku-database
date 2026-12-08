@@ -170,7 +170,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
                 runtime = _runtime_projection(payload)
                 stages = runtime.get("stages", {})
                 mechanism = stages[spec["stage_role"]][0]
-                value = mechanism["options"][0]["value"]
+                value = mechanism["positions"][0]
 
                 self.assertEqual(value["component_type"], component_type)
                 self.assertIn("spectral_ops", value)
@@ -210,7 +210,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
             "light_paths": [],
         }
         payload = generate_virtual_microscope_payload(instrument)
-        value = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        value = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(value.get("_cube_incomplete"))
         self.assertTrue(value.get("_unsupported_spectral_model"))
         self.assertEqual(
@@ -297,7 +297,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
         self.assertTrue(any("emission_filter" in w and "degraded" in w for w in warnings))
 
         payload = generate_virtual_microscope_payload(instrument)
-        value = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        value = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(value.get("_cube_incomplete"))
 
     def test_partial_filter_cube_missing_two_components_warns(self) -> None:
@@ -326,7 +326,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
         self.assertTrue(any("excitation_filter" in w and "dichroic" in w for w in warnings))
 
         payload = generate_virtual_microscope_payload(instrument)
-        value = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+        value = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
         self.assertTrue(value.get("_cube_incomplete"))
 
     def test_authored_complete_filter_cubes_in_repo_do_not_degrade(self) -> None:
@@ -361,8 +361,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
             parsed = {}
             for mechanism in cube_mechanisms:
                 mechanism_id = str(mechanism.get("id") or "")
-                for option in mechanism.get("options") or []:
-                    value = option.get("value") or {}
+                for value in mechanism.get("positions") or []:
                     parsed[(mechanism_id, str(value.get("position_key") or value.get("id") or ""))] = value
 
             for authored_key in authored_complete:
@@ -394,8 +393,7 @@ class ParserComponentMatrixTests(unittest.TestCase):
                 cube_mechanisms = _runtime_projection(payload).get("stages", {}).get("cube", [])
                 self.assertTrue(len(cube_mechanisms) > 0, f"{filename} should have cube mechanisms")
                 for mechanism in cube_mechanisms:
-                    for option in mechanism.get("options") or []:
-                        value = option.get("value") or {}
+                    for value in mechanism.get("positions") or []:
                         if str(value.get("component_type", "")).lower() != "filter_cube":
                             continue
                         self.assertFalse(value.get("_cube_incomplete", False), f"Cube {value.get('label')} in {filename} should not be incomplete")

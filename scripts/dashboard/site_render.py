@@ -75,6 +75,7 @@ from scripts.dashboard.methods_export import (
     build_methods_generator_instrument_export,
     build_methods_generator_page_config,
     build_plan_experiments_page_config,
+    methods_page_record,
 )
 from scripts.dashboard.qc_metrics import (
     build_qc_laser_context_view,
@@ -1132,7 +1133,7 @@ def render_site(
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_payload = {
         "instruments": [
-            copy.deepcopy(
+            methods_page_record(
                 inst.get("build_context").methods_export_dto
                 if inst.get("build_context")
                 else build_methods_generator_instrument_export(inst, vocabulary=vocabulary)

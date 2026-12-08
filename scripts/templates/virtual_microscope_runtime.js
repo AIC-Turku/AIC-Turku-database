@@ -330,6 +330,21 @@
     return (Array.isArray(rows) ? rows : []).filter((row) => row && typeof row === 'object');
   }
 
+  // A stage mechanism lists its positions once; its selector options are the
+  // same positions, each as its own copy.
+  function withPositionOptions(mechanism) {
+    if (Array.isArray(mechanism.options)) return mechanism;
+    const positions = Array.isArray(mechanism.positions) ? mechanism.positions : Object.values(mechanism.positions || {});
+    return {
+      ...mechanism,
+      options: positions.map((position) => ({
+        slot: position.slot,
+        display_label: position.display_label,
+        value: JSON.parse(JSON.stringify(position)),
+      })),
+    };
+  }
+
   function virtualMicroscopeProjection(payload, runtimeProjection) {
     if (runtimeProjection && typeof runtimeProjection === 'object') return runtimeProjection;
     const projections = payload && payload.projections && typeof payload.projections === 'object' ? payload.projections : {};
@@ -617,8 +632,6 @@
           explicitSourceIds,
           explicitEndpointIds,
           explicitElementIds,
-          illuminationTraversal: Array.isArray(route.illumination_traversal) ? route.illumination_traversal.map((step) => ({ ...step })) : [],
-          detectionTraversal: Array.isArray(route.detection_traversal) ? route.detection_traversal.map((step) => ({ ...step })) : [],
         };
       });
 
@@ -685,7 +698,7 @@
 
     if (projectionStages) {
       stageRoles.forEach((stageRole) => {
-        out[stageRole] = canonicalElements(projectionStages[stageRole]).map((mechanism) => enrichMechanism(mechanism, stageRole));
+        out[stageRole] = canonicalElements(projectionStages[stageRole]).map((mechanism) => enrichMechanism(withPositionOptions(mechanism), stageRole));
       });
     } else {
       canonicalElements(payload && payload.optical_path_elements).forEach((element) => {
@@ -940,7 +953,7 @@
         ? payload.hardware_index_map
         : {},
       routeHardwareUsage: Array.isArray(payload.route_hardware_usage) ? payload.route_hardware_usage : [],
-      normalizedEndpoints: Array.isArray(payload.normalized_endpoints || payload.endpoints) ? (payload.normalized_endpoints || payload.endpoints) : [],
+      normalizedEndpoints: Array.isArray(payload.endpoints) ? payload.endpoints : [],
       opticalPathElements: canonicalElements(payload.optical_path_elements),
       authoritativeTopologyContract: {
         routes: 'routeTopology.routes',
