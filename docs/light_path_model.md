@@ -90,44 +90,44 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | Field | Status | Type | Vocabulary | In records | What it records |
 | --- | --- | --- | --- | --- | --- |
 | `hardware.optical_path_elements` | optional | list of object | — | 24 | Canonical optical mechanisms/components referenced by ordered light_paths traversal sequences. |
-| `hardware.optical_path_elements[].id` | required | slug | — | 62 | Stable identifier referenced by light_paths sequences. |
-| `hardware.optical_path_elements[].name` | optional | string | — | 62 | Human-readable element label for authoring clarity and consumer display. |
+| `hardware.optical_path_elements[].id` | required | slug | — | 60 | Stable identifier referenced by light_paths sequences. |
+| `hardware.optical_path_elements[].name` | optional | string | — | 60 | Human-readable element label for authoring clarity and consumer display. |
 | `hardware.optical_path_elements[].display_label` | optional | string | — | 10 | Optional alternate display label for UI-facing consumers. |
-| `hardware.optical_path_elements[].stage_role` | optional | string | [`optical_path_stage_roles`](../vocab/optical_path_stage_roles.yaml) | 62 | Descriptive grouping metadata for UI/runtime consumers. `light_paths` remain the sole canonical source of route topology, so stage_role should only be supplied when a stable stage grouping is genuinely useful. |
-| `hardware.optical_path_elements[].element_type` | required | string | [`optical_path_element_types`](../vocab/optical_path_element_types.yaml) | 62 | Canonical mechanism/selector/splitter type used for validator, DTO, and runtime handling. |
+| `hardware.optical_path_elements[].stage_role` | optional | string | [`optical_path_stage_roles`](../vocab/optical_path_stage_roles.yaml) | 60 | Descriptive grouping metadata for UI/runtime consumers. `light_paths` remain the sole canonical source of route topology, so stage_role should only be supplied when a stable stage grouping is genuinely useful. |
+| `hardware.optical_path_elements[].element_type` | required | string | [`optical_path_element_types`](../vocab/optical_path_element_types.yaml) | 60 | Canonical mechanism/selector/splitter type used for validator, DTO, and runtime handling. |
 | `hardware.optical_path_elements[].slots` | optional | positive_number | — | 10 | Physical mechanism capacity. When larger than the number of documented positions, omitted positions remain unknown and the mechanism must not be treated as fixed. |
 | `hardware.optical_path_elements[].selection_mode` | optional | string | [`selection_modes`](../vocab/selection_modes.yaml) | 26 | Inventory-level selector/splitter capability metadata. Canonical route branching now lives in light_paths sequence branch blocks. |
 | `hardware.optical_path_elements[].supported_branch_modes` | optional | list of string | [`branch_modes`](../vocab/branch_modes.yaml) | 23 | Inventory-level capability metadata describing which branch modes a selector/splitter can support. |
 | `hardware.optical_path_elements[].supported_branch_count` | optional | positive_number | — | 21 | Inventory-level capability metadata describing how many branches a selector/splitter can support. |
 | `hardware.optical_path_elements[].modalities` | optional | list of string | [`modalities`](../vocab/modalities.yaml) | — | Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative. |
-| `hardware.optical_path_elements[].positions` | optional | object | — | 39 | Position map for installed filter wheels, turrets, sliders, or cubes. |
+| `hardware.optical_path_elements[].positions` | optional | object | — | 37 | Position map for installed filter wheels, turrets, sliders, or cubes. |
 | `hardware.optical_path_elements[].positions{}.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 135 | Canonical optical component classifier for direct position payloads. |
-| `hardware.optical_path_elements[].positions{}.manufacturer` | optional | string | — | 30 | Structured provenance for direct position payloads. |
+| `hardware.optical_path_elements[].positions{}.manufacturer` | optional | string | — | 31 | Structured provenance for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.model` | optional | string | — | 8 | Vendor-facing model/designation for direct position payloads. |
-| `hardware.optical_path_elements[].positions{}.product_code` | optional | string | — | 66 | Explicit catalog/SKU/reference code for direct position payloads when known. |
-| `hardware.optical_path_elements[].positions{}.compatible_source_ids` | optional | list of string | — | 23 | Explicit source-position compatibility when installation evidence identifies which authored sources use a mechanism position. This constrains choices without inferring compatibility from incomplete spectra. |
-| `hardware.optical_path_elements[].positions{}.bands` | optional | list of object | — | 97 | Explicit multiband pass windows for direct position payloads. |
-| `hardware.optical_path_elements[].positions{}.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 138 | Band center for direct multiband position payloads. |
-| `hardware.optical_path_elements[].positions{}.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 138 | Band width for direct multiband position payloads. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter` | optional | object | — | 32 | Explicit excitation-filter sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 32 | Canonical component classifier for the excitation filter sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.center_nm` | optional | positive_number | — | 30 | Band center for bandpass-type excitation filters. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.width_nm` | optional | positive_number | — | 30 | Band width for bandpass-type excitation filters. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.bands` | optional | list of object | — | 2 | Explicit multiband pass windows for multiband excitation filters. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 8 | Band center for multiband excitation filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 8 | Band width for multiband excitation filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 31 | Explicit dichroic sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 31 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 30 | Single-edge dichroic cut-on wavelength. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 1 | Multi-edge dichroic cutoff wavelength array. |
-| `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 35 | Explicit emission-filter sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 28 | Band center for bandpass-type emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.width_nm` | optional | positive_number | — | 28 | Band width for bandpass-type emission filters. |
+| `hardware.optical_path_elements[].positions{}.product_code` | optional | string | — | 65 | Explicit catalog/SKU/reference code for direct position payloads when known. |
+| `hardware.optical_path_elements[].positions{}.compatible_source_ids` | optional | list of string | — | 26 | Explicit source-position compatibility when installation evidence identifies which authored sources use a mechanism position. This constrains choices without inferring compatibility from incomplete spectra. |
+| `hardware.optical_path_elements[].positions{}.bands` | optional | list of object | — | 94 | Explicit multiband pass windows for direct position payloads. |
+| `hardware.optical_path_elements[].positions{}.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 135 | Band center for direct multiband position payloads. |
+| `hardware.optical_path_elements[].positions{}.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 135 | Band width for direct multiband position payloads. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter` | optional | object | — | 35 | Explicit excitation-filter sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the excitation filter sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.center_nm` | optional | positive_number | — | 32 | Band center for bandpass-type excitation filters. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.width_nm` | optional | positive_number | — | 32 | Band width for bandpass-type excitation filters. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.bands` | optional | list of object | — | 3 | Explicit multiband pass windows for multiband excitation filters. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 12 | Band center for multiband excitation filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 12 | Band width for multiband excitation filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 35 | Explicit dichroic sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 32 | Single-edge dichroic cut-on wavelength. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 3 | Multi-edge dichroic cutoff wavelength array. |
+| `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 38 | Explicit emission-filter sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 38 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 30 | Band center for bandpass-type emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.width_nm` | optional | positive_number | — | 30 | Band width for bandpass-type emission filters. |
 | `hardware.optical_path_elements[].positions{}.emission_filter.cut_on_nm` | optional | positive_number | — | 5 | Cut-on wavelength for longpass-type emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands` | optional | list of object | — | 2 | Explicit multiband pass windows for multiband emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 8 | Band center for multiband emission filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 8 | Band width for multiband emission filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands` | optional | list of object | — | 3 | Explicit multiband pass windows for multiband emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 12 | Band center for multiband emission filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 12 | Band width for multiband emission filter sub-component. |
 
 ### `hardware.eyepieces`
 
@@ -177,10 +177,10 @@ The ordered route declarations. Each one is a single explicit traversable path t
 | `light_paths[].readouts` | optional | list of string | [`measurement_readouts`](../vocab/measurement_readouts.yaml) | 6 | Optional per-route measurement/readout tags associated with a route traversal. |
 | `light_paths[].illumination_sequence` | required | list of object | — | 47 | Ordered sequence of strict tagged-union items used before the sample plane; each item must declare exactly one of source_id or optical_path_element_id. |
 | `light_paths[].illumination_sequence[].source_id` | optional | slug | — | 113 | Stable source reference for the source_id variant of an illumination sequence tagged union item. |
-| `light_paths[].illumination_sequence[].optical_path_element_id` | optional | slug | — | 25 | Stable optical-path-element reference for the optical_path_element_id variant of an illumination sequence tagged union item. |
+| `light_paths[].illumination_sequence[].optical_path_element_id` | optional | slug | — | 24 | Stable optical-path-element reference for the optical_path_element_id variant of an illumination sequence tagged union item. |
 | `light_paths[].illumination_sequence[].position_id` | optional | string | — | 1 | Pins the authored position of the referenced optical_path_element_id for this route step. Only valid alongside optical_path_element_id in the same illumination sequence item; the validator rejects a key that does not match an authored position on that element. |
 | `light_paths[].detection_sequence` | required | list of object | — | 47 | Ordered sequence of strict tagged-union items used after the sample plane; each item must declare exactly one of optical_path_element_id, endpoint_id, or branches. |
-| `light_paths[].detection_sequence[].optical_path_element_id` | optional | slug | — | 67 | Stable optical-path-element reference for the optical_path_element_id variant of a detection sequence tagged union item. |
+| `light_paths[].detection_sequence[].optical_path_element_id` | optional | slug | — | 66 | Stable optical-path-element reference for the optical_path_element_id variant of a detection sequence tagged union item. |
 | `light_paths[].detection_sequence[].position_id` | optional | string | — | 2 | Pins the authored position of the referenced optical_path_element_id for this route step. Only valid alongside optical_path_element_id in the same detection sequence item; the validator rejects a key that does not match an authored position on that element. |
 | `light_paths[].detection_sequence[].endpoint_id` | optional | slug | — | 12 | Stable endpoint reference for the endpoint_id variant of a detection sequence tagged union item. |
 | `light_paths[].detection_sequence[].branches` | optional | object | — | 34 | Explicit route-owned one-level branch block for the branches variant of a detection sequence tagged union item. |
@@ -190,7 +190,7 @@ The ordered route declarations. Each one is a single explicit traversable path t
 | `light_paths[].detection_sequence[].branches.items[].branch_id` | conditional — when `light_paths[].detection_sequence[].branches.items[]` is present | slug | — | 87 | Stable branch identifier scoped to the branch block. |
 | `light_paths[].detection_sequence[].branches.items[].label` | optional | string | — | 87 | Human-readable label for a detection branch. |
 | `light_paths[].detection_sequence[].branches.items[].sequence` | conditional — when `light_paths[].detection_sequence[].branches.items[]` is present | list of object (min 1) | — | 87 | Linear branch-local traversal sequence for a detection route fork; each branch-local item must declare exactly one of optical_path_element_id or endpoint_id. |
-| `light_paths[].detection_sequence[].branches.items[].sequence[].optical_path_element_id` | optional | slug | — | 8 | Stable optical-path-element reference for the optical_path_element_id variant of a detection branch-local tagged union item. |
+| `light_paths[].detection_sequence[].branches.items[].sequence[].optical_path_element_id` | optional | slug | — | 9 | Stable optical-path-element reference for the optical_path_element_id variant of a detection branch-local tagged union item. |
 | `light_paths[].detection_sequence[].branches.items[].sequence[].position_id` | optional | string | — | 2 | Pins the authored position of the referenced optical_path_element_id for this route step. Only valid alongside optical_path_element_id in the same detection branch-local item; the validator rejects a key that does not match an authored position on that element. |
 | `light_paths[].detection_sequence[].branches.items[].sequence[].endpoint_id` | optional | slug | — | 87 | Stable endpoint reference for the endpoint_id variant of a detection branch-local tagged union item. |
 
@@ -484,10 +484,10 @@ Both are the places where the model and the data have parted company.
 | `hardware.endpoints[].kind` | 1 |
 | `hardware.endpoints[].modalities` | 1 |
 | `hardware.endpoints[].path` | 1 |
-| `hardware.optical_path_elements[].notes` | 27 |
+| `hardware.optical_path_elements[].notes` | 29 |
 | `hardware.optical_path_elements[].positions{}.cut_on_nm` | 11 |
 | `hardware.optical_path_elements[].positions{}.cutoffs_nm` | 2 |
-| `hardware.optical_path_elements[].positions{}.name` | 100 |
+| `hardware.optical_path_elements[].positions{}.name` | 101 |
 | `hardware.optical_path_elements[].positions{}.notes` | 74 |
 | `hardware.optical_path_elements[].positions{}.slot` | 5 |
 | `hardware.optical_path_elements[].positions{}.url` | 2 |

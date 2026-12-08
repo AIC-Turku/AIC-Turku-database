@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**95 open questions across 24 records.**
+**92 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -34,8 +34,8 @@ One role per source is the answer, even where the same beam serves more than one
 - **Leica STELLARIS 8 FALCON FLIM** — white_light_laser Leica Microsystems STELLARIS White Light Laser; 405 laser Leica Microsystems Laser 405 DMOD; led Leica Microsystems Leica LED 3
 - **Leica Thunder** — 395 led Leica LED 8; 438 led Leica LED 8; 475 led Leica LED 8; 511 led Leica LED 8; 555 led Leica LED 8; 575 led Leica LED 8; … (+2 more)
 - **MSquared Aurora Airy Beam** — 488 laser Coherent OBIS 488 nm laser; 561 laser Coherent OBIS 561 nm laser; 640 laser Coherent OBIS 640 nm laser (LX)
-- **Nikon Eclipse Ti2-E** — 395 led Lumencor Spectra X LED system; 440 led Lumencor Spectra X LED system; 475 led Lumencor Spectra X LED system; 550 led Lumencor Spectra X LED system; 575 led Lumencor Spectra X LED system; 640 led Lumencor Spectra X LED system; … (+1 more)
 - **Nikon Ti2-E Crest V3** — 406 laser Lumencor Celesta 7ch with Despeckler; 444 laser Lumencor Celesta 7ch; 476 laser Lumencor Celesta 7ch; 520 laser Lumencor Celesta 7ch; 545 laser Lumencor Celesta 7ch; 636 laser Lumencor Celesta 7ch; … (+2 more)
+- **Nikon Ti2-E TIRF/FRAP** — 395 led Lumencor Spectra X LED system; 440 led Lumencor Spectra X LED system; 475 led Lumencor Spectra X LED system; 550 led Lumencor Spectra X LED system; 575 led Lumencor Spectra X LED system; 640 led Lumencor Spectra X LED system; … (+1 more)
 - **ONI Nanoimager** — 405 laser ONI 405 nm violet; 488 laser ONI 488 nm blue; 561 laser ONI 561 nm green; 640 laser ONI 640 nm red
 - **Olympus BX60** — arc_lamp Osram HBO 103W short arc bulb
 - **Zeiss AxioZoom.V16** — arc_lamp Zeiss HXP 200C
@@ -144,8 +144,7 @@ For each position: what are the excitation band, dichroic edge and emission band
 
 The Methods draft prints what a filter passes when the bands are recorded and only its catalogue number when they are not, so these positions produce the least useful sentences in a fluorescence draft.
 
-7 across 3 records:
+4 across 2 records:
 
 - **3i CSU-W1 Spinning Disk** — Yokogawa CSU-W Filter Turret / VIS quad-band confocal dichroic; Yokogawa CSU-W Filter Turret / NIR short-pass confocal dichroic; CSU-W NIR Beam Combiner / NIR beam combiner
 - **3i Marianas CSU-W1 Spinning Disk Med C** — Yokogawa CSU-W Filter Turret / Pos_1
-- **Nikon Eclipse Ti2-E** — Filter Turret / Chroma 89403bs; Filter Turret / Chroma 84000v2; Lamp Filter Cubes / Standard Cubes

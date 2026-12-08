@@ -42,10 +42,12 @@ tags:
   - objective
 
 followup: >-
-  Confirm with staff: whether the DS-Fi3 colour
-  camera is still mounted; the emission-wheel positions of the four TIRF
-  emitters and the turret slot of the TIRF cube; where the second laser fiber
-  output goes; and which objective uses the new 20x DIC prism.
+  Answered by staff in December 2026: the DS-Fi3 is still mounted (right
+  port, Kinetix22 on the left), the TIRF cube is in slot 1 of the upper
+  turret, and the new 20x DIC prism is for the 20x/0.75. Still open: where
+  the four TIRF emitters (445/58, 525/50, 595/44, 706/95) are, since the Em1
+  wheel holds other emitters; where the second laser fibre output goes; and
+  measured laser powers at the objective.
 
 notes: >-
   The upgrade became usable on 2026-10-19 (reported by facility staff); the
