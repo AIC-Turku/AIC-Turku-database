@@ -1647,12 +1647,116 @@ sections:
         rationale: Single-edge dichroic cut-on wavelength.
 
       - path: hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm
-        title: Dichroic cutoff wavelengths (nm)
+        title: Dichroic edge wavelengths (nm)
         status: optional
         type: list
         item_type: positive_number
         used_by: [dashboard, method_generator]
-        rationale: Multi-edge dichroic cutoff wavelength array.
+        rationale: Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope.
+
+      - path: hardware.optical_path_elements[].positions{}.dichroic.transmission_bands
+        title: Cube dichroic transmission bands
+        status: optional
+        type: list
+        item_type: object
+        used_by: [dashboard, method_generator]
+        rationale: Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+
+      - path: hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].center_nm
+        title: Cube dichroic transmission band center (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Center of one transmission window.
+
+      - path: hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].width_nm
+        title: Cube dichroic transmission band width (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Full width of one transmission window.
+
+      - path: hardware.optical_path_elements[].positions{}.dichroic.reflection_bands
+        title: Cube dichroic reflection bands
+        status: optional
+        type: list
+        item_type: object
+        used_by: [dashboard, method_generator]
+        rationale: Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+
+      - path: hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].center_nm
+        title: Cube dichroic reflection band center (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Center of one reflection window.
+
+      - path: hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].width_nm
+        title: Cube dichroic reflection band width (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Full width of one reflection window.
+
+      - path: hardware.optical_path_elements[].positions{}.transmission_bands
+        title: Dichroic position transmission bands
+        status: optional
+        type: list
+        item_type: object
+        used_by: [dashboard, method_generator]
+        rationale: Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+
+      - path: hardware.optical_path_elements[].positions{}.transmission_bands[].center_nm
+        title: Dichroic position transmission band center (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.transmission_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Center of one transmission window.
+
+      - path: hardware.optical_path_elements[].positions{}.transmission_bands[].width_nm
+        title: Dichroic position transmission band width (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.transmission_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Full width of one transmission window.
+
+      - path: hardware.optical_path_elements[].positions{}.reflection_bands
+        title: Dichroic position reflection bands
+        status: optional
+        type: list
+        item_type: object
+        used_by: [dashboard, method_generator]
+        rationale: Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+
+      - path: hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm
+        title: Dichroic position reflection band center (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.reflection_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Center of one reflection window.
+
+      - path: hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm
+        title: Dichroic position reflection band width (nm)
+        status: conditional
+        type: positive_number
+        required_if:
+          parent_present: hardware.optical_path_elements[].positions{}.reflection_bands[]
+        used_by: [dashboard, method_generator]
+        rationale: Full width of one reflection window.
 
       # ── emission_filter ────────────────────────────────────────────────
       - path: hardware.optical_path_elements[].positions{}.emission_filter

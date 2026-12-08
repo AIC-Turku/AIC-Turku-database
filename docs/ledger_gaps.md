@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**92 open questions across 24 records.**
+**94 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -144,7 +144,9 @@ For each position: what are the excitation band, dichroic edge and emission band
 
 The Methods draft prints what a filter passes when the bands are recorded and only its catalogue number when they are not, so these positions produce the least useful sentences in a fluorescence draft.
 
-4 across 2 records:
+6 across 4 records:
 
 - **3i CSU-W1 Spinning Disk** — Yokogawa CSU-W Filter Turret / VIS quad-band confocal dichroic; Yokogawa CSU-W Filter Turret / NIR short-pass confocal dichroic; CSU-W NIR Beam Combiner / NIR beam combiner
 - **3i Marianas CSU-W1 Spinning Disk Med C** — Yokogawa CSU-W Filter Turret / Pos_1
+- **Nikon Ti2-E Crest V3** — MXR00547 V3 DualCam-GFP/mCherry 2 Bands Celesta Set / Pos_1
+- **Optics11 Life Pavone Nanoindenter** — Fluorescence Dichroic / Pos_1

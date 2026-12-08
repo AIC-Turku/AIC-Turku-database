@@ -215,8 +215,24 @@ hardware:
           dichroic:  # Filter cube dichroic: Explicit dichroic sub-component of a filter_cube position.
             component_type: ""  # Dichroic component type: Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. | Allowed values (canonical IDs): bandpass, multiband_bandpass, longpass, shortpass, dichroic, multiband_dichroic, polychroic, notch, filter_cube, analyzer, empty, mirror, block, passthrough, neutral_density
             cut_on_nm: ""  # Dichroic cut-on wavelength (nm): Single-edge dichroic cut-on wavelength.
-            cutoffs_nm:  # Dichroic cutoff wavelengths (nm): Multi-edge dichroic cutoff wavelength array.
+            cutoffs_nm:  # Dichroic edge wavelengths (nm): Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope.
               - ""
+            transmission_bands:  # Cube dichroic transmission bands: Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+              -
+                center_nm: ""  # Cube dichroic transmission band center (nm): Center of one transmission window.
+                width_nm: ""  # Cube dichroic transmission band width (nm): Full width of one transmission window.
+            reflection_bands:  # Cube dichroic reflection bands: Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+              -
+                center_nm: ""  # Cube dichroic reflection band center (nm): Center of one reflection window.
+                width_nm: ""  # Cube dichroic reflection band width (nm): Full width of one reflection window.
+          transmission_bands:  # Dichroic position transmission bands: Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+            -
+              center_nm: ""  # Dichroic position transmission band center (nm): Center of one transmission window.
+              width_nm: ""  # Dichroic position transmission band width (nm): Full width of one transmission window.
+          reflection_bands:  # Dichroic position reflection bands: Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting).
+            -
+              center_nm: ""  # Dichroic position reflection band center (nm): Center of one reflection window.
+              width_nm: ""  # Dichroic position reflection band width (nm): Full width of one reflection window.
           emission_filter:  # Filter cube emission filter: Explicit emission-filter sub-component of a filter_cube position.
             component_type: ""  # Emission filter component type: Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. | Allowed values (canonical IDs): bandpass, multiband_bandpass, longpass, shortpass, dichroic, multiband_dichroic, polychroic, notch, filter_cube, analyzer, empty, mirror, block, passthrough, neutral_density
             center_nm: ""  # Emission filter center wavelength (nm): Band center for bandpass-type emission filters.

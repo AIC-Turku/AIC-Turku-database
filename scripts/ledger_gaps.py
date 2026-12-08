@@ -53,7 +53,9 @@ SPECTRAL_COMPONENT_TYPES = {
 # filter cube records its spectra on the sub-components. Reading only a top-level
 # `bands` list reported nine fully specified cubes and two longpass filters with a
 # recorded cut-on as unanswered.
-SPECTRAL_KEYS = ("bands", "cut_on_nm", "cutoffs_nm", "center_nm", "width_nm")
+# Bare dichroic edges (cutoffs_nm) are not counted: they do not say which side of
+# each edge transmits, so the virtual microscope cannot simulate them.
+SPECTRAL_KEYS = ("bands", "cut_on_nm", "transmission_bands", "reflection_bands", "center_nm", "width_nm")
 NESTED_COMPONENT_KEYS = ("excitation_filter", "dichroic", "emission_filter")
 
 

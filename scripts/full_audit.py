@@ -249,7 +249,21 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
                 "message": f"Virtual microscope payload detector count mismatch: hardware={detector_count}, payload={payload_detector_count}.",
             }
         )
-    if raw_splitters["total_distinct_entries"] != payload_splitter_count:
+    unrouted_splitter_ids = list((payload.get("metadata") or {}).get("unrouted_splitter_ids") or [])
+    if unrouted_splitter_ids:
+        warnings.append(
+            {
+                "severity": "warning",
+                "field": "splitters",
+                "category": "topology_completeness",
+                "message": (
+                    "Splitter-role elements used as in-line steps, with no branches: "
+                    + ", ".join(unrouted_splitter_ids)
+                    + ". They are not offered as splitters in the virtual microscope."
+                ),
+            }
+        )
+    if raw_splitters["total_distinct_entries"] - len(unrouted_splitter_ids) != payload_splitter_count:
         issues.append(
             {
                 "severity": "error",

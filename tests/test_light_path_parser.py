@@ -576,7 +576,7 @@ class LightPathParserTests(unittest.TestCase):
             {
                 "hardware": {
                     "sources": [{"id": "src_488", "kind": "laser"}],
-                    "optical_path_elements": [{"id": "s1", "name": "S1", "stage_role": "splitter", "element_type": "splitter", "selection_mode": "multi"}],
+                    "optical_path_elements": [{"id": "s1", "name": "S1", "stage_role": "splitter", "element_type": "splitter", "selection_mode": "multi", "branches": [{"id": "a", "label": "A", "target_ids": ["detector_1"]}]}],
                     "endpoints": [{"id": "detector_1", "endpoint_type": "detector", "display_label": "Detector 1"}],
                 },
                 "light_paths": [{"id": "r1", "illumination_sequence": [{"source_id": "src_488"}], "detection_sequence": [{"optical_path_element_id": "s1"}]}],
@@ -1273,7 +1273,10 @@ class LightPathParserTests(unittest.TestCase):
             compatibility_mode=True,
         )
 
-        self.assertEqual(_runtime_projection(payload)["splitters"][0]["branches"], [])
+        # No branches are invented from path_N nodes; a splitter left with no
+        # branches is not offered (the runtime cannot load one) and is named.
+        self.assertEqual(_runtime_projection(payload)["splitters"], [])
+        self.assertEqual(payload["metadata"].get("unrouted_splitter_ids"), ["legacy_splitter"])
         self.assertTrue(payload["metadata"].get("graph_incomplete"))
 
     def test_splitter_branch_targets_match_explicit_endpoint_ids_only(self) -> None:
@@ -1824,6 +1827,7 @@ class LightPathParserTests(unittest.TestCase):
                         "splitters": [
                             {
                                 "name": "Legacy Splitter",
+                                "branches": [{"id": "b1", "label": "B1"}],
                                 "dichroic": {
                                     "component_type": "dichroic",
                                     "cut_on_nm": "560",

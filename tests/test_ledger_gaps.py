@@ -74,8 +74,10 @@ def test_recorded_spectra_are_not_reported_as_missing_bands():
 
     A filter cube records its spectra on the excitation, dichroic and emission
     sub-components; a longpass records a cut-on edge; a multiband dichroic records
-    cutoffs. Reading only a top-level `bands` list reported every one of those as
-    unanswered, which inflated the list staff are asked to work through.
+    its transmission or reflection bands. Reading only a top-level `bands` list
+    reported every one of those as unanswered, which inflated the list staff are
+    asked to work through. Bare edge wavelengths (cutoffs_nm) do not say which
+    side transmits, so they leave the question open.
     """
     from scripts.ledger_gaps import position_spectrum_is_missing
 
@@ -88,6 +90,10 @@ def test_recorded_spectra_are_not_reported_as_missing_bands():
     assert not position_spectrum_is_missing(cube)
     assert not position_spectrum_is_missing({"component_type": "longpass", "cut_on_nm": 500})
     assert not position_spectrum_is_missing(
+        {"component_type": "multiband_dichroic", "transmission_bands": [{"center_nm": 520, "width_nm": 70}]})
+    assert not position_spectrum_is_missing(
+        {"component_type": "multiband_dichroic", "reflection_bands": [{"center_nm": 488, "width_nm": 10}]})
+    assert position_spectrum_is_missing(
         {"component_type": "multiband_dichroic", "cutoffs_nm": [485, 560, 645]})
     # A component with no passband has no bands to record.
     assert not position_spectrum_is_missing({"component_type": "analyzer"})

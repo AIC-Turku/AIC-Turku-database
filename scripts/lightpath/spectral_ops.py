@@ -333,10 +333,19 @@ def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]
     if cut_on is not None:
         data["cut_on_nm"] = cut_on
 
-    if isinstance(component.get("cutoffs_nm"), list) and component["cutoffs_nm"]:
-        data["cutoffs_nm"] = component["cutoffs_nm"]
-
+    # cutoffs_nm (bare edge wavelengths) is deliberately not spectral data:
+    # a list of edges does not say which side of each edge transmits, or where
+    # the outer bands end, so it cannot be simulated without guessing.
     return data
+
+
+def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
+    if isinstance(component.get("cutoffs_nm"), list) and component["cutoffs_nm"]:
+        return (
+            "dichroic records only edge wavelengths (cutoffs_nm); "
+            "transmission_bands or reflection_bands are needed to simulate it"
+        )
+    return "dichroic requires transmission_bands, reflection_bands, bands, or cut_on_nm"
 
 
 def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -517,15 +526,11 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
                 "reflection_bands",
                 "bands",
                 "cut_on_nm",
-                "cutoffs_nm",
             )
         ):
             op = {
                 "op": "passthrough",
-                "unsupported_reason": (
-                    "dichroic requires transmission_bands, reflection_bands, "
-                    "bands, or cut_on_nm"
-                ),
+                "unsupported_reason": _dichroic_unsupported_reason(component),
             }
             return {"illumination": [op], "detection": [op]}
 
@@ -619,7 +624,15 @@ def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, An
         for op in exc_ops.get("illumination", []):
             illumination.append({**op, "sub_role": "excitation_filter"})
 
-    if isinstance(di, dict):
+    if isinstance(di, dict) and not _extract_dichroic_spectral_data(di):
+        unsupported = {
+            "op": "passthrough",
+            "sub_role": "dichroic",
+            "unsupported_reason": _dichroic_unsupported_reason(di),
+        }
+        illumination.append(dict(unsupported))
+        detection.append(dict(unsupported))
+    elif isinstance(di, dict):
         di_data = _extract_dichroic_spectral_data(di)
         illumination.append(
             {
@@ -1573,6 +1586,15 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
         if routes:
             position_payload["routes"] = routes
             position_payload["path"] = routes[0]
+            # A cube's filters sit on the cube's routes: the runtime checks each
+            # selected sub-component against the active route, and an untagged
+            # one reads as "not on this route".
+            for link_key in CUBE_LINK_KEYS:
+                part = position_payload.get(link_key)
+                if isinstance(part, dict):
+                    tagged = {**part, "routes": routes, "path": routes[0]}
+                    position_payload[link_key] = tagged
+                    position_payload["linked_components"][link_key] = tagged
 
         positions.append(position_payload)
 
