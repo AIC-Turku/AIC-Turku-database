@@ -1573,6 +1573,15 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
         if routes:
             position_payload["routes"] = routes
             position_payload["path"] = routes[0]
+            # A cube's filters sit on the cube's routes: the runtime checks each
+            # selected sub-component against the active route, and an untagged
+            # one reads as "not on this route".
+            for link_key in CUBE_LINK_KEYS:
+                part = position_payload.get(link_key)
+                if isinstance(part, dict):
+                    tagged = {**part, "routes": routes, "path": routes[0]}
+                    position_payload[link_key] = tagged
+                    position_payload["linked_components"][link_key] = tagged
 
         positions.append(position_payload)
 
