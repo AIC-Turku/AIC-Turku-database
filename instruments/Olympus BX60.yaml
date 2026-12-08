@@ -230,6 +230,7 @@ light_paths:
   illumination_sequence:
   - source_id: hbo_103w_short_arc_bulb
   - optical_path_element_id: fluorescence_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: fluorescence_turret
   - optical_path_element_id: trinocular_port
@@ -250,6 +251,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: 12v_100w_halogen_bulb
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:

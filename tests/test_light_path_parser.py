@@ -269,6 +269,46 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(source["kind"], "laser")
         self.assertNotIn("type", source)
 
+    def test_sample_block_passes_every_installed_objective(self) -> None:
+        """The sample block lists no objectives; the route passes the installed ones."""
+        model = canonicalize_light_path_model(
+            {
+                "hardware": {
+                    "sources": [{"id": "lamp", "kind": "halogen_lamp"}],
+                    "endpoints": [{"id": "cam", "endpoint_type": "camera_port"}],
+                    "objectives": [
+                        {"id": "2.5x_air", "is_installed": True},
+                        {"id": "63x_oil", "is_installed": True},
+                        {"id": "100x_oil", "is_installed": False},
+                    ],
+                },
+                "light_paths": [
+                    {
+                        "id": "transmitted",
+                        "illumination_sequence": [{"source_id": "lamp"}],
+                        "sample": {},
+                        "detection_sequence": [{"endpoint_id": "cam"}],
+                    },
+                    {
+                        "id": "unrecorded",
+                        "illumination_sequence": [{"source_id": "lamp"}],
+                        "detection_sequence": [{"endpoint_id": "cam"}],
+                    },
+                ],
+            }
+        )
+
+        recorded, unrecorded = model["light_paths"]
+        self.assertEqual(recorded["sample"], {"objective_ids": ["2.5x_air", "63x_oil"]})
+        self.assertNotIn("sample", unrecorded)
+
+    def test_every_route_in_the_repository_records_its_sample(self) -> None:
+        for path in sorted((Path(__file__).resolve().parents[1] / "instruments").rglob("*.yaml")):
+            record = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            for route in record.get("light_paths") or []:
+                with self.subTest(record=path.name, route=route.get("id")):
+                    self.assertIsInstance(route.get("sample"), dict)
+
     def test_authoritative_dto_keeps_runtime_projection_nested(self) -> None:
         payload = generate_virtual_microscope_payload(
             {

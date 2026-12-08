@@ -454,6 +454,7 @@ light_paths:
   - source_id: led_8_7
   - source_id: led_8_8
   - optical_path_element_id: filter_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: filter_turret
   - optical_path_element_id: standalone_emission_wheel
@@ -474,6 +475,7 @@ light_paths:
   - widefield_fluorescence
 - id: transmitted_light
   illumination_sequence: []
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port_selector
   - branches:

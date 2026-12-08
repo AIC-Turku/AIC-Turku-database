@@ -254,6 +254,7 @@ light_paths:
   - source_id: evos_rfp_light_cube_led
   - source_id: evos_cy5_light_cube_led
   - optical_path_element_id: light_cube_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: light_cube_turret
   - endpoint_id: integrated_fluorescence_camera
@@ -263,6 +264,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_light_led
+  sample: {}
   detection_sequence:
   - endpoint_id: integrated_color_camera
   route_type: transmitted_light

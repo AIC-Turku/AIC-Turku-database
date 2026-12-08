@@ -264,6 +264,8 @@ light_paths:  # Light paths: Canonical ordered YAML-first traversal definitions.
     id: ""  # Light path ID: Stable route identifier used by simulator, UI, and graph rendering.
     name: ""  # Light path name: Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type.
     notes: ""  # Light path notes: Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator.
+    sample:  # Sample: The sample plane between illumination_sequence and detection_sequence. The light passes the instrument's installed hardware.objectives[]; the block does not list them, and the objective in use is chosen at the microscope.
+      notes: ""  # Sample notes: Free-text nuance about the sample plane, for example a route that uses only some of the objectives.
     route_type: ""  # Light path route type: Controlled optical route family and canonical display-label key. Active dataflow expects light_paths[].id to match light_paths[].route_type. | Allowed values (canonical IDs): confocal_point, confocal_spinning_disk, widefield_fluorescence, reflected_light, transmitted_light, light_sheet, multiphoton
     imaging_modes:  # Light path imaging modes: Explicitly associates imaging methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.imaging_modes, must be compatible with route_type, and every declared imaging mode must be mapped to at least one path. | Allowed values (canonical IDs): confocal_point, confocal_spinning_disk, widefield_fluorescence, tirf, multiphoton, light_sheet, sim, sted, resolft, smlm, ism
       - ""

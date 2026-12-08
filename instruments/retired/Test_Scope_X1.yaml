@@ -150,6 +150,7 @@ light_paths:
     name: Epi-fluorescence
     illumination_sequence:
       - source_id: pe_300
+    sample: {}
     detection_sequence:
       - optical_path_element_id: custom_50_50
       - branches:
@@ -163,5 +164,6 @@ light_paths:
     name: Confocal
     illumination_sequence:
       - source_id: sapphire_488
+    sample: {}
     detection_sequence:
       - endpoint_id: confocal_channel_a

@@ -164,6 +164,7 @@ light_paths:
   - source_id: high_power_led_green
   - source_id: high_power_led_red
   - optical_path_element_id: internal_filter_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: internal_filter_turret
   - endpoint_id: detector_1
@@ -173,6 +174,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_led
+  sample: {}
   detection_sequence:
   - endpoint_id: detector_1
   route_type: transmitted_light

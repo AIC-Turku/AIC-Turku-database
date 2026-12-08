@@ -459,6 +459,7 @@ light_paths:
   - source_id: white_light_laser_wll
   - source_id: laser_405_dmod
   - optical_path_element_id: aobs
+  sample: {}
   detection_sequence:
   - optical_path_element_id: aobs
   - optical_path_element_id: spectral_detection_unit
@@ -497,6 +498,7 @@ light_paths:
   illumination_sequence:
   - source_id: leica_led_3
   - optical_path_element_id: epi_filter_cube_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: epi_filter_cube_turret
   - optical_path_element_id: eyepiece_camera_selector
@@ -519,6 +521,7 @@ light_paths:
   illumination_sequence:
   - source_id: leica_led_3
   - optical_path_element_id: transmitted_light_path
+  sample: {}
   detection_sequence:
   - optical_path_element_id: transmitted_light_path
   - branches:

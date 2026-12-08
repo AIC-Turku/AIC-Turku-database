@@ -190,6 +190,7 @@ light_paths:
   - source_id: white_led
   - optical_path_element_id: fluorescence_filter_slider
   - optical_path_element_id: fluorescence_dichroic
+  sample: {}
   detection_sequence:
   - optical_path_element_id: fluorescence_dichroic
   - optical_path_element_id: fluorescence_emission_filter
@@ -201,6 +202,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_led
+  sample: {}
   detection_sequence:
   - endpoint_id: detector_1
   route_type: transmitted_light

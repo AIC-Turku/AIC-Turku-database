@@ -289,6 +289,7 @@ light_paths:
   - source_id: 561_nm
   - source_id: 639_nm
   - optical_path_element_id: epi_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: epi_turret
   - optical_path_element_id: trinocular_port
@@ -311,6 +312,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: halogen_lamp_transmitted
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:

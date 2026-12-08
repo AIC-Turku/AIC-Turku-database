@@ -186,6 +186,7 @@ light_paths:
   illumination_sequence:
   - source_id: 50w_hbo_short_arc_bulb
   - optical_path_element_id: fluorescence_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: fluorescence_turret
   - optical_path_element_id: camera_port
@@ -206,6 +207,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: 12v_100w_halogen_bulb
+  sample: {}
   detection_sequence:
   - optical_path_element_id: camera_port
   - branches:

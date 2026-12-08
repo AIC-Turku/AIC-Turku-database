@@ -260,6 +260,7 @@ light_paths:
   - source_id: borealis_illumination_3
   - source_id: borealis_illumination_4
   - optical_path_element_id: bc43_internal_dichroic
+  sample: {}
   detection_sequence:
   - optical_path_element_id: bc43_internal_dichroic
   - optical_path_element_id: bc43_internal_emission_filters
@@ -274,6 +275,7 @@ light_paths:
   - source_id: borealis_illumination_3
   - source_id: borealis_illumination_4
   - optical_path_element_id: bc43_internal_dichroic
+  sample: {}
   detection_sequence:
   - optical_path_element_id: bc43_internal_dichroic
   - optical_path_element_id: bc43_internal_emission_filters
@@ -284,6 +286,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: transmitted_light_illuminator
+  sample: {}
   detection_sequence:
   - endpoint_id: detector_1
   route_type: transmitted_light

@@ -119,6 +119,7 @@ light_paths:
   - source_id: 488_nm_laser
   - source_id: 561_nm_laser
   - source_id: 640_nm_laser_lx
+  sample: {}
   detection_sequence:
   - optical_path_element_id: emission_wheel
   - endpoint_id: detector_1

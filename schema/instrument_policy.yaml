@@ -1896,6 +1896,20 @@ sections:
         used_by: [dashboard, method_generator]
         rationale: Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator.
 
+      - path: light_paths[].sample
+        title: Sample
+        status: required
+        type: object
+        used_by: [dashboard, method_generator]
+        rationale: The sample plane between illumination_sequence and detection_sequence. The light passes the instrument's installed hardware.objectives[]; the block does not list them, and the objective in use is chosen at the microscope.
+
+      - path: light_paths[].sample.notes
+        title: Sample notes
+        status: optional
+        type: text
+        used_by: [dashboard, method_generator]
+        rationale: Free-text nuance about the sample plane, for example a route that uses only some of the objectives.
+
       - path: light_paths[].route_type
         title: Light path route type
         status: required

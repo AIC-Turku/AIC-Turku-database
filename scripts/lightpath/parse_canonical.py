@@ -542,11 +542,45 @@ def _canonicalize_sequence_item(
     return normalized_item
 
 
+def _objective_summaries(hardware: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Index hardware.objectives[] by their authored id (kept exactly as written)."""
+    summaries: dict[str, dict[str, Any]] = {}
+    for objective in _as_list(hardware.get("objectives")):
+        if not isinstance(objective, dict):
+            continue
+        objective_id = _clean_string(objective.get("id"))
+        if objective_id:
+            summaries[objective_id] = {"id": objective_id, "is_installed": objective.get("is_installed")}
+    return summaries
+
+
+def _parse_route_sample(
+    raw_sample: Any,
+    objectives: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Parse light_paths[].sample: the sample and the objectives the light passes.
+
+    The sample sits between illumination_sequence and detection_sequence. The
+    block lists no objectives: a route with a sample block passes every installed
+    objective in hardware.objectives[], the one in use being chosen at the
+    microscope. Objectives are not simulated; the ids are kept for reporting.
+    """
+    if not isinstance(raw_sample, dict):
+        return None
+    installed = [summary for summary in objectives.values() if summary.get("is_installed") is not False]
+    sample: dict[str, Any] = {"objective_ids": [summary["id"] for summary in installed]}
+    notes = _clean_string(raw_sample.get("notes"))
+    if notes:
+        sample["notes"] = notes
+    return sample
+
+
 def _parse_canonical_light_paths(
     raw_light_paths: list[dict[str, Any]],
     sources: list[dict[str, Any]],
     elements: list[dict[str, Any]],
     endpoints: list[dict[str, Any]],
+    objectives: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Parse explicit canonical light_paths[]."""
     routes: list[dict[str, Any]] = []
@@ -634,6 +668,10 @@ def _parse_canonical_light_paths(
         }
         if authored_name:
             route_payload["authored_name"] = authored_name
+
+        sample = _parse_route_sample(route.get("sample"), objectives or {})
+        if sample is not None:
+            route_payload["sample"] = sample
 
         if parse_warnings:
             route_payload["_parse_warnings"] = parse_warnings
@@ -773,6 +811,7 @@ def parse_canonical_light_path_model(
     - normalized hardware endpoints synthesized from hardware.endpoints[] and
       endpoint-capable inventories
     - light_paths[].illumination_sequence[]
+    - light_paths[].sample (the route passes the installed hardware.objectives[])
     - light_paths[].detection_sequence[]
 
     It intentionally does not inspect or synthesize from legacy light-path
@@ -806,6 +845,7 @@ def parse_canonical_light_path_model(
         sources,
         elements,
         endpoints,
+        objectives=_objective_summaries(hardware),
     )
 
     return _canonical_light_path_model(

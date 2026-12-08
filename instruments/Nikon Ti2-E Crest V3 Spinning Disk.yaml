@@ -527,6 +527,7 @@ light_paths:
   - source_id: celesta_7ch_7
   - optical_path_element_id: crest_excitation_wheel
   - optical_path_element_id: crest_dichroic_wheel
+  sample: {}
   detection_sequence:
   - optical_path_element_id: crest_dichroic_wheel
   - optical_path_element_id: crest_emission_wheel
@@ -554,6 +555,7 @@ light_paths:
   illumination_sequence:
   - source_id: d_ledi_fluorescence_led_illumination_system
   - optical_path_element_id: epi_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: epi_turret
   - optical_path_element_id: nikon_dia
@@ -579,6 +581,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: t12_d_lhled_led_lamp_house
+  sample: {}
   detection_sequence:
   - optical_path_element_id: nikon_dia
   - optical_path_element_id: trinocular_port

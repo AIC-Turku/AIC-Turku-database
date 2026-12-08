@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 111 schema rules in the `canonical_light_paths_v2` section
+Generated from 113 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -32,7 +32,7 @@ light_paths:
     detection_sequence: []
 ```
 
-The 10 fields the schema marks required are:
+The 11 fields the schema marks required are:
 
 - `hardware.sources`
 - `hardware.sources[].id`
@@ -41,6 +41,7 @@ The 10 fields the schema marks required are:
 - `hardware.optical_path_elements[].element_type`
 - `light_paths`
 - `light_paths[].id`
+- `light_paths[].sample`
 - `light_paths[].route_type`
 - `light_paths[].illumination_sequence`
 - `light_paths[].detection_sequence`
@@ -177,6 +178,8 @@ The ordered route declarations. Each one is a single explicit traversable path t
 | `light_paths[].id` | required | slug | — | 47 | Stable route identifier used by simulator, UI, and graph rendering. |
 | `light_paths[].name` | optional | string | — | 1 | Deprecated authored label. Canonical route display labels are resolved from vocab/optical_routes.yaml via light_paths[].route_type. |
 | `light_paths[].notes` | optional | text | — | 13 | Free-text explanation of how the route is wired, for staff and reviewers. Not read by the simulator. |
+| `light_paths[].sample` | required | object | — | 47 | The sample plane between illumination_sequence and detection_sequence. The light passes the instrument's installed hardware.objectives[]; the block does not list them, and the objective in use is chosen at the microscope. |
+| `light_paths[].sample.notes` | optional | text | — | — | Free-text nuance about the sample plane, for example a route that uses only some of the objectives. |
 | `light_paths[].route_type` | required | string | [`optical_routes`](../vocab/optical_routes.yaml) | 46 | Controlled optical route family and canonical display-label key. Active dataflow expects light_paths[].id to match light_paths[].route_type. |
 | `light_paths[].imaging_modes` | optional | list of string | [`imaging_modes`](../vocab/imaging_modes.yaml) | 27 | Explicitly associates imaging methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.imaging_modes, must be compatible with route_type, and every declared imaging mode must be mapped to at least one path. |
 | `light_paths[].contrast_methods` | optional | list of string | [`contrast_methods`](../vocab/contrast_methods.yaml) | 20 | Explicitly associates contrast methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.contrast_methods, must be compatible with route_type, and every declared contrast method must be mapped to at least one path. |
@@ -241,6 +244,16 @@ an authored statement and is enforced.
 `detection_sequence[]` the real traversal after it. They are ordered because the
 order is the physical fact being recorded; a consumer that treats either as a set
 has discarded the part that mattered.
+
+### The sample sits between the two sequences
+
+Each route records `sample: {}` between `illumination_sequence[]` and
+`detection_sequence[]`. The block lists no objectives: the light passes the
+instrument's installed `hardware.objectives[]`, and the one in use is chosen at
+the microscope. The parser lists their ids on the parsed route
+(`sample.objective_ids`) for reporting; the simulator does not model
+objectives, so its sample step is unchanged. A route without the block is
+reported as missing a required field.
 
 ### Route membership is the sequences, nothing else
 
@@ -380,6 +393,7 @@ Per-route keys under `light_paths[]`:
 - `route_steps`
 - `route_type`
 - `route_warnings`
+- `sample`
 - `selected_execution`
 
 `metadata`:
@@ -501,6 +515,7 @@ Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`ha
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm`
 - `hardware.eyepieces[].magnification`
 - `hardware.eyepieces[].field_number`
+- `light_paths[].sample.notes`
 
 ---
 

@@ -194,6 +194,7 @@ light_paths:
   illumination_sequence:
   - source_id: hxp_200c
   - optical_path_element_id: epi_turret
+  sample: {}
   detection_sequence:
   - optical_path_element_id: epi_turret
   - optical_path_element_id: trinocular_port
@@ -220,6 +221,7 @@ light_paths:
 - id: reflected_light
   illumination_sequence:
   - source_id: cl_9000_led_can_ring_light
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:
@@ -243,6 +245,7 @@ light_paths:
 - id: transmitted_light
   illumination_sequence:
   - source_id: mc1000_led_base_light
+  sample: {}
   detection_sequence:
   - optical_path_element_id: trinocular_port
   - branches:
