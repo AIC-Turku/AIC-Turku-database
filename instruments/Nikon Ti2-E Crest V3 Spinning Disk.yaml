@@ -285,9 +285,6 @@ hardware:
         name: DAPI Ti2 32mm Cube SB LFOV
         product_code: MXR00714
         component_type: filter_cube
-        bands:
-        - center_nm: 447
-          width_nm: 60
         notes: 'For widefield imaging with D-LEDI. Excitation: 377/50 nm. Dichroic Cutoff: 409 nm.'
         excitation_filter:
           component_type: bandpass
@@ -304,9 +301,6 @@ hardware:
         name: FITC Ti2 32mm Cube SB LFOV
         product_code: MXR00716
         component_type: filter_cube
-        bands:
-        - center_nm: 525
-          width_nm: 50
         notes: 'Excitation: 470/40 nm. Dichroic Cutoff: 495 nm.'
         excitation_filter:
           component_type: bandpass
@@ -323,9 +317,6 @@ hardware:
         name: mCherry Ti2 32mm Cube SB LFOV
         product_code: MXR00719
         component_type: filter_cube
-        bands:
-        - center_nm: 630
-          width_nm: 75
         notes: 'Excitation: 560/40 nm. Dichroic Cutoff: 585 nm.'
         excitation_filter:
           component_type: bandpass
@@ -342,9 +333,6 @@ hardware:
         name: Cy5 Ti2 32mm Cube SB LFOV
         product_code: MXR00720
         component_type: filter_cube
-        bands:
-        - center_nm: 700
-          width_nm: 75
         notes: 'Excitation: 620/60 nm. Dichroic Cutoff: 660 nm.'
         excitation_filter:
           component_type: bandpass

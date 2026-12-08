@@ -120,34 +120,66 @@ hardware:
         name: DAPI (Filter set 49)
         product_code: '49'
         component_type: filter_cube
-        bands:
-        - center_nm: 445
+        notes: 'Zeiss filter set 49 (488049-9901-000): excitation G 365, beam splitter FT 395, emission BP 445/50 (Zeiss Filter Assistant). The G 365 bandwidth is not published there.'
+        dichroic:
+          component_type: dichroic
+          name: FT 395
+          cut_on_nm: 395
+        emission_filter:
+          component_type: bandpass
+          center_nm: 445
           width_nm: 50
-        notes: 'Excitation: G365.'
       Pos_2:
         name: Alexa 488 (Filter set 38 HE)
         product_code: 38 HE
         component_type: filter_cube
-        bands:
-        - center_nm: 525
+        notes: 'Zeiss filter set 38 HE (489038-9901-000): excitation BP 470/40, beam splitter FT 495, emission BP 525/50 (Zeiss Filter Assistant).'
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 470
+          width_nm: 40
+        dichroic:
+          component_type: dichroic
+          name: FT 495
+          cut_on_nm: 495
+        emission_filter:
+          component_type: bandpass
+          center_nm: 525
           width_nm: 50
-        notes: 'Excitation: BP 470/40.'
       Pos_3:
         name: Alexa 568 (Filter set 45)
         product_code: '45'
         component_type: filter_cube
-        bands:
-        - center_nm: 630
+        notes: 'Zeiss filter set 45 (000000-1114-462): excitation BP 560/40, beam splitter FT 585, emission BP 630/75 (Zeiss Filter Assistant).'
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 560
+          width_nm: 40
+        dichroic:
+          component_type: dichroic
+          name: FT 585
+          cut_on_nm: 585
+        emission_filter:
+          component_type: bandpass
+          center_nm: 630
           width_nm: 75
-        notes: 'Excitation: BP 560/40.'
       Pos_4:
         name: Alexa 647 (Filter set 50)
         product_code: '50'
         component_type: filter_cube
-        bands:
-        - center_nm: 690
+        notes: 'Zeiss filter set 50 (488050-9901-000): excitation BP 640/30, beam splitter FT 660, emission BP 690/50 (Zeiss Filter Assistant).'
+        excitation_filter:
+          component_type: bandpass
+          center_nm: 640
+          width_nm: 30
+        dichroic:
+          component_type: dichroic
+          name: FT 660
+          cut_on_nm: 660
+        emission_filter:
+          component_type: bandpass
+          center_nm: 690
           width_nm: 50
-        notes: 'Excitation: BP 640/30.'
   - name: Trinocular Port
     stage_role: splitter
     id: trinocular_port

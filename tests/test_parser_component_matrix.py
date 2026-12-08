@@ -413,7 +413,8 @@ class ParserComponentMatrixTests(unittest.TestCase):
         still_degraded = [
             # 38 HE/43 HE are now documented; 76 HE/77 HE remain incomplete.
             ("Zeiss TIRF.yaml", 2),
-            ("Zeiss AxioZoom V16.yaml", 4),
+            # Sets 38 HE/45/50 now carry the Zeiss prescription; set 49's G 365 width is unpublished.
+            ("Zeiss AxioZoom V16.yaml", 1),
             ("xCELLigence RTCA eSight.yaml", 3),
             # Ti2-E: the TIRF cube has no recorded excitation passbands or in-cube emitter.
             ("Nikon Eclipse Ti2-E.yaml", 2),

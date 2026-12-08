@@ -159,8 +159,6 @@ hardware:
         name: U-MWU (DAPI)
         product_code: U-MWU
         component_type: filter_cube
-        cut_on_nm:
-        - 420
         notes: 'Excitation: BP330-385 (357.5/55 nm). Dichroic Cutoff: 400 nm.'
         excitation_filter:
           component_type: bandpass
@@ -176,8 +174,6 @@ hardware:
         name: U-MWIB (GFP wide)
         product_code: U-MWIB
         component_type: filter_cube
-        cut_on_nm:
-        - 515
         notes: 'Excitation: 475/30 nm. Dichroic Cutoff: 505 nm.'
         excitation_filter:
           component_type: bandpass
@@ -193,8 +189,6 @@ hardware:
         name: U-MWIG (Alexa 546 / TRITC)
         product_code: U-MWIG
         component_type: filter_cube
-        cut_on_nm:
-        - 580
         notes: 'Excitation: 535/30 nm. Dichroic Cutoff: 565 nm.'
         excitation_filter:
           component_type: bandpass
@@ -210,9 +204,6 @@ hardware:
         name: U-MNIBA2 (GFP narrow)
         product_code: U-MNIBA2
         component_type: filter_cube
-        bands:
-        - center_nm: 530
-          width_nm: 40
         notes: 'Optional filter cube. Excitation: 480/20 nm. Dichroic Cutoff: 505 nm.'
         excitation_filter:
           component_type: bandpass

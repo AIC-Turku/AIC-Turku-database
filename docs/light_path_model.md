@@ -112,20 +112,20 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].positions{}.model` | optional | string | — | 8 | Vendor-facing model/designation for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.product_code` | optional | string | — | 65 | Explicit catalog/SKU/reference code for direct position payloads when known. |
 | `hardware.optical_path_elements[].positions{}.compatible_source_ids` | optional | list of string | — | 26 | Explicit source-position compatibility when installation evidence identifies which authored sources use a mechanism position. This constrains choices without inferring compatibility from incomplete spectra. |
-| `hardware.optical_path_elements[].positions{}.bands` | optional | list of object | — | 91 | Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there. |
-| `hardware.optical_path_elements[].positions{}.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 124 | Band center for direct multiband position payloads. |
-| `hardware.optical_path_elements[].positions{}.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 124 | Band width for direct multiband position payloads. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter` | optional | object | — | 35 | Explicit excitation-filter sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 35 | Canonical component classifier for the excitation filter sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.center_nm` | optional | positive_number | — | 32 | Band center for bandpass-type excitation filters. |
-| `hardware.optical_path_elements[].positions{}.excitation_filter.width_nm` | optional | positive_number | — | 32 | Band width for bandpass-type excitation filters. |
+| `hardware.optical_path_elements[].positions{}.bands` | optional | list of object | — | 62 | Explicit multiband pass windows for filter positions. Not read on a dichroic, where it would not say whether the bands are transmitted or reflected; use transmission_bands or reflection_bands there. |
+| `hardware.optical_path_elements[].positions{}.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 85 | Band center for direct multiband position payloads. |
+| `hardware.optical_path_elements[].positions{}.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.bands[]` is present | positive_number | — | 85 | Band width for direct multiband position payloads. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter` | optional | object | — | 41 | Explicit excitation-filter sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 41 | Canonical component classifier for the excitation filter sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.center_nm` | optional | positive_number | — | 38 | Band center for bandpass-type excitation filters. |
+| `hardware.optical_path_elements[].positions{}.excitation_filter.width_nm` | optional | positive_number | — | 38 | Band width for bandpass-type excitation filters. |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.bands` | optional | list of object | — | 3 | Explicit multiband pass windows for multiband excitation filters. |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 12 | Band center for multiband excitation filter sub-component. |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.excitation_filter.bands[]` is present | positive_number | — | 12 | Band width for multiband excitation filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 37 | Explicit dichroic sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 37 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 32 | Single-edge dichroic cut-on wavelength. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 2 | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
+| `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 43 | Explicit dichroic sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 43 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 36 | Single-edge dichroic cut-on wavelength. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 4 | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
 | `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands` | optional | list of object | — | 2 | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
 | `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 7 | Center of one transmission window. |
 | `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 7 | Full width of one transmission window. |
@@ -138,14 +138,14 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].positions{}.reflection_bands` | optional | list of object | — | — | Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
 | `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.reflection_bands[]` is present | positive_number | — | — | Center of one reflection window. |
 | `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.reflection_bands[]` is present | positive_number | — | — | Full width of one reflection window. |
-| `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 38 | Explicit emission-filter sub-component of a filter_cube position. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 38 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 30 | Band center for bandpass-type emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.width_nm` | optional | positive_number | — | 30 | Band width for bandpass-type emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter` | optional | object | — | 44 | Explicit emission-filter sub-component of a filter_cube position. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 44 | Canonical component classifier for the emission filter sub-component. Inferred by the parser when omitted. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.center_nm` | optional | positive_number | — | 34 | Band center for bandpass-type emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.width_nm` | optional | positive_number | — | 34 | Band width for bandpass-type emission filters. |
 | `hardware.optical_path_elements[].positions{}.emission_filter.cut_on_nm` | optional | positive_number | — | 5 | Cut-on wavelength for longpass-type emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands` | optional | list of object | — | 3 | Explicit multiband pass windows for multiband emission filters. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 12 | Band center for multiband emission filter sub-component. |
-| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 12 | Band width for multiband emission filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands` | optional | list of object | — | 5 | Explicit multiband pass windows for multiband emission filters. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 18 | Band center for multiband emission filter sub-component. |
+| `hardware.optical_path_elements[].positions{}.emission_filter.bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.emission_filter.bands[]` is present | positive_number | — | 18 | Band width for multiband emission filter sub-component. |
 
 ### `hardware.eyepieces`
 
@@ -504,7 +504,8 @@ Both are the places where the model and the data have parted company.
 | `hardware.endpoints[].kind` | 1 |
 | `hardware.endpoints[].modalities` | 1 |
 | `hardware.endpoints[].path` | 1 |
-| `hardware.optical_path_elements[].positions{}.cut_on_nm` | 11 |
+| `hardware.optical_path_elements[].positions{}.cut_on_nm` | 6 |
+| `hardware.optical_path_elements[].positions{}.dichroic.name` | 6 |
 | `hardware.optical_path_elements[].positions{}.slot` | 5 |
 | `hardware.sources[].path` | 3 |
 | `light_paths[].modalities` | 1 |

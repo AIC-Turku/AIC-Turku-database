@@ -236,8 +236,9 @@ def test_partial_cube_repairs_preserve_missing_dichroic_diagnostics(name, mechan
     for index in range(count):
         cube = source['positions'][f'Pos_{index + 1}']
         assert cube['emission_filter']
+        assert cube['excitation_filter']  # the excitation range given in the notes
         assert 'dichroic' not in cube
-        assert 'excitation_filter' not in cube
+        assert 'bands' not in cube  # spectra live on the parts, not copied to the cube
 
 
 def test_cube_dichroic_recorded_only_by_edges_is_flagged_not_simulated():
@@ -277,3 +278,26 @@ def test_med_c_semrock_led_cubes_carry_their_catalogue_prescription(index, ex, d
 def test_remaining_zeiss_multiband_cubes_are_not_falsely_completed():
     for index in (2, 3):
         assert position('Zeiss TIRF.yaml', 'cube', 'epi_turret', index).get('_cube_incomplete')
+
+
+def test_filter_cube_spectra_live_only_on_its_parts():
+    # A cube-level `bands` or `cut_on_nm` copied the emission filter (or, alone,
+    # did not say which filter it belonged to). Spectra are recorded on the parts.
+    import glob
+    for path in glob.glob(str(Path(__file__).resolve().parents[1] / 'instruments' / '*.yaml')):
+        record = yaml.safe_load(Path(path).read_text(encoding='utf-8'))
+        for element in record['hardware'].get('optical_path_elements') or []:
+            for key, pos in (element.get('positions') or {}).items():
+                if isinstance(pos, dict) and pos.get('component_type') == 'filter_cube':
+                    assert 'bands' not in pos and 'cut_on_nm' not in pos, (path, element['id'], key)
+
+
+def test_axiozoom_filter_sets_carry_the_zeiss_prescription():
+    source = next(item for item in ledger('Zeiss AxioZoom V16.yaml')['hardware']['optical_path_elements']
+                  if item['id'] == 'epi_turret')
+    expected = {'Pos_2': (470, 495, 525), 'Pos_3': (560, 585, 630), 'Pos_4': (640, 660, 690)}
+    for key, (ex, ft, em) in expected.items():
+        cube = source['positions'][key]
+        assert cube['excitation_filter']['center_nm'] == ex
+        assert cube['dichroic']['cut_on_nm'] == ft
+        assert cube['emission_filter']['center_nm'] == em
