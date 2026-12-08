@@ -204,7 +204,7 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
         detector_rows = [
             row
             for row in _coerce_component_list(hardware.get("endpoints"))
-            if str(row.get("endpoint_type") or row.get("kind") or row.get("type")).strip().lower() in {"detector", "camera", "camera_port"}
+            if str(row.get("endpoint_type")).strip().lower() in {"detector", "camera", "camera_port"}
         ]
     detector_count = len(detector_rows)
     payload_source_count = sum(len(group.get("positions", {})) for group in runtime_projection.get("light_sources", []) if isinstance(group, dict))

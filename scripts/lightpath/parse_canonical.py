@@ -129,9 +129,6 @@ def _normalize_endpoint_capable_row(
             if source_section == "eyepieces"
             else ""
         )
-        or entry.get("type")
-        or entry.get("kind")
-        or source_section
     )
 
     display_label = _clean_string(
@@ -333,7 +330,7 @@ def _drop_authored_route_tags(entry: dict[str, Any]) -> None:
 
 def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
     """Infer an optical path element stage role from authored fields."""
-    stage_role = _clean_string(entry.get("stage_role") or entry.get("role")).lower()
+    stage_role = _clean_string(entry.get("stage_role")).lower()
     if stage_role:
         return stage_role
 
@@ -348,7 +345,7 @@ def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
         ):
             return "cube"
 
-    element_type = _clean_string(entry.get("element_type") or entry.get("type")).lower()
+    element_type = _clean_string(entry.get("element_type")).lower()
     if element_type in {
         "selector",
         "splitter",
@@ -387,7 +384,7 @@ def _normalize_canonical_optical_path_elements(raw_elements: Any) -> list[dict[s
             entry["id"] = f"{entry['id']}_{index}"
         seen.add(entry["id"])
 
-        entry.setdefault("element_type", entry.get("type") or "mechanism")
+        entry.setdefault("element_type", "mechanism")
 
         _drop_authored_route_tags(entry)
 

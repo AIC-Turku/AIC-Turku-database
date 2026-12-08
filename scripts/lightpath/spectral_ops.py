@@ -360,10 +360,7 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
     Returns:
         {"illumination": [...], "detection": [...]}
     """
-    ctype = _clean_string(
-        component.get("component_type")
-        or component.get("type")
-    ).lower()
+    ctype = _clean_string(component.get("component_type")).lower()
 
     passthrough: list[dict[str, Any]] = [{"op": "passthrough"}]
 
@@ -721,11 +718,7 @@ def _component_payload(
 
 
 def _light_source_display_label(source: dict[str, Any]) -> str:
-    raw_kind = _normalize_light_source_kind(
-        source.get("kind")
-        or source.get("type")
-        or "source"
-    )
+    raw_kind = _normalize_light_source_kind(source.get("kind") or "source")
     kind = _resolve_light_source_kind(raw_kind)
 
     manufacturer = _clean_string(source.get("manufacturer"))
@@ -854,7 +847,7 @@ def _source_position(slot: int, source: dict[str, Any]) -> dict[str, Any]:
 
     wavelength = source.get("wavelength_nm")
     width_nm = source.get("width_nm")
-    kind = _normalize_light_source_kind(source.get("kind") or source.get("type") or "light_source")
+    kind = _normalize_light_source_kind(source.get("kind") or "light_source")
     behavior_kind = _source_behavior_kind(kind)
 
     display_label = _light_source_display_label(
@@ -931,7 +924,7 @@ def _detector_position(
     terminal_id: str | None = None,
     mechanism_id: str | None = None,
 ) -> dict[str, Any]:
-    kind = _clean_string(detector.get("kind") or detector.get("type") or "detector").lower() or "detector"
+    kind = _clean_string(detector.get("kind") or "detector").lower() or "detector"
     manufacturer = _clean_string(detector.get("manufacturer"))
     model = _clean_string(detector.get("model"))
 
@@ -1019,12 +1012,7 @@ def _terminal_payload_from_endpoint(
     *,
     default_name: str | None = None,
 ) -> dict[str, Any]:
-    endpoint_type = _normalize_endpoint_type(
-        endpoint.get("endpoint_type")
-        or endpoint.get("type")
-        or endpoint.get("kind")
-        or endpoint.get("name")
-    )
+    endpoint_type = _normalize_endpoint_type(endpoint.get("endpoint_type"))
     terminal_id = _clean_identifier(endpoint.get("id")) or f"terminal_{endpoint_type}_{index}"
     kind = _clean_string(endpoint.get("kind") or endpoint_type).lower() or endpoint_type
 
@@ -1221,12 +1209,7 @@ def _infer_default_terminals(
 
     def has_endpoint(endpoint_type: str) -> bool:
         return any(
-            _normalize_endpoint_type(
-                terminal.get("endpoint_type")
-                or terminal.get("type")
-                or terminal.get("kind")
-            )
-            == endpoint_type
+            _normalize_endpoint_type(terminal.get("endpoint_type")) == endpoint_type
             for terminal in terminals
         )
 

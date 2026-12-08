@@ -126,7 +126,6 @@ hardware:
   optical_path_elements:
     - id: custom_50_50
       name: Custom 50/50
-      type: emission_splitter
       element_type: emission_splitter
       stage_role: splitter
       selection_mode: fixed

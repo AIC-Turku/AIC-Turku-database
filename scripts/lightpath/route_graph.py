@@ -490,7 +490,7 @@ def _component_inventory_class(component_type: str, row: dict[str, Any]) -> str:
     if component_type == "source":
         return "light_source"
     if component_type == "endpoint":
-        endpoint_type = _normalize_endpoint_type(row.get("endpoint_type") or row.get("type") or row.get("kind"))
+        endpoint_type = _normalize_endpoint_type(row.get("endpoint_type"))
         if endpoint_type == "eyepiece":
             return "eyepiece"
         if endpoint_type == "camera_port":
@@ -511,7 +511,7 @@ def _component_display_label(component_type: str, row: dict[str, Any]) -> str:
         parts.extend(
             part
             for part in (
-                _clean_string(row.get("kind") or row.get("type")),
+                _clean_string(row.get("kind")),
                 _clean_string(row.get("manufacturer")),
                 _clean_string(row.get("model")),
             )
@@ -678,9 +678,9 @@ def _resolve_graph_component(
     }
     if component_type == "optical_path_element":
         resolved["stage_role"] = _clean_string(row.get("stage_role") or row.get("element_type")).lower()
-        resolved["element_type"] = _clean_string(row.get("element_type") or row.get("type"))
+        resolved["element_type"] = _clean_string(row.get("element_type"))
     if component_type == "endpoint":
-        resolved["endpoint_type"] = _normalize_endpoint_type(row.get("endpoint_type") or row.get("type") or row.get("kind"))
+        resolved["endpoint_type"] = _normalize_endpoint_type(row.get("endpoint_type"))
     if component_type == "source":
         resolved["role"] = _clean_string(row.get("role")).lower()
     return resolved
@@ -714,11 +714,7 @@ def _build_route_steps(
         if kind == "source":
             return "source"
         if kind == "endpoint":
-            endpoint_type = _normalize_endpoint_type(
-                entry.get("endpoint_type")
-                or entry.get("type")
-                or entry.get("kind")
-            )
+            endpoint_type = _normalize_endpoint_type(entry.get("endpoint_type"))
             return "detector" if endpoint_type == "detector" else "endpoint"
         if kind == "branch_block":
             return "routing_component"
@@ -784,11 +780,7 @@ def _build_route_steps(
                     )
                     continue
                 if seq_kind == "endpoint":
-                    endpoint_type = _normalize_endpoint_type(
-                        seq_step.get("endpoint_type")
-                        or seq_step.get("type")
-                        or seq_step.get("kind")
-                    )
+                    endpoint_type = _normalize_endpoint_type(seq_step.get("endpoint_type"))
                     step_kind = "detector" if endpoint_type == "detector" else "endpoint"
                     normalized.append(
                         {
@@ -853,7 +845,7 @@ def _build_route_steps(
                 "source_ref": deepcopy(inventory_item.get("source_ref")) if inventory_item else None,
                 "stage_role": entry.get("stage_role"),
                 "endpoint_type": entry.get("endpoint_type"),
-                "component_type": _clean_string(component_payload.get("component_type") or component_payload.get("type")).lower() or None,
+                "component_type": _clean_string(component_payload.get("component_type")).lower() or None,
                 "position_id": position_id,
                 "position_key": position_key,
                 "position_label": position_label,

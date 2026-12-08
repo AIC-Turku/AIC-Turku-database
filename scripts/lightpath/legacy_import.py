@@ -86,7 +86,14 @@ def _import_legacy_source_rows(hardware: dict[str, Any]) -> list[dict[str, Any]]
     if not isinstance(raw_sources, list):
         return []
 
-    return _normalize_canonical_source_rows(raw_sources)
+    # Legacy light_sources[] spelled the source kind as `type`.
+    renamed = [
+        {**{k: v for k, v in source.items() if k != "type"}, "kind": source.get("kind") or source.get("type")}
+        if isinstance(source, dict) and source.get("type") and not source.get("kind")
+        else source
+        for source in raw_sources
+    ]
+    return _normalize_canonical_source_rows(renamed)
 
 
 def _import_legacy_endpoint_rows(

@@ -193,7 +193,7 @@ def build_instrument_context(
 def _normalized_light_source_payload(light_source: dict[str, Any], get_val: Any) -> dict[str, Any]:
     return {
         "id": get_val(light_source, "id"),
-        "kind": get_val(light_source, "kind", "type"),
+        "kind": get_val(light_source, "kind"),
         "manufacturer": get_val(light_source, "manufacturer"),
         "model": get_val(light_source, "model"),
         "product_code": get_val(light_source, "product_code"),
@@ -217,7 +217,7 @@ def _normalized_light_source_payload(light_source: dict[str, Any], get_val: Any)
 def _normalized_detector_payload(detector: dict[str, Any], get_val: Any) -> dict[str, Any]:
     return {
         "id": get_val(detector, "id"),
-        "kind": get_val(detector, "kind", "type"),
+        "kind": get_val(detector, "kind"),
         "manufacturer": get_val(detector, "manufacturer"),
         "model": get_val(detector, "model"),
         "product_code": get_val(detector, "product_code"),

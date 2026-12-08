@@ -425,7 +425,7 @@ def _inventory_method_facts(
             )
     elif inventory_class in {"endpoint", "camera_port", "eyepiece"}:
         endpoint_meta = item.get("endpoint_metadata") if isinstance(item.get("endpoint_metadata"), dict) else {}
-        endpoint_type = clean_text(endpoint_meta.get("endpoint_type") or endpoint_meta.get("kind"))
+        endpoint_type = clean_text(endpoint_meta.get("endpoint_type"))
         template = (
             _EYEPIECE_SENTENCE
             if inventory_class == "eyepiece" or endpoint_type == "eyepiece"
@@ -1115,7 +1115,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
 
     element_items: list[dict[str, Any]] = []
     for element in optical_elements:
-        raw_stage_role = clean_text(element.get("stage_role") or element.get("element_type") or element.get("type"))
+        raw_stage_role = clean_text(element.get("stage_role") or element.get("element_type"))
         stage_role = resolve_stage_role_label(raw_stage_role, vocabulary) if vocabulary else raw_stage_role.replace("_", " ").title()
         if clean_text(element.get("stage_role")).lower() == "splitter":
             derived_splitter_cards.append({
@@ -1127,7 +1127,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
             })
         else:
             position_pairs = _optical_element_position_pairs(element, vocabulary)
-            raw_element_type = clean_text(element.get("element_type") or element.get("type"))
+            raw_element_type = clean_text(element.get("element_type"))
             if vocabulary:
                 element_type_label = resolve_element_type_label(raw_element_type, vocabulary)
             elif raw_element_type:
@@ -1164,7 +1164,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
         derived_sections.append({"id": "splitters", "display_label": "Splitters / Selectors", "items": derived_splitter_cards})
 
     for idx, terminal in enumerate(endpoints_raw):
-        raw_endpoint_type = clean_text(terminal.get("endpoint_type") or terminal.get("type") or terminal.get("kind"))
+        raw_endpoint_type = clean_text(terminal.get("endpoint_type"))
         endpoint_type = resolve_endpoint_type_label(raw_endpoint_type, vocabulary) if vocabulary else raw_endpoint_type.replace("_", " ").title()
         display_label = clean_text(terminal.get("display_label") or terminal.get("name") or terminal.get("id")) or f"Endpoint {idx + 1}"
         derived_endpoint_cards.append({
@@ -1387,7 +1387,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
         {
             "id": clean_text(endpoint.get("id")),
             "display_label": clean_text(endpoint.get("display_label") or endpoint.get("channel_name") or endpoint.get("name") or endpoint.get("id")),
-            "endpoint_type": clean_text(endpoint.get("endpoint_type") or endpoint.get("kind") or endpoint.get("type")),
+            "endpoint_type": clean_text(endpoint.get("endpoint_type")),
             "source_section": clean_text(endpoint.get("source_section")),
             "modalities": list(endpoint.get("routes") or []),
         }

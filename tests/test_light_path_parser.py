@@ -259,6 +259,16 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual([route["id"] for route in canonical["light_paths"]], ["confocal"])
         self.assertEqual(canonical["light_paths"][0]["illumination_sequence"][0], {"source_id": canonical["sources"][0]["id"]})
 
+    def test_legacy_import_reads_light_source_type_as_kind(self) -> None:
+        """Legacy light_sources[] spelled the kind as `type`; only the adapter translates it."""
+        canonical = import_legacy_light_path_model(
+            {"hardware": {"light_sources": [{"type": "laser", "wavelength_nm": 488, "path": "confocal"}]}}
+        )
+
+        source = canonical["sources"][0]
+        self.assertEqual(source["kind"], "laser")
+        self.assertNotIn("type", source)
+
     def test_authoritative_dto_keeps_runtime_projection_nested(self) -> None:
         payload = generate_virtual_microscope_payload(
             {

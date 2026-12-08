@@ -330,7 +330,7 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
     manufacturer = clean_text(det.get("manufacturer"))
     model = clean_text(det.get("model"))
     product_code = clean_text(det.get("product_code"))
-    kind_label = _vocab_display(vocabulary, "detector_kinds", det.get("kind") or det.get("type"))
+    kind_label = _vocab_display(vocabulary, "detector_kinds", det.get("kind"))
     pixel_pitch = _fmt_num(det.get("pixel_pitch_um"))
     sensor_format = clean_text(det.get("sensor_format_px"))
     binning = clean_text(det.get("binning"))
@@ -404,7 +404,7 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
 
     manufacturer = clean_text(src.get("manufacturer"))
     model = clean_text(src.get("model"))
-    kind_label = _vocab_display(vocabulary, "light_source_kinds", src.get("kind") or src.get("type"))
+    kind_label = _vocab_display(vocabulary, "light_source_kinds", src.get("kind"))
     role_label = _vocab_display(vocabulary, "light_source_roles", normalized_role)
     timing_mode_label = _vocab_display(vocabulary, "light_source_timing_modes", normalized_timing_mode)
     pulse_width_ps = _fmt_num(src.get("pulse_width_ps"))
@@ -775,9 +775,9 @@ def build_hardware_dto(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_d
         {
             **copy.deepcopy(endpoint),
             "display_label": clean_text(endpoint.get("display_label") or endpoint.get("channel_name") or endpoint.get("name") or endpoint.get("id")) or "Endpoint",
-            "display_subtitle": resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type") or endpoint.get("kind") or endpoint.get("type")), vocabulary) or "Endpoint",
+            "display_subtitle": resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type")), vocabulary) or "Endpoint",
             "spec_lines": _spec_lines(
-                ("Endpoint type", resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type") or endpoint.get("kind") or endpoint.get("type")), vocabulary)),
+                ("Endpoint type", resolve_endpoint_type_label(clean_text(endpoint.get("endpoint_type")), vocabulary)),
                 ("Source section", clean_text(endpoint.get("source_section"))),
                 ("Model", clean_text(endpoint.get("model"))),
                 ("Notes", clean_text(endpoint.get("notes"))),

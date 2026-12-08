@@ -400,12 +400,7 @@ def _generate_virtual_microscope_payload_inner(
         payload["terminals"].append(terminal)
 
         if (
-            _normalize_endpoint_type(
-                endpoint.get("endpoint_type")
-                or endpoint.get("type")
-                or endpoint.get("kind")
-            )
-            != "detector"
+            _normalize_endpoint_type(endpoint.get("endpoint_type")) != "detector"
         ):
             continue
 

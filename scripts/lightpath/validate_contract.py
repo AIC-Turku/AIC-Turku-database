@@ -179,7 +179,7 @@ def _structured_cube_link_errors(
         default_name=link_key.replace("_", " ").title(),
     )
     component_type = (
-        _clean_string(component.get("component_type") or component.get("type")).lower()
+        _clean_string(component.get("component_type")).lower()
         or "unknown"
     )
     errors: list[str] = []
