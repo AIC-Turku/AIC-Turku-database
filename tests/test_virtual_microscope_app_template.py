@@ -236,7 +236,8 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")
 
         self.assertIn("cubePosition._cube_incomplete", source)
-        self.assertIn("has no explicit excitation filter data", source)
+        self.assertIn("only the recorded parts are simulated", source)
+        self.assertNotIn("estimated dichroic", source)
 
     def test_cube_ui_helpers_use_only_canonical_parser_field_names(self) -> None:
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")

@@ -22,7 +22,7 @@ from typing import Any
 
 import yaml
 
-from scripts.lightpath.spectral_ops import is_fluorescence_band_position
+from scripts.lightpath.spectral_ops import is_fluorescence_band_position, source_spectrum_assumption
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = REPO_ROOT / "docs" / "ledger_gaps.md"
@@ -164,6 +164,18 @@ def collect_gaps() -> dict[str, dict[str, list[str]]]:
             )
             gaps["source_role"][name].append(label or clean(source.get("id")))
 
+        for source in hardware.get("sources") or []:
+            assumption = source_spectrum_assumption(source)
+            if not assumption:
+                continue
+            label = " ".join(
+                clean(part)
+                for part in (source.get("wavelength_nm"), source.get("kind"),
+                             source.get("manufacturer"), source.get("model"))
+                if clean(part)
+            ) or clean(source.get("id"))
+            gaps["source_spectrum"][name].append(f"{label} ({assumption.split(';')[0]})")
+
         detectors = hardware.get("detectors") or []
         for detector in detectors:
             if is_placeholder(detector.get("manufacturer")) or is_placeholder(detector.get("model")):
@@ -275,6 +287,12 @@ SECTIONS: list[tuple[str, str, str]] = [
      "the path and the method states the mechanism. The draft says \"Depletion was "
      "provided by...\" and names the technique in its opening sentence, so a single "
      "role cannot make a RESOLFT paragraph claim stimulated emission."),
+    ("source_spectrum", "Light sources with no recorded spectrum",
+     "What is the emission band (centre and width) of each source, or its spectrum "
+     "from the manufacturer?\n\nThe virtual microscope still simulates these sources so "
+     "the instrument stays usable, but an LED with only a peak wavelength is treated "
+     "as a single laser-like line, and a source with no data as flat broadband light. "
+     "Both make the predicted brightness of a dye an assumption."),
     ("detector_identity", "Detector identity",
      "Which detector or camera is this, by manufacturer and model?\n\nA recorded "
      "`Unknown` is the record saying it does not know, so the Methods draft omits "

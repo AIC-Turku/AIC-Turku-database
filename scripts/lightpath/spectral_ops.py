@@ -701,20 +701,11 @@ def _component_payload(
 
     component_type = _clean_string(component.get("component_type")).lower()
 
-    # Infer omitted component types based on optical properties to prevent
-    # filter cube internals from resolving to "unknown" and bypassing the
-    # simulator.
+    # An omitted component_type stays unknown: which fields happen to be present
+    # does not say what the optic is (a cut-on is a longpass or a dichroic), and
+    # the validator reports the missing type.
     if not component_type:
-        if "center_nm" in component and "width_nm" in component:
-            component_type = "bandpass"
-        elif "cut_on_nm" in component and "bands" not in component:
-            component_type = "longpass"
-        elif "cut_off_nm" in component:
-            component_type = "shortpass"
-        elif "cutoffs_nm" in component or "transmission_bands" in component:
-            component_type = "dichroic"
-        else:
-            component_type = "unknown"
+        component_type = "unknown"
 
     payload["component_type"] = component_type
     payload["type"] = component_type
@@ -818,6 +809,36 @@ def _source_behavior_kind(kind: str) -> str:
     return kind
 
 
+_LINE_SOURCE_KINDS = {"laser", "white_light_laser", "multiphoton_laser", "supercontinuum"}
+_BROADBAND_SOURCE_KINDS = {"arc_lamp", "halogen_lamp", "metal_halide"}
+
+
+def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
+    """Why a source's simulated spectrum is an assumption, or None when it is recorded.
+
+    A laser with a wavelength is a line and a lamp is broadband: that is what the
+    kinds mean. An LED with only a peak wavelength, or a source with no spectral
+    data at all, is simulated anyway so the instrument stays usable, and this
+    says so instead of hiding it.
+    """
+    behavior_kind = _source_behavior_kind(_clean_string(source.get("kind")).lower())
+    if (
+        _coerce_number(source.get("tunable_min_nm")) is not None
+        and _coerce_number(source.get("tunable_max_nm")) is not None
+    ):
+        return None
+    if behavior_kind in _BROADBAND_SOURCE_KINDS:
+        return None
+    width = _coerce_number(source.get("width_nm"))
+    if width is not None and width > 0:
+        return None
+    if _coerce_number(source.get("wavelength_nm")) is not None:
+        if behavior_kind in _LINE_SOURCE_KINDS:
+            return None
+        return "no bandwidth recorded; simulated as a single line at the peak wavelength"
+    return "no spectrum recorded; simulated as broadband"
+
+
 def _source_spectral_mode(
     kind: str,
     wavelength: Any,
@@ -903,6 +924,7 @@ def _source_position(slot: int, source: dict[str, Any]) -> dict[str, Any]:
             tunable_min,
             tunable_max,
         ),
+        "spectral_assumption": source_spectrum_assumption(source),
         "timing_mode": source.get("timing_mode"),
         "pulse_width_ps": source.get("pulse_width_ps"),
         "repetition_rate_mhz": source.get("repetition_rate_mhz"),
@@ -1459,42 +1481,6 @@ def _mechanism_payload(
     return mechanism_payload
 
 
-def _estimate_dichroic_cut_on(
-    bands: Any,
-    cut_on_nm: Any,
-) -> float | None:
-    """Estimate a dichroic cut-on wavelength from emission band data.
-
-    For a single-band cube the dichroic is placed ~20 nm below the lower edge
-    of the emission band. For multiband cubes the lowest band edge is used.
-    When only a longpass cut_on_nm is present the dichroic is placed 20 nm
-    below that cut-on.
-    """
-    if isinstance(bands, list) and bands:
-        edges: list[float] = []
-        for band in bands:
-            if not isinstance(band, dict):
-                continue
-
-            center = _coerce_number(band.get("center_nm"))
-            width = _coerce_number(band.get("width_nm"))
-            if center is not None and width is not None and width > 0:
-                edges.append(center - width / 2)
-
-        if edges:
-            return round(min(edges) - 20, 1)
-
-    raw = cut_on_nm
-    if isinstance(raw, list) and raw:
-        raw = raw[0]
-
-    coerced = _coerce_number(raw)
-    if coerced is not None:
-        return round(coerced - 20, 1)
-
-    return None
-
-
 def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, Any]:
     from scripts.lightpath.route_graph import _iter_element_positions
 
@@ -1517,51 +1503,13 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
 
         cube_label = cube_position.get("name") or f"Cube {slot}"
 
-        if (
+        # A cube that records no excitation filter, dichroic or emission filter
+        # cannot be simulated. A top-level `bands` list does not say which of
+        # the three filters it belongs to, so nothing is built from it.
+        records_no_parts = (
             not linked_components
             and _clean_string(cube_position.get("component_type")).lower() == "filter_cube"
-        ):
-            bands = cube_position.get("bands")
-            cut_on_nm = cube_position.get("cut_on_nm")
-            synth: dict[str, Any] = {"name": cube_label}
-
-            if isinstance(bands, list) and len(bands) > 1:
-                synth["component_type"] = "multiband_bandpass"
-                synth["bands"] = bands
-            elif isinstance(bands, list) and len(bands) == 1:
-                synth["component_type"] = "bandpass"
-                synth["bands"] = bands
-                band = bands[0]
-                if isinstance(band, dict):
-                    if band.get("center_nm") is not None:
-                        synth["center_nm"] = band["center_nm"]
-                    if band.get("width_nm") is not None:
-                        synth["width_nm"] = band["width_nm"]
-            elif isinstance(cut_on_nm, list) and cut_on_nm:
-                synth["component_type"] = "longpass"
-                synth["cut_on_nm"] = _coerce_number(cut_on_nm[0])
-            elif _coerce_number(cut_on_nm) is not None:
-                synth["component_type"] = "longpass"
-                synth["cut_on_nm"] = _coerce_number(cut_on_nm)
-            else:
-                synth["component_type"] = "bandpass"
-
-            if synth.get("component_type"):
-                linked_components["emission_filter"] = _component_payload(
-                    synth,
-                    default_name=cube_label,
-                )
-
-            dichroic_cut_on = _estimate_dichroic_cut_on(bands, cut_on_nm)
-            if dichroic_cut_on is not None:
-                linked_components["dichroic"] = _component_payload(
-                    {
-                        "name": f"{cube_label} (dichroic)",
-                        "component_type": "dichroic",
-                        "cut_on_nm": dichroic_cut_on,
-                    },
-                    default_name=f"{cube_label} (dichroic)",
-                )
+        )
 
         authored_position_id = (
             _clean_string(cube_position.get("id"))
@@ -1588,7 +1536,7 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
             "emission_filter": linked_components.get("emission_filter"),
         }
 
-        if linked_components and any(k not in linked_components for k in CUBE_LINK_KEYS):
+        if records_no_parts or (linked_components and any(k not in linked_components for k in CUBE_LINK_KEYS)):
             position_payload["_cube_incomplete"] = True
             position_payload["_unsupported_spectral_model"] = True
 
@@ -1845,7 +1793,6 @@ __all__ = [
     "_append_inferred_terminal",
     "_infer_default_terminals",
     "_mechanism_payload",
-    "_estimate_dichroic_cut_on",
     "_cube_mechanism_payload",
     "_splitter_payload",
 ]

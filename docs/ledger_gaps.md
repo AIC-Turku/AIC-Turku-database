@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**107 open questions across 24 records.**
+**130 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -41,6 +41,27 @@ One role per source is the answer, even where the same beam serves more than one
 - **Zeiss AxioZoom.V16** — arc_lamp Zeiss HXP 200C
 - **Zeiss LSM 510 JPK AFM** — 488 laser Unknown Placeholder Laser
 - **Zeiss TIRF** — 488 laser Unknown 488 nm; 561 laser Unknown 561 nm; 639 laser Unknown 639 nm
+
+## Light sources with no recorded spectrum
+
+What is the emission band (centre and width) of each source, or its spectrum from the manufacturer?
+
+The virtual microscope still simulates these sources so the instrument stays usable, but an LED with only a peak wavelength is treated as a single laser-like line, and a source with no data as flat broadband light. Both make the predicted brightness of a dye an assumption.
+
+23 across 12 records:
+
+- **3i CSU-W1 Spinning Disk** — led Excelitas X-Cite XLED1 (no spectrum recorded)
+- **3i Marianas CSU-W1 Spinning Disk Med C** — led CoolLED pE-300white (no spectrum recorded); led Zeiss VIS-LED (no spectrum recorded)
+- **Agilent xCELLigence RTCA eSight** — led Agilent Transmitted LED (no spectrum recorded)
+- **Andor BC43 Benchtop Confocal** — led Andor Transmitted Light Illuminator (no spectrum recorded)
+- **EVOS fl** — led Thermo Fisher / AMG Transmitted Light LED (no spectrum recorded); 357 led Thermo Fisher / AMG EVOS DAPI Light Cube LED (no bandwidth recorded); 445 led Thermo Fisher / AMG EVOS CFP Light Cube LED (no bandwidth recorded); 470 led Thermo Fisher / AMG EVOS GFP Light Cube LED (no bandwidth recorded); 531 led Thermo Fisher / AMG EVOS RFP Light Cube LED (no bandwidth recorded); 628 led Thermo Fisher / AMG EVOS Cy5 Light Cube LED (no bandwidth recorded)
+- **Lambert FLIM** — 406 led Unknown Multi-LED excitation (no bandwidth recorded); 469 led Unknown Multi-LED excitation (no bandwidth recorded); 533 led Unknown Multi-LED excitation (no bandwidth recorded)
+- **Leica STELLARIS 8 FALCON FLIM** — led Leica Microsystems Leica LED 3 (no spectrum recorded)
+- **Leica TCS SP5 Multiphoton** — tunable multiphoton_laser Coherent Compact OPO (no spectrum recorded)
+- **Nikon Ti2-E Crest V3** — led Nikon D-LEDI Fluorescence LED Illumination System (no spectrum recorded); led Nikon T12-D-LHLED LED Lamp House (no spectrum recorded)
+- **Nikon Ti2-E TIRF/FRAP** — led Nikon Ti2 Transmitted Illuminator (no spectrum recorded)
+- **Optics11 Life Pavone Nanoindenter** — led Optics11 Life Pavone transmitted LED (no spectrum recorded); led Optics11 Life Fluorescence module white LED (no spectrum recorded)
+- **Zeiss AxioZoom.V16** — led Zeiss CL 9000 LED CAN ring light (no spectrum recorded); led VisiLED MC1000 LED base light (no spectrum recorded)
 
 ## Detector identity
 

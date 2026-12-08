@@ -1377,97 +1377,6 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(cube["dichroic"]["cutoffs_nm"], [570.0])
         self.assertEqual(cube["emission_filter"]["center_nm"], 605.0)
 
-    def test_filter_cube_single_band_synthesizes_bandpass_emission_filter(self) -> None:
-        """filter_cube positions with a single band should produce a bandpass emission_filter."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "CY3 Cube",
-                                    "component_type": "filter_cube",
-                                    "bands": [{"center_nm": 605, "width_nm": 70}],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube_options = _runtime_projection(payload)["stages"]["cube"][0]["options"]
-        cube = cube_options[0]["value"]
-        self.assertIn("emission_filter", cube["linked_components"])
-        ef = cube["emission_filter"]
-        self.assertEqual(ef["component_type"], "bandpass")
-        self.assertEqual(ef["center_nm"], 605.0)
-        self.assertEqual(ef["width_nm"], 70.0)
-
-    def test_filter_cube_multiband_synthesizes_multiband_bandpass_emission_filter(self) -> None:
-        """filter_cube positions with multiple bands should produce a multiband_bandpass emission_filter."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "Triple Band Cube",
-                                    "component_type": "filter_cube",
-                                    "bands": [
-                                        {"center_nm": 459, "width_nm": 25},
-                                        {"center_nm": 525, "width_nm": 30},
-                                        {"center_nm": 608, "width_nm": 30},
-                                    ],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        ef = cube["emission_filter"]
-        self.assertEqual(ef["component_type"], "multiband_bandpass")
-        self.assertEqual(len(ef["bands"]), 3)
-        self.assertEqual(ef["bands"][0]["center_nm"], 459.0)
-        self.assertEqual(ef["bands"][1]["center_nm"], 525.0)
-        self.assertEqual(ef["bands"][2]["center_nm"], 608.0)
-
-    def test_filter_cube_longpass_synthesizes_longpass_emission_filter(self) -> None:
-        """filter_cube positions with cut_on_nm list produce a longpass emission_filter."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "DAPI Cube",
-                                    "component_type": "filter_cube",
-                                    "cut_on_nm": [425],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        ef = cube["emission_filter"]
-        self.assertEqual(ef["component_type"], "longpass")
-        self.assertEqual(ef["cut_on_nm"], 425.0)
-
     def test_filter_cube_with_explicit_linked_components_keeps_them(self) -> None:
         """filter_cube should not override explicit linked_components."""
         payload = generate_virtual_microscope_payload(
@@ -1494,93 +1403,41 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(cube["excitation_filter"]["center_nm"], 550.0)
         self.assertEqual(cube["emission_filter"]["center_nm"], 605.0)
 
-    def test_flattened_cube_synthesizes_dichroic_from_emission_band(self) -> None:
-        """Flattened filter_cube should synthesize a dichroic estimated from the emission band edge."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "GFP Cube",
-                                    "component_type": "filter_cube",
-                                    "bands": [{"center_nm": 525, "width_nm": 50}],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        self.assertIn("dichroic", cube["linked_components"])
-        di = cube["dichroic"]
-        self.assertEqual(di["component_type"], "dichroic")
-        # Dichroic cut-on: (525 - 50/2) - 20 = 480.0
-        self.assertEqual(di["cut_on_nm"], 480.0)
+    def test_flattened_cube_builds_no_filters_from_unlabelled_spectra(self) -> None:
+        """A cube's top-level bands or cut-on do not say which filter they belong to.
 
-    def test_flattened_cube_multiband_dichroic_uses_lowest_band_edge(self) -> None:
-        """Multiband flattened cube dichroic should use lowest emission band edge."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "Triple Band",
-                                    "component_type": "filter_cube",
-                                    "bands": [
-                                        {"center_nm": 459, "width_nm": 25},
-                                        {"center_nm": 525, "width_nm": 30},
-                                        {"center_nm": 608, "width_nm": 30},
-                                    ],
+        The parser used to read them as the emission filter and place a dichroic
+        ~20 nm below them. That invented a dichroic the record never mentions; the
+        cube is now reported as incomplete instead.
+        """
+        for spectra in (
+            {"bands": [{"center_nm": 605, "width_nm": 70}]},
+            {"bands": [{"center_nm": 460, "width_nm": 50}, {"center_nm": 605, "width_nm": 70}]},
+            {"cut_on_nm": [515]},
+            {},
+        ):
+            with self.subTest(spectra=spectra):
+                payload = generate_virtual_microscope_payload(
+                    {
+                        "hardware": {
+                            "optical_path_elements": [
+                                {
+                                    "id": "cube_turret",
+                                    "stage_role": "cube",
+                                    "element_type": "turret",
+                                    "positions": {
+                                        "Pos_1": {"name": "Cube", "component_type": "filter_cube", **spectra},
+                                    },
                                 }
-                            },
+                            ],
                         }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        di = cube["dichroic"]
-        # Lowest band edge: 459 - 25/2 = 446.5, dichroic = 446.5 - 20 = 426.5
-        self.assertEqual(di["cut_on_nm"], 426.5)
-
-    def test_flattened_cube_longpass_dichroic_estimate(self) -> None:
-        """Longpass flattened cube should also get a synthesized dichroic."""
-        payload = generate_virtual_microscope_payload(
-            {
-                "hardware": {
-                    "optical_path_elements": [
-                        {
-                            "id": "cube_turret",
-                            "stage_role": "cube",
-                            "element_type": "turret",
-                            "positions": {
-                                "Pos_1": {
-                                    "name": "DAPI LP",
-                                    "component_type": "filter_cube",
-                                    "cut_on_nm": [425],
-                                }
-                            },
-                        }
-                    ],
-                }
-            }
-        )
-        cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
-        di = cube["dichroic"]
-        self.assertEqual(di["component_type"], "dichroic")
-        # Dichroic: 425 - 20 = 405.0
-        self.assertEqual(di["cut_on_nm"], 405.0)
+                    }
+                )
+                cube = _runtime_projection(payload)["stages"]["cube"][0]["options"][0]["value"]
+                self.assertEqual(cube["linked_components"], {})
+                self.assertIsNone(cube.get("dichroic"))
+                self.assertIsNone(cube.get("emission_filter"))
+                self.assertTrue(cube.get("_cube_incomplete"))
 
     def test_flattened_cube_flagged_incomplete_without_excitation(self) -> None:
         """Flattened cubes without excitation data should be flagged _cube_incomplete."""
@@ -1650,7 +1507,7 @@ class LightPathParserTests(unittest.TestCase):
                             "Pos_1": {
                                 "name": "FITC Cube",
                                 "component_type": "filter_cube",
-                                "excitation_filter": {"center_nm": 470, "width_nm": 40},
+                                "excitation_filter": {"component_type": "bandpass", "center_nm": 470, "width_nm": 40},
                                 "dichroic": {"component_type": "dichroic", "cut_on_nm": 495},
                                 "emission_filter": {"component_type": "longpass", "cut_on_nm": 510},
                             }

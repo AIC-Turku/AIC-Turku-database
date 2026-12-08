@@ -2587,7 +2587,7 @@
     if (dichroic) expanded.push({ stage: 'dichroic', name: `${mechanismName} (Cube Di)`, component: dichroic });
     if (emission) expanded.push({ stage: 'emission', name: `${mechanismName} (Cube Em)`, component: emission });
     if (cubePosition._cube_incomplete) {
-      console.warn(`[VM] Cube "${cubePosition.label || cubePosition.display_label || mechanismName}" has no explicit excitation filter data; simulation uses estimated dichroic + emission only.`);
+      console.warn(`[VM] Cube "${cubePosition.label || cubePosition.display_label || mechanismName}" does not record all of its excitation filter, dichroic and emission filter; only the recorded parts are simulated.`);
     }
     if (!expanded.length && cubePosition.spectral_ops) {
       console.warn(`[VM] Cube "${cubePosition.label || cubePosition.display_label || mechanismName}" has spectral_ops but no linked sub-components — using parser spectral_ops directly.`);
