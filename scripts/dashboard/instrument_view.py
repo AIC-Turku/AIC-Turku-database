@@ -1245,8 +1245,3 @@ def build_instrument_mega_dto(vocabulary: Vocabulary, inst: dict[str, Any], ligh
         },
     }
     return dto
-
-
-def build_dashboard_instrument_view(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_dto: dict[str, Any]) -> dict[str, Any]:
-    """Explicitly named dashboard view DTO builder derived from canonical DTOs."""
-    return build_instrument_mega_dto(vocabulary, inst, lightpath_dto)

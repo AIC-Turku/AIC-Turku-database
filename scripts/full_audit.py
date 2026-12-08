@@ -87,25 +87,6 @@ def _coerce_component_list(value: Any) -> list[dict[str, Any]]:
     return []
 
 
-def _coerce_mechanism_list(light_path: dict[str, Any], key: str) -> list[dict[str, Any]]:
-    if not isinstance(light_path, dict):
-        return []
-    value = light_path.get(key)
-    if isinstance(value, list):
-        return [item for item in value if isinstance(item, dict)]
-    return []
-
-
-def _splitter_count(hardware: dict[str, Any], light_path: dict[str, Any]) -> dict[str, int]:
-    top_level = len(_coerce_component_list(hardware.get("splitters")))
-    nested = len(_coerce_component_list(light_path.get("splitters"))) if isinstance(light_path, dict) else 0
-    return {
-        "top_level": top_level,
-        "light_path": nested,
-        "total_distinct_entries": top_level + nested,
-    }
-
-
 def _is_non_spectral_routing_control_step(step: dict[str, Any]) -> bool:
     stage_role = str(step.get("stage_role") or "").strip().lower()
     component_type = str(step.get("component_type") or "").strip().lower()
