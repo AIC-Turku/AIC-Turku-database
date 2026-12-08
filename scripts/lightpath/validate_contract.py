@@ -27,7 +27,7 @@ from scripts.lightpath.model import (
     _clean_identifier,
     _clean_string,
     _coerce_number,
-    _normalize_modalities,
+    _normalize_routes,
 )
 from scripts.lightpath.parse_canonical import (
     _collect_splitters,
@@ -725,18 +725,6 @@ def validate_light_path_diagnostics(
             )
 
         if row:
-            modalities = _normalize_modalities(
-                row.get("modalities")
-                or row.get("path")
-                or row.get("routes")
-            )
-            if modalities and route_id not in modalities:
-                local_errors.append(
-                    f"{route_context}.{sequence_key}[{item_index}]: "
-                    f"`{source_id or element_id or endpoint_id}` is declared for "
-                    f"modalities {modalities} and does not permit route `{route_id}`."
-                )
-
             if element_id:
                 raw_position_id = _clean_string(item.get("position_id"))
                 if raw_position_id and not _position_id_matches_element(

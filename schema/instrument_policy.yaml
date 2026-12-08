@@ -1376,16 +1376,6 @@ sections:
         rationale: Maximum simultaneously active lines for multi-line sources.
         aliases: ["hardware.light_sources[].simultaneous_lines_max"]
 
-      - path: hardware.sources[].modalities
-        title: Source modalities
-        status: optional
-        type: list
-        item_type: string
-        vocab: modalities
-        used_by: [dashboard, method_generator]
-        rationale: Legacy compatibility modality hints for installed sources. Ordered light_paths and route_type remain authoritative.
-        aliases: ["hardware.light_sources[].modalities", "hardware.light_sources[].path", "hardware.light_sources[].paths", "hardware.light_sources[].route", "hardware.light_sources[].routes"]
-
       - path: hardware.sources[].notes
         title: Source notes
         status: optional
@@ -1492,14 +1482,6 @@ sections:
         used_by: [dashboard, method_generator]
         rationale: Inventory-level capability metadata describing how many branches a selector/splitter can support.
 
-      - path: hardware.optical_path_elements[].modalities
-        title: Optical path element modalities
-        status: optional
-        type: list
-        item_type: string
-        vocab: modalities
-        used_by: [dashboard, method_generator]
-        rationale: Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative.
 
       - path: hardware.optical_path_elements[].positions
         title: Optical path element positions

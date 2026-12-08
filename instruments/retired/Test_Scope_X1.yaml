@@ -55,24 +55,18 @@ hardware:
       wavelength_nm: '488'
       power: 50 mW
       role: excitation
-      path: confocal
       notes: Pulsed mode active
       url: ''
       id: sapphire_488
-      modalities:
-        - confocal
     - kind: led
       manufacturer: CoolLED
       model: pE-300
       wavelength_nm: multi-band # Flag: Verify if 'multi-band' passes your spectral_descriptor validation.
       power: 25 mW
       role: excitation
-      path: epi
       notes: "Software alias: 'CoolLED_Main'"
       url: https://www.coolled.com/products/pe-300-series/
       id: pe_300
-      modalities:
-        - epi
 
   detectors:
     - kind: scmos
@@ -135,9 +129,6 @@ hardware:
       type: emission_splitter
       element_type: emission_splitter
       stage_role: splitter
-      path: epi
-      modalities:
-        - epi
       selection_mode: fixed
       notes: Even split for dual-camera testing
       url: ''
@@ -150,22 +141,14 @@ hardware:
       endpoint_type: detector
       display_label: Master detector
       kind: scmos
-      path: epi
-      modalities:
-        - epi
     - id: confocal_channel_a
       endpoint_type: detector
       display_label: Confocal channel A
       kind: pmt
-      path: confocal
-      modalities:
-        - confocal
 
 light_paths:
   - id: epi
     name: Epi-fluorescence
-    modalities:
-      - widefield_fluorescence
     illumination_sequence:
       - source_id: pe_300
     detection_sequence:
@@ -179,8 +162,6 @@ light_paths:
                 - endpoint_id: camera_main
   - id: confocal
     name: Confocal
-    modalities:
-      - confocal_point
     illumination_sequence:
       - source_id: sapphire_488
     detection_sequence:

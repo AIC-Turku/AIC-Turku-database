@@ -1900,11 +1900,11 @@ class LightPathParserTests(unittest.TestCase):
         detector = _runtime_projection(payload)["detectors"][0]["options"][0]["value"]
         self.assertIsNone(detector.get("manufacturer"))
 
-    def test_infer_transmitted_light_source_role_from_path_and_kind(self) -> None:
+    def test_infer_transmitted_light_source_role_from_routes_and_kind(self) -> None:
         self.assertEqual(
             infer_light_source_role({
                 "kind": "halogen_lamp",
-                "path": "transmitted",
+                "routes": ["transmitted"],
                 "notes": "Brightfield and DIC source",
             }),
             "transmitted_illumination",

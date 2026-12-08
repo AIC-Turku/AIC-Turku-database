@@ -1389,7 +1389,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
             "display_label": clean_text(endpoint.get("display_label") or endpoint.get("channel_name") or endpoint.get("name") or endpoint.get("id")),
             "endpoint_type": clean_text(endpoint.get("endpoint_type") or endpoint.get("kind") or endpoint.get("type")),
             "source_section": clean_text(endpoint.get("source_section")),
-            "modalities": list(endpoint.get("modalities") or []),
+            "modalities": list(endpoint.get("routes") or []),
         }
         for endpoint in endpoints_raw
         if isinstance(endpoint, dict)

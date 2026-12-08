@@ -717,12 +717,7 @@ def _component_payload(
     if default_name and not _clean_string(payload.get("name")):
         payload["name"] = default_name
 
-    routes = _normalize_routes(
-        component.get("path")
-        or component.get("paths")
-        or component.get("route")
-        or component.get("routes")
-    )
+    routes = _normalize_routes(component.get("routes"))
     if routes:
         payload["routes"] = routes
         payload["path"] = routes[0]
@@ -783,12 +778,7 @@ def infer_light_source_role(source: dict[str, Any]) -> str:
     if explicit:
         return explicit
 
-    routes = _normalize_routes(
-        source.get("path")
-        or source.get("paths")
-        or source.get("route")
-        or source.get("routes")
-    )
+    routes = _normalize_routes(source.get("routes"))
     if "transmitted" in routes:
         return "transmitted_illumination"
 
@@ -939,12 +929,7 @@ def _source_position(slot: int, source: dict[str, Any]) -> dict[str, Any]:
         "notes": source.get("notes"),
     }
 
-    routes = _normalize_routes(
-        source.get("path")
-        or source.get("paths")
-        or source.get("route")
-        or source.get("routes")
-    )
+    routes = _normalize_routes(source.get("routes"))
     if routes:
         position["routes"] = routes
         position["path"] = routes[0]
@@ -1038,12 +1023,7 @@ def _detector_position(
         "is_digital": True,
     }
 
-    routes = _normalize_routes(
-        detector.get("path")
-        or detector.get("paths")
-        or detector.get("route")
-        or detector.get("routes")
-    )
+    routes = _normalize_routes(detector.get("routes"))
     if routes:
         position["routes"] = routes
         position["path"] = routes[0]
@@ -1135,12 +1115,7 @@ def _terminal_payload_from_endpoint(
         if payload.get("collection_enabled") is None:
             payload["collection_enabled"] = False
 
-    routes = _normalize_routes(
-        endpoint.get("path")
-        or endpoint.get("paths")
-        or endpoint.get("route")
-        or endpoint.get("routes")
-    )
+    routes = _normalize_routes(endpoint.get("routes"))
     if routes:
         payload["routes"] = routes
         payload["path"] = routes[0]
@@ -1171,7 +1146,7 @@ def _terminal_mechanism_payload(index: int, terminal: dict[str, Any]) -> dict[st
         ],
     }
 
-    routes = _normalize_routes(terminal.get("routes") or terminal.get("path"))
+    routes = _normalize_routes(terminal.get("routes"))
     if routes:
         mechanism_payload["routes"] = routes
         mechanism_payload["path"] = routes[0]
@@ -1307,12 +1282,7 @@ def _infer_default_terminals(
             )
             if part
         ).lower()
-        routes = _normalize_routes(
-            splitter.get("path")
-            or splitter.get("paths")
-            or splitter.get("route")
-            or splitter.get("routes")
-        )
+        routes = _normalize_routes(splitter.get("routes"))
         route_hint = routes[0] if routes else "shared"
 
         if "camera" in text and "port" in text and not has_endpoint("camera_port"):
@@ -1430,12 +1400,7 @@ def _mechanism_payload(
         for position in positions
     ]
 
-    routes = _normalize_routes(
-        mechanism.get("path")
-        or mechanism.get("paths")
-        or mechanism.get("route")
-        or mechanism.get("routes")
-    )
+    routes = _normalize_routes(mechanism.get("routes"))
     if routes:
         mechanism_payload["routes"] = routes
         mechanism_payload["path"] = routes[0]
@@ -1546,13 +1511,7 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
         if linked_components and spectral_ops_are_unsupported(position_payload["spectral_ops"]):
             position_payload["_unsupported_spectral_model"] = True
 
-        routes = _normalize_routes(
-            cube_position.get("path")
-            or cube_position.get("paths")
-            or cube_position.get("route")
-            or cube_position.get("routes")
-            or mechanism.get("path")
-        )
+        routes = _normalize_routes(cube_position.get("routes") or mechanism.get("routes"))
         if routes:
             position_payload["routes"] = routes
             position_payload["path"] = routes[0]
@@ -1590,12 +1549,7 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
         ],
     }
 
-    routes = _normalize_routes(
-        mechanism.get("path")
-        or mechanism.get("paths")
-        or mechanism.get("route")
-        or mechanism.get("routes")
-    )
+    routes = _normalize_routes(mechanism.get("routes"))
     if routes:
         mechanism_payload["routes"] = routes
         mechanism_payload["path"] = routes[0]
@@ -1620,12 +1574,7 @@ def _splitter_payload(
     if "cut_on_nm" in dichroic_component and "cutoffs_nm" not in dichroic_component:
         dichroic_component["cutoffs_nm"] = [dichroic_component["cut_on_nm"]]
 
-    routes = _normalize_routes(
-        splitter.get("path")
-        or splitter.get("paths")
-        or splitter.get("route")
-        or splitter.get("routes")
-    )
+    routes = _normalize_routes(splitter.get("routes"))
     candidate_terminals = _candidate_terminals_for_routes(terminals or [], routes)
 
     dichroic_pos = (

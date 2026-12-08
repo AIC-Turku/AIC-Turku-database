@@ -197,7 +197,7 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
     )
     canonical_model = canonicalize_light_path_model(canonical)
 
-    source_rows = _coerce_component_list(hardware.get("sources")) or _coerce_component_list(hardware.get("light_sources"))
+    source_rows = _coerce_component_list(canonical_model.get("sources")) or _coerce_component_list(hardware.get("light_sources"))
     source_count = len(source_rows)
     detector_rows = _coerce_component_list(hardware.get("detectors"))
     if not detector_rows:

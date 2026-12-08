@@ -568,36 +568,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
         source_alias = hardware["light_sources"][0]
         self.assertEqual(source_alias["id"], "spectra_x_488")
 
-
-        inst = {
-            "canonical": {
-                "hardware": {
-                    "light_sources": [
-                        {
-                            "kind": "laser",
-                            "manufacturer": "Leica",
-                            "model": "488 Laser",
-                            "wavelength_nm": 488,
-                            "path": "confocal",
-                        }
-                    ],
-                    "detectors": [
-                        {
-                            "kind": "hybrid",
-                            "manufacturer": "Leica",
-                            "model": "HyD",
-                            "path": "confocal",
-                        }
-                    ],
-                }
-            }
-        }
-
-        hardware = build_hardware_dto(self.vocabulary, inst, lightpath_dto=EMPTY_LIGHTPATH)
-
-        self.assertIn("**Optical route:** confocal", "\n".join(hardware["light_sources"][0]["spec_lines"]))
-        self.assertIn("**Optical route:** confocal", "\n".join(hardware["detectors"][0]["spec_lines"]))
-
     def test_methods_generator_export_carries_blockers_without_changing_main_dto(self) -> None:
         instrument = {
             "id": "scope-1",

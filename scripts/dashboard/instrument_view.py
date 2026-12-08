@@ -331,7 +331,6 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
     model = clean_text(det.get("model"))
     product_code = clean_text(det.get("product_code"))
     kind_label = _vocab_display(vocabulary, "detector_kinds", det.get("kind") or det.get("type"))
-    route_label = _vocab_display(vocabulary, "optical_routes", det.get("path") or det.get("route"))
     pixel_pitch = _fmt_num(det.get("pixel_pitch_um") or det.get("pixel_size_um"))
     sensor_format = clean_text(det.get("sensor_format_px"))
     binning = clean_text(det.get("binning"))
@@ -370,7 +369,6 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
     method_sentence = _append_quarep_specs(method_sentence, manufacturer, model, product_code)
     spec_lines = _spec_lines(
         ("Type", kind_label),
-        ("Optical route", route_label),
         ("Supports time gating", _bool_display(supports_time_gating) if supports_time_gating is not None else None),
         ("Default gating delay", f"`{gating_delay_ns} ns`" if gating_delay_ns else None),
         ("Default gate width", f"`{gate_width_ns} ns`" if gate_width_ns else None),
@@ -388,7 +386,6 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
         "display_label": display_label,
         "display_subtitle": kind_label,
         "kind_label": kind_label,
-        "route_label": route_label,
         "spec_lines": spec_lines,
         "method_sentence": method_sentence,
         "review_prompts": [
@@ -410,7 +407,6 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
     kind_label = _vocab_display(vocabulary, "light_source_kinds", src.get("kind") or src.get("type"))
     role_label = _vocab_display(vocabulary, "light_source_roles", normalized_role)
     timing_mode_label = _vocab_display(vocabulary, "light_source_timing_modes", normalized_timing_mode)
-    route_label = _vocab_display(vocabulary, "optical_routes", src.get("path") or src.get("route"))
     pulse_width_ps = _fmt_num(src.get("pulse_width_ps"))
     repetition_rate_mhz = _fmt_num(src.get("repetition_rate_mhz"))
     depletion_targets_nm = [_fmt_num(item) for item in (src.get("depletion_targets_nm") or []) if _fmt_num(item)] if isinstance(src.get("depletion_targets_nm"), list) else []
@@ -466,7 +462,6 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
     spec_lines = _spec_lines(
         ("Type", kind_label),
         ("Role", role_label),
-        ("Optical route", route_label),
         ("Timing mode", timing_mode_label),
         ("Pulse width", f"`{pulse_width_ps} ps`" if pulse_width_ps else None),
         ("Repetition rate", f"`{repetition_rate_mhz} MHz`" if repetition_rate_mhz else None),
@@ -484,7 +479,6 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
         "kind_label": kind_label,
         "role_label": role_label,
         "timing_mode_label": timing_mode_label,
-        "route_label": route_label,
         "spec_lines": spec_lines,
         "method_sentence": method_sentence,
         "role": normalized_role,

@@ -30,7 +30,7 @@ from scripts.lightpath.model import (
     _copy_mapping,
     _modality_match,
     _normalize_endpoint_type,
-    _normalize_modalities,
+    _normalize_routes,
     _resolve_route_label,
 )
 
@@ -144,16 +144,7 @@ def _normalize_endpoint_capable_row(
     if display_label:
         entry["display_label"] = display_label
 
-    modalities = _normalize_modalities(
-        entry.get("modalities")
-        or entry.get("path")
-        or entry.get("paths")
-        or entry.get("route")
-        or entry.get("routes")
-    )
-    if modalities:
-        entry["modalities"] = modalities
-        entry["path"] = modalities[0]
+    _drop_authored_route_tags(entry)
 
     return entry
 
@@ -255,16 +246,7 @@ def _normalize_canonical_source_rows(raw_sources: Any) -> list[dict[str, Any]]:
         entry["id"] = base_id if base_id not in seen_ids else f"{base_id}_{index}"
         seen_ids.add(entry["id"])
 
-        modalities = _normalize_modalities(
-            entry.get("modalities")
-            or entry.get("path")
-            or entry.get("paths")
-            or entry.get("route")
-            or entry.get("routes")
-        )
-        if modalities:
-            entry["modalities"] = modalities
-            entry["path"] = modalities[0]
+        _drop_authored_route_tags(entry)
 
         rows.append(entry)
 
@@ -334,6 +316,21 @@ def _normalize_splitter_branch(
     return entry
 
 
+_AUTHORED_ROUTE_TAG_KEYS = ("modalities", "path", "paths", "route", "routes")
+
+
+def _drop_authored_route_tags(entry: dict[str, Any]) -> None:
+    """Route membership comes from light_paths alone.
+
+    Older records also tagged sources, elements and endpoints with the routes
+    they belong to, under five spellings. Those tags can disagree with the
+    light paths, so they are dropped here; membership is added back from the
+    light paths when the routes are walked.
+    """
+    for key in _AUTHORED_ROUTE_TAG_KEYS:
+        entry.pop(key, None)
+
+
 def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
     """Infer an optical path element stage role from authored fields."""
     stage_role = _clean_string(entry.get("stage_role") or entry.get("role")).lower()
@@ -392,16 +389,7 @@ def _normalize_canonical_optical_path_elements(raw_elements: Any) -> list[dict[s
 
         entry.setdefault("element_type", entry.get("type") or "mechanism")
 
-        modalities = _normalize_modalities(
-            entry.get("modalities")
-            or entry.get("path")
-            or entry.get("paths")
-            or entry.get("route")
-            or entry.get("routes")
-        )
-        if modalities:
-            entry["modalities"] = modalities
-            entry["path"] = modalities[0]
+        _drop_authored_route_tags(entry)
 
         inferred_stage_role = _stage_role_from_element(entry)
         if inferred_stage_role:
@@ -623,11 +611,6 @@ def _parse_canonical_light_paths(
             detection_sequence.append(normalized)
 
         route_type = _clean_identifier(route.get("route_type")) or route_id
-        legacy_route_modalities = _normalize_modalities(
-            route.get("modalities")
-            or route.get("routes")
-            or route.get("path")
-        )
 
         authored_name = _clean_string(route.get("name"))
         route_payload: dict[str, Any] = {
@@ -654,8 +637,6 @@ def _parse_canonical_light_paths(
         }
         if authored_name:
             route_payload["authored_name"] = authored_name
-        if legacy_route_modalities:
-            route_payload["_legacy_route_modalities"] = legacy_route_modalities
 
         if parse_warnings:
             route_payload["_parse_warnings"] = parse_warnings
@@ -688,15 +669,9 @@ def _apply_route_modalities_from_sequences(
         if not row:
             return
 
-        modalities = _normalize_modalities(
-            row.get("modalities")
-            or row.get("path")
-            or row.get("routes")
-        )
-
-        if route_id not in modalities:
-            row["modalities"] = modalities + [route_id] if modalities else [route_id]
-            row["path"] = row["modalities"][0]
+        routes = _normalize_routes(row.get("routes"))
+        if route_id not in routes:
+            row["routes"] = routes + [route_id]
 
     def walk_sequence(sequence: list[dict[str, Any]], route_id: str) -> None:
         for item in sequence:
@@ -716,8 +691,6 @@ def _apply_route_modalities_from_sequences(
 
     for route in light_paths:
         route_ids = [route.get("route_type") or route.get("id")]
-        if route.get("_legacy_route_modalities"):
-            route_ids = list(route.get("_legacy_route_modalities") or route_ids)
 
         for route_id in route_ids:
             for sequence_key in ("illumination_sequence", "detection_sequence"):

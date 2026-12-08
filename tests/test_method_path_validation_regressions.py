@@ -185,5 +185,27 @@ class MethodPathMappingIsReviewableRegressions(unittest.TestCase):
         self.assertIn("route.contrast_methods", template)
 
 
+class AuthoredRouteTagRegressions(unittest.TestCase):
+    """Route membership comes from light_paths alone; a per-component tag is an error."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.base = yaml.safe_load(BASE_INSTRUMENT.read_text(encoding="utf-8"))
+
+    _run = MethodPathValidationRegressions._run
+
+    def test_record_carries_no_route_tags(self) -> None:
+        errors, _ = self._run(lambda payload: None)
+        self.assertNotIn("authored_route_tag", errors)
+
+    def test_route_tag_on_a_component_is_rejected(self) -> None:
+        for key in ("path", "modalities", "routes"):
+            with self.subTest(key=key):
+                errors, _ = self._run(
+                    lambda payload: payload["hardware"]["sources"][0].__setitem__(key, ["epi"])
+                )
+                self.assertIn("authored_route_tag", errors)
+
+
 if __name__ == "__main__":
     unittest.main()

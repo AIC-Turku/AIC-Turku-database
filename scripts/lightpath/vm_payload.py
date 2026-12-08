@@ -28,7 +28,6 @@ from scripts.lightpath.model import (
     _clean_identifier,
     _clean_string,
     _normalize_endpoint_type,
-    _normalize_modalities,
     _normalize_routes,
     _resolve_route_label,
     set_active_vocab,
@@ -118,12 +117,7 @@ def _route_catalog_entries(payload: dict[str, Any]) -> list[dict[str, str]]:
         if not isinstance(component, dict):
             return
 
-        for route in _normalize_routes(
-            component.get("routes")
-            or component.get("path")
-            or component.get("paths")
-            or component.get("route")
-        ):
+        for route in _normalize_routes(component.get("routes")):
             if isinstance(route, str) and route and route not in constrained_routes:
                 constrained_routes.append(route)
 
@@ -364,11 +358,7 @@ def _generate_virtual_microscope_payload_inner(
     for idx, src in enumerate(sources, start=1):
         positions[idx] = _source_position(idx, src)
 
-        src_modalities = _normalize_modalities(
-            src.get("modalities")
-            or src.get("path")
-            or src.get("routes")
-        )
+        src_modalities = _normalize_routes(src.get("routes"))
         if src_modalities:
             positions[idx]["routes"] = src_modalities
             positions[idx]["path"] = src_modalities[0]
@@ -397,11 +387,7 @@ def _generate_virtual_microscope_payload_inner(
     def terminal_from_endpoint(endpoint: dict[str, Any], index: int) -> dict[str, Any]:
         payload_row = _terminal_payload_from_endpoint(index, endpoint)
 
-        modalities = _normalize_modalities(
-            endpoint.get("modalities")
-            or endpoint.get("path")
-            or endpoint.get("routes")
-        )
+        modalities = _normalize_routes(endpoint.get("routes"))
         if modalities:
             payload_row["routes"] = modalities
             payload_row["path"] = modalities[0]
@@ -475,11 +461,7 @@ def _generate_virtual_microscope_payload_inner(
         element: dict[str, Any],
         index: int,
     ) -> dict[str, Any]:
-        routes = _normalize_modalities(
-            element.get("modalities")
-            or element.get("path")
-            or element.get("routes")
-        )
+        routes = _normalize_routes(element.get("routes"))
         candidate_terminals = _candidate_terminals_for_routes(
             payload["terminals"],
             routes,
@@ -548,7 +530,7 @@ def _generate_virtual_microscope_payload_inner(
         splitter: dict[str, Any],
         index: int,
     ) -> dict[str, Any]:
-        routes = _normalize_modalities(
+        routes = _normalize_routes(
             splitter.get("routes")
             or splitter.get("__routes")
             or splitter.get("path")

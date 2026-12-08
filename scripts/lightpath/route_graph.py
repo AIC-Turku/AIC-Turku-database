@@ -25,7 +25,6 @@ from scripts.lightpath.model import (
     _coerce_slot_key,
     _format_numeric,
     _normalize_endpoint_type,
-    _normalize_modalities,
     _normalize_routes,
     _resolve_cube_link_label,
     _resolve_route_label,
@@ -185,14 +184,7 @@ def _resolve_position_candidate_payload(
         for link_key, linked_component in linked_components.items():
             component_payload[link_key] = linked_component
 
-        routes = _normalize_routes(
-            position.get("path")
-            or position.get("paths")
-            or position.get("route")
-            or position.get("routes")
-            or parent_element.get("path")
-            or parent_element.get("routes")
-        )
+        routes = _normalize_routes(position.get("routes") or parent_element.get("routes"))
         if routes:
             component_payload["routes"] = routes
             component_payload["path"] = routes[0]
@@ -624,7 +616,7 @@ def _build_hardware_inventory(
         if not component_id:
             continue
         inventory_id = _component_inventory_key(component_type, component_id)
-        modalities = _normalize_modalities(row.get("modalities") or row.get("path") or row.get("routes"))
+        modalities = _normalize_routes(row.get("routes"))
         item = {
             "id": inventory_id,
             "hardware_id": component_id,
@@ -682,7 +674,7 @@ def _resolve_graph_component(
         "display_number": inventory_item.get("display_number"),
         "inventory_display_number": inventory_item.get("display_number"),
         "inventory_identity": json.loads(json.dumps(inventory_item.get("inventory_identity") or {})),
-        "modalities": inventory_item.get("modalities") or _normalize_modalities(row.get("modalities") or row.get("path") or row.get("routes")),
+        "modalities": inventory_item.get("modalities") or _normalize_routes(row.get("routes")),
     }
     if component_type == "optical_path_element":
         resolved["stage_role"] = _clean_string(row.get("stage_role") or row.get("element_type")).lower()
@@ -1240,11 +1232,6 @@ def _build_route_sequences_and_graph(
     )
 
     route_type = _clean_identifier(route.get("route_type")) or _clean_identifier(route.get("id")) or ""
-    legacy_route_modalities = _normalize_modalities(
-        route.get("modalities")
-        or route.get("routes")
-        or route.get("path")
-    )
     route_steps, route_warnings = _build_route_steps(
         illumination_sequence,
         detection_sequence,
@@ -1285,9 +1272,6 @@ def _build_route_sequences_and_graph(
         "endpoints": list(usage["endpoint_inventory_ids"]),
         "hardware_inventory_ids": list(usage["hardware_inventory_ids"]),
         }
-    if legacy_route_modalities:
-        resolved_route["route_identity"]["_legacy_modalities"] = legacy_route_modalities
-        resolved_route["_legacy_route_modalities"] = legacy_route_modalities
     resolved_route["graph_tree"] = {
         "illumination": illumination_sequence,
         "sample": {"node_id": sample_node_id, "label": "Objective / Sample Plane"},

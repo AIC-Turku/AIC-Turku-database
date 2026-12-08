@@ -174,8 +174,6 @@ hardware:
       tunable_min_nm: ""  # Source tunable minimum wavelength: Lower tunable wavelength bound for tunable or white-light sources.
       tunable_max_nm: ""  # Source tunable maximum wavelength: Upper tunable wavelength bound for tunable or white-light sources.
       simultaneous_lines_max: ""  # Source simultaneous line count: Maximum simultaneously active lines for multi-line sources.
-      modalities:  # Source modalities: Legacy compatibility modality hints for installed sources. Ordered light_paths and route_type remain authoritative. | Allowed values (canonical IDs): widefield_fluorescence, transmitted_brightfield, phase_contrast, differential_phase_contrast, polarized_light, dic, darkfield, confocal_point, confocal_spinning_disk, tirf, tirf_sim, light_sheet, multiphoton, shg, thg, optical_sectioning, sim, sted, resolft, smlm, spt, ism, flim, fcs, frap, photoactivation, fret, spectral_imaging, afm, impedance_cytometry, live_cell_imaging, reflected_brightfield, epi, confocal, transmitted
-        - ""
       notes: ""  # Source notes: Free-text source notes for operational caveats.
       url: ""  # Source URL: Reference link only.
   optical_path_elements:  # Optical path elements: Canonical optical mechanisms/components referenced by ordered light_paths traversal sequences.
@@ -192,8 +190,6 @@ hardware:
       supported_branch_modes:  # Supported branch modes: Inventory-level capability metadata describing which branch modes a selector/splitter can support. | Allowed values (canonical IDs): transmitted, reflected, selected, passthrough
         - ""
       supported_branch_count: ""  # Supported branch count: Inventory-level capability metadata describing how many branches a selector/splitter can support.
-      modalities:  # Optical path element modalities: Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative. | Allowed values (canonical IDs): widefield_fluorescence, transmitted_brightfield, phase_contrast, differential_phase_contrast, polarized_light, dic, darkfield, confocal_point, confocal_spinning_disk, tirf, tirf_sim, light_sheet, multiphoton, shg, thg, optical_sectioning, sim, sted, resolft, smlm, spt, ism, flim, fcs, frap, photoactivation, fret, spectral_imaging, afm, impedance_cytometry, live_cell_imaging, reflected_brightfield, epi, confocal, transmitted
-        - ""
       positions:  # Optical path element positions: Position map for installed filter wheels, turrets, sliders, or cubes.
         Pos_1:
           component_type: ""  # Optical path position component type: Canonical optical component classifier for direct position payloads. | Allowed values (canonical IDs): bandpass, multiband_bandpass, longpass, shortpass, dichroic, multiband_dichroic, polychroic, notch, filter_cube, analyzer, empty, mirror, block, passthrough, neutral_density

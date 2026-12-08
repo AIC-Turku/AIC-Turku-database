@@ -223,7 +223,7 @@ class FullAuditScriptTests(unittest.TestCase):
             "canonical": {
                 "hardware": {
                     "sources": [
-                        {"id": "lamp", "kind": "halogen_lamp", "path": "transmitted", "notes": "Brightfield lamp"}
+                        {"id": "lamp", "kind": "halogen_lamp", "notes": "Brightfield lamp"}
                     ],
                     "optical_path_elements": [],
                     "endpoints": [],

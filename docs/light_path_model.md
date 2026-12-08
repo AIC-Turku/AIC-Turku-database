@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 117 schema rules in the `canonical_light_paths_v2` section
+Generated from 115 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -79,7 +79,6 @@ Installed illumination sources. The inventory `illumination_sequence[]` referenc
 | `hardware.sources[].tunable_min_nm` | optional | positive_number | — | 3 | Lower tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].tunable_max_nm` | optional | positive_number | — | 3 | Upper tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].simultaneous_lines_max` | optional | positive_number | — | 1 | Maximum simultaneously active lines for multi-line sources. |
-| `hardware.sources[].modalities` | optional | list of string | [`modalities`](../vocab/modalities.yaml) | 3 | Legacy compatibility modality hints for installed sources. Ordered light_paths and route_type remain authoritative. |
 | `hardware.sources[].notes` | optional | text | — | 102 | Free-text source notes for operational caveats. |
 | `hardware.sources[].url` | optional | url | — | 79 | Reference link only. |
 
@@ -101,7 +100,6 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].selection_mode` | optional | string | [`selection_modes`](../vocab/selection_modes.yaml) | 26 | Inventory-level selector/splitter capability metadata. Canonical route branching now lives in light_paths sequence branch blocks. |
 | `hardware.optical_path_elements[].supported_branch_modes` | optional | list of string | [`branch_modes`](../vocab/branch_modes.yaml) | 23 | Inventory-level capability metadata describing which branch modes a selector/splitter can support. |
 | `hardware.optical_path_elements[].supported_branch_count` | optional | positive_number | — | 21 | Inventory-level capability metadata describing how many branches a selector/splitter can support. |
-| `hardware.optical_path_elements[].modalities` | optional | list of string | [`modalities`](../vocab/modalities.yaml) | — | Legacy compatibility modality hints for optical path elements. Ordered light_paths and route_type remain authoritative. |
 | `hardware.optical_path_elements[].positions` | optional | object | — | 37 | Position map for installed filter wheels, turrets, sliders, or cubes. |
 | `hardware.optical_path_elements[].positions{}.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 135 | Canonical optical component classifier for direct position payloads. |
 | `hardware.optical_path_elements[].positions{}.name` | optional | string | — | 101 | Label of the part in this position as staff and the acquisition software call it. |
@@ -255,21 +253,20 @@ an authored statement and is enforced.
 order is the physical fact being recorded; a consumer that treats either as a set
 has discarded the part that mattered.
 
-### `modalities` are validation aids, never topology
+### Route membership is the sequences, nothing else
 
-`modalities` on `hardware.sources`, `hardware.optical_path_elements` or
-`hardware.endpoints` may be used to sanity-check route membership and to catch
-invalid route assignments. They must not be treated as the primary topology
-definition. Where sequence ordering and modality hints disagree, the ordered route
-declarations win and the disagreement is a validation finding.
+A source, optical path element or endpoint belongs to a route because a
+`light_paths[]` sequence names it. Per-component route tags (`modalities`, `path`,
+`paths`, `route`, `routes` on `hardware.*` rows) are not part of the model: the
+validator rejects them (`authored_route_tag`) and the parser ignores them. The
+`routes` a payload row carries is computed from the sequences, so a component
+used by two routes lists both.
 
-`light_paths[].modalities` is something else again: the pre-`route_type` spelling.
-The parser still reads it — it surfaces as `_legacy_route_modalities` and is used
-to attribute hardware to routes — and its presence suppresses
-`light_path_route_type_missing`. But a record still using it declares no route
-family, so no method can be mapped to that path and no tool can name the
-technique it implements.
-
+`light_paths[].modalities` is something else again: the pre-`route_type` spelling
+of the route family. Its presence still suppresses `light_path_route_type_missing`,
+but the parser does not read it: a record still using it declares no route family,
+so no method can be mapped to that path and no tool can name the technique it
+implements.
 ### The fork belongs to the route, not to the hardware
 
 Branching is explicitly representable, but the fork is owned by `light_paths`:
@@ -373,7 +370,6 @@ Canonical DTO top-level keys (12):
 
 Per-route keys under `light_paths[]`:
 
-- `_legacy_route_modalities`
 - `authored_name`
 - `branch_blocks`
 - `contrast_methods`
@@ -502,20 +498,15 @@ Both are the places where the model and the data have parted company.
 | --- | --- |
 | `hardware.endpoints[].display_label` | 1 |
 | `hardware.endpoints[].kind` | 1 |
-| `hardware.endpoints[].modalities` | 1 |
-| `hardware.endpoints[].path` | 1 |
 | `hardware.optical_path_elements[].positions{}.cut_on_nm` | 6 |
 | `hardware.optical_path_elements[].positions{}.dichroic.name` | 6 |
 | `hardware.optical_path_elements[].positions{}.slot` | 5 |
-| `hardware.sources[].path` | 3 |
-| `light_paths[].modalities` | 1 |
 
 Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`hardware.sources`, `hardware.optical_path_elements`, `hardware.eyepieces`, `hardware.endpoints`, `light_paths`).
 
 ### Defined but never authored
 
 - `hardware.optical_path_elements[].url`
-- `hardware.optical_path_elements[].modalities`
 - `hardware.optical_path_elements[].positions{}.reflection_bands`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm`
