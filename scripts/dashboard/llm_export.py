@@ -81,7 +81,7 @@ def _build_planning_contract() -> dict[str, Any]:
             ),
         },
         "objective_scope": {
-            "field": "llm_context.route_planning_summary.routes[].instrument_level_context.installed_objectives",
+            "field": "llm_context.derived_summaries.route_planning_summary.routes[].instrument_level_context.installed_objectives",
             "meaning": (
                 "Objectives are recorded per instrument, not per route. They are "
                 "shown as instrument-level context alongside each route and do not "
@@ -736,7 +736,7 @@ def build_llm_inventory_payload(
             "llm_usage_note": (
                 "Use hardware_focus_summary for quick screening, then use "
                 "llm_context.authoritative_route_contract as primary route truth; "
-                "llm_context.route_planning_summary is a convenience view derived "
+                "llm_context.derived_summaries.route_planning_summary is a convenience view derived "
                 "from that truth. Prefer capabilities (grouped axes) and "
                 "route_identity.readouts in authoritative_route_contract.routes "
                 "as semantic facts; the flat modalities list is compatibility-only "
@@ -932,10 +932,6 @@ def build_llm_inventory_payload(
                 or {}
             ),
         }
-
-        llm_context["route_planning_summary"] = copy.deepcopy(
-            llm_context["derived_summaries"]["route_planning_summary"]
-        )
 
         llm_record["llm_context"] = llm_context
         llm_payload["active_microscopes"].append(llm_record)

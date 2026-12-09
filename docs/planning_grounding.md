@@ -53,7 +53,7 @@ lists declared modes for which this inventory has no covering recorded route.
 
 ### Route-planning summary v2
 
-`llm_context.route_planning_summary` is a convenience view over the authoritative
+`llm_context.derived_summaries.route_planning_summary` is a convenience view over the authoritative
 route contract. Its contract is `route_planning_summary.v2`.
 
 Route-specific optical facts live under `planning_optics`. Installed objectives

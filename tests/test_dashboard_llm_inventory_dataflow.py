@@ -79,7 +79,7 @@ class TestDashboardLlmInventoryDataflow(unittest.TestCase):
         llm_context = microscope.get("llm_context", {})
         self.assertTrue(
             llm_context.get("authoritative_route_contract")
-            or llm_context.get("route_planning_summary")
+            or (llm_context.get("derived_summaries") or {}).get("route_planning_summary")
         )
 
     def test_old_dto_only_record_lacks_required_canonical_context(self):

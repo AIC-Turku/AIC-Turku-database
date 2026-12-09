@@ -677,7 +677,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "Pinhole",
         )
         self.assertEqual(
-            payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["authoritative_source"],
+            payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["authoritative_source"],
             "llm_context.authoritative_route_contract.routes",
         )
 
@@ -725,7 +725,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             ],
         )
 
-        route_summary = payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["routes"][0]
+        route_summary = payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["routes"][0]
         cube = route_summary["planning_optics"]["selected_or_selectable_emission_filters"][0]
         self.assertEqual(cube["product_code"], "49002")
         self.assertEqual(cube["excitation_filter"]["display_label"], "470/40")
@@ -768,7 +768,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 }
             ],
         )
-        route_summary = payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["routes"][0]
+        route_summary = payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["routes"][0]
         self.assertTrue(route_summary["known_vs_unknown"]["has_incomplete_or_unsupported_spectral_model"])
         self.assertTrue(route_summary["known_vs_unknown"]["has_missing_route_optics"])
         self.assertTrue(route_summary["caveat_flags"]["cube_incomplete"])
@@ -805,7 +805,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 }
             ],
         )
-        route_summary = payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["routes"][0]
+        route_summary = payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["routes"][0]
         self.assertEqual(
             route_summary["route_specific_vs_generic"]["route_specific_facts_source"],
             "route_optical_facts",

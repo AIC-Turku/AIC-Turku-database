@@ -393,7 +393,7 @@ class ContractInvariantTests(unittest.TestCase):
         )
         microscope = payload["active_microscopes"][0]
         self.assertEqual(microscope["llm_context"]["authoritative_route_contract"]["routes"][0]["id"], "confocal")
-        planning_summary = microscope["llm_context"]["route_planning_summary"]
+        planning_summary = microscope["llm_context"]["derived_summaries"]["route_planning_summary"]
         self.assertEqual(planning_summary["contract_version"], "route_planning_summary.v2")
         planning = planning_summary["routes"][0]
         self.assertEqual(planning["route_specific_vs_generic"]["route_specific_facts_source"], "route_optical_facts")
