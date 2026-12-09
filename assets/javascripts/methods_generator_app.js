@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let runtimeCandidate = { source: "", config: null };
     const runtimeConfirm = document.getElementById("runtime-confirm");
 
+    // Flow MGA-001
     function optionalNumber(value) {
         if (typeof value !== "number" && typeof value !== "string") return null;
         if (typeof value === "string" && !value.trim()) return null;
@@ -74,6 +75,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * the software was never identified, which is a question for staff, not
      * something to publish as if it were.
      */
+    // Flow MGA-002
     function acquisitionSoftwareRows(dto) {
         return (Array.isArray(dto?.software) ? dto.software : []).filter((row) => {
             if (!row || typeof row !== "object") return false;
@@ -85,6 +87,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /** Publication label and open review prompt for one recorded software row. */
+    // Flow MGA-003
     function softwareFact(software) {
         const name = cleanText(software.name);
         const rawVersion = cleanText(software.version);
@@ -111,6 +114,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * them this acquisition actually used is a real question, and that case is
      * still asked as a checkbox in "Confirmed acquisition actions".
      */
+    // Flow MGA-004
     function soleAcquisitionSoftwareFact(dto) {
         const rows = acquisitionSoftwareRows(dto);
         if (rows.length !== 1) return null;
@@ -121,6 +125,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     }
 
+    // Flow MGA-005
     function confirmedActionOptions(dto) {
         const methods = dto.methods || {};
         const options = [];
@@ -201,14 +206,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         return options;
     }
 
+    // Flow MGA-006
     function cleanText(value) {
         return typeof value === "string" ? value.trim() : "";
     }
 
+    // Flow MGA-007
     function uniqueTexts(values) {
         return Array.from(new Set((Array.isArray(values) ? values : []).map(cleanText).filter(Boolean)));
     }
 
+    // Flow MGA-008
     function dedupeSentences(values) {
         const seen = new Set();
         return (Array.isArray(values) ? values : []).reduce((acc, value) => {
@@ -233,6 +241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * how the label is read aloud, not on its first letter alone: "an LED",
      * "a UV lamp", "an 800 nm laser".
      */
+    // Flow MGA-009
     function withArticle(label) {
         const cleaned = cleanText(label);
         if (!cleaned) return "";
@@ -256,6 +265,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * Dropping them into prose unchanged is how catalogue capitalisation reaches a
      * manuscript.
      */
+    // Flow MGA-010
     function lowerLabel(label) {
         return cleanText(label).split(/\s+/).map((word) => {
             const bare = word.replace(/[^A-Za-z]/g, "");
@@ -268,6 +278,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     /**
      * Lower-case the first word of a sentence-form phrase so it can follow another.
      */
+    // Flow MGA-011
     function decapitalizePhrase(phrase) {
         const cleaned = cleanText(phrase);
         if (!cleaned) return "";
@@ -277,6 +288,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
     }
 
+    // Flow MGA-012
     function humanJoin(values) {
         const items = uniqueTexts(values);
         if (!items.length) return "";
@@ -285,6 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
     }
 
+    // Flow MGA-013
     function showLoadError(message) {
         const finalMessage = cleanText(message) || "Failed to load instrument data.";
         currentInst = null;
@@ -295,6 +308,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         outputText.value = finalMessage;
     }
 
+    // Flow MGA-014
     function populateDropdown() {
         systemSelect.innerHTML = '<option value="">-- Choose an instrument --</option>';
         instruments.forEach(inst => {
@@ -305,10 +319,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // Flow MGA-015
     function formatBlockerLabel(blocker) {
         return (blocker?.title || blocker?.path || "Missing field").toString().trim();
     }
 
+    // Flow MGA-016
     function getMethodsMetadataStatus(inst) {
         const metadata = inst?.methods_generation || {};
         const blockers = Array.isArray(metadata?.blockers)
@@ -322,6 +338,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     }
 
+    // Flow MGA-017
     function renderMethodsMetadataWarning(inst) {
         const status = getMethodsMetadataStatus(inst);
         methodsMetadataBlockers.innerHTML = "";
@@ -341,11 +358,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         return status;
     }
 
+    // Flow MGA-018
     function metadataFragmentsForItem(item) {
         const manufacturer = cleanText(item?.manufacturer);
         return manufacturer ? [manufacturer] : [];
     }
 
+    // Flow MGA-019
     function bindCheckboxes(containerId, items, prefix, selectedIds = new Set(), selectedPositionIds = new Set()) {
         const container = document.getElementById(containerId);
         container.innerHTML = "";
@@ -452,6 +471,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * offering all of them would let a user report a route together with a
      * position that route cannot reach.
      */
+    // Flow MGA-020
     function positionsOnSelectedRoutes(positions) {
         const checkedRouteIds = new Set(getCheckedIds("route"));
         const selectedSourceIds = new Set(
@@ -485,6 +505,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * section turns on. The positions are recorded per route, so they are offered
      * as nested choices and the holder is ticked automatically when one is picked.
      */
+    // Flow MGA-021
     function bindSelectablePositions(container, item, prefix, itemIndex, selectedPositionIds = new Set()) {
         const allPositions = Array.isArray(item?.selectable_positions) ? item.selectable_positions : [];
         const positions = positionsOnSelectedRoutes(allPositions);
@@ -568,6 +589,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // Flow MGA-022
     function toggleSectionVisibility(sectionId, hasItems) {
         const section = document.getElementById(sectionId);
         if (!section) return;
@@ -590,6 +612,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      *
      * Returns the number of route checkboxes rendered.
      */
+    // Flow MGA-023
     function bindRoutes(dto) {
         const container = document.getElementById("route-list");
         container.innerHTML = "";
@@ -657,6 +680,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * own checkbox regardless of whether the path that records it ever shows a
      * checkbox of its own.
      */
+    // Flow MGA-024
     function bindReadouts(dto) {
         const container = document.getElementById("readout-list");
         container.innerHTML = "";
@@ -718,6 +742,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return readoutCheckboxCount;
     }
 
+    // Flow MGA-025
     function methodOptionsForInstrument(dto) {
         const byMethod = new Map();
         routeViewsForInstrument(dto).forEach((route) => {
@@ -757,6 +782,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return Array.from(byMethod.values());
     }
 
+    // Flow MGA-026
     function bindMethods(dto) {
         const container = document.getElementById("method-list");
         container.innerHTML = "";
@@ -786,24 +812,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         return options.length;
     }
 
+    // Flow MGA-027
     function routeViewsForInstrument(dto) {
         return Array.isArray(dto?.hardware?.optical_path?.authoritative_route_contract?.routes)
             ? dto.hardware.optical_path.authoritative_route_contract.routes
             : [];
     }
 
+    // Flow MGA-028
     function opticalPathInventory(dto) {
         return Array.isArray(dto?.hardware?.optical_path?.hardware_inventory_renderables)
             ? dto.hardware.optical_path.hardware_inventory_renderables
             : [];
     }
 
+    // Flow MGA-029
     function inventoryItemsForClasses(dto, classes) {
         const wanted = new Set((Array.isArray(classes) ? classes : []).map(cleanText).filter(Boolean));
         return opticalPathInventory(dto).filter(item => wanted.has(cleanText(item?.inventory_class)));
     }
 
 
+    // Flow MGA-030
     function updateHardwareVisibility(dto, preserveSelections = true) {
         const retained = Object.fromEntries(["light", "det", "filter", "splitter"].map(prefix =>
             [prefix, new Set(preserveSelections ? getCheckedIds(prefix) : [])]
@@ -865,6 +895,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Filter inventory renderables to those on a matching route. Branch-local
         // optics additionally follow the selected endpoint, while endpoints
         // themselves remain visible so the user can switch camera/port.
+        // Flow MGA-031
         function filterBySelection(items, respectBranch = false) {
             if (checkedRouteIds.size === 0) return items;
             const allowed = respectBranch ? branchRestrictedHardwareIds : matchingRouteHardwareIds;
@@ -904,6 +935,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         });
 
+        // Flow MGA-032
         function annotate(items) {
             return items.map((item) => {
                 const id = cleanText(item?.id);
@@ -915,6 +947,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
 
+        // Flow MGA-033
         function decorateExclusiveEndpoints(items) {
             if (checkedRouteIds.size !== 1) return items;
             const routeId = Array.from(checkedRouteIds)[0];
@@ -976,6 +1009,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             : "");
     }
 
+    // Flow MGA-034
     function setSelectionStatus(message) {
         const selectionStatus = document.getElementById("methods-selection-status");
         if (!selectionStatus) return;
@@ -984,6 +1018,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         selectionStatus.style.display = text ? "" : "none";
     }
 
+    // Flow MGA-035
     function getCheckedSelections(prefix) {
         return Array.from(document.querySelectorAll(`input[id^="${prefix}-"]:checked`)).map(cb => ({
             id: cb.value,
@@ -1017,12 +1052,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         }));
     }
 
+    // Flow MGA-036
     function parseJsonArray2d(value) {
         try {
             const parsed = JSON.parse(value || "[]");
             if (!Array.isArray(parsed)) return [];
             // An unbounded side of a longpass or shortpass window is recorded as
             // null, because the catalogue is JSON and JSON has no infinity.
+            // Flow MGA-037
             const bound = (value, fallback) => (value === null || value === undefined
                 ? fallback
                 : Number(value));
@@ -1035,6 +1072,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    // Flow MGA-038
     function parseJsonObject(value) {
         try {
             const parsed = JSON.parse(value || "{}");
@@ -1044,6 +1082,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    // Flow MGA-039
     function parseJsonArray(value) {
         try {
             const parsed = JSON.parse(value || "[]");
@@ -1070,6 +1109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * "Photometrics Kinetix (Kinetix Master)" says Kinetix twice; the port only has
      * to supply what tells the two cameras apart.
      */
+    // Flow MGA-040
     function distinguishingPortLabel(portLabel, componentLabel) {
         const port = cleanText(portLabel);
         if (!port) return "";
@@ -1078,6 +1118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return remainder.length ? remainder.join(" ").toLowerCase() : port;
     }
 
+    // Flow MGA-041
     function mergeByPublicationTemplate(selections, options = {}) {
         const articleFor = typeof options.articleFor === "function" ? options.articleFor : () => false;
         const groups = new Map();
@@ -1149,6 +1190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * reads "a GFP filter and a Cy3 filter in the emission wheel" rather than
      * restating the wheel once per filter.
      */
+    // Flow MGA-042
     function filterPositionSentences(positionSelections) {
         const holders = new Map();
         const emptyClauses = [];
@@ -1179,15 +1221,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         return sentences;
     }
 
+    // Flow MGA-043
     function getCheckedIds(prefix) {
         return getCheckedSelections(prefix).map(item => item.id).sort();
     }
 
+    // Flow MGA-044
     function getExportedRuntimeSelectedConfiguration(dto) {
         const candidate = dto?.runtime_selected_configuration;
         return candidate && typeof candidate === "object" ? candidate : null;
     }
 
+    // Flow MGA-045
     function getRuntimeSelectedConfigurationFromLocalStorage() {
         try {
             if (typeof window === "undefined" || !window.localStorage) return null;
@@ -1200,6 +1245,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    // Flow MGA-046
     function runtimeConfigurationMatchesInstrument(dto, runtimeConfig) {
         if (!dto || !runtimeConfig || typeof runtimeConfig !== "object") return false;
         const scopeId = cleanText(runtimeConfig.scope_id);
@@ -1209,6 +1255,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return Boolean(dtoId) && identifiers.length > 0 && identifiers.every(id => id === dtoId);
     }
 
+    // Flow MGA-047
     function availableRuntimeSelectedConfiguration(dto) {
         const exported = getExportedRuntimeSelectedConfiguration(dto);
         // Prefer the DTO as a proposal, never as evidence of an acquisition. A
@@ -1228,6 +1275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return { source: "", config: null };
     }
 
+    // Flow MGA-048
     function renderRuntimeReview(dto) {
         runtimeCandidate = availableRuntimeSelectedConfiguration(dto);
         const candidate = runtimeCandidate.config;
@@ -1257,10 +1305,12 @@ document.addEventListener("DOMContentLoaded", async () => {
      * apparently successful entry - and still credited that instrument in the
      * acknowledgements. Missing structure is now refused, not rendered.
      */
+    // Flow MGA-049
     function instrumentDtoIsRenderable(dto) {
         return Boolean(dto) && Boolean(cleanText(dto?.methods?.base_sentence));
     }
 
+    // Flow MGA-050
     function resolveRuntimeSelectedConfiguration(dto) {
         // Use the reviewed snapshot, not a fresh localStorage read after confirmation.
         if (!runtimeConfirm.checked || runtimeConfirm.disabled || dto !== currentInst) {
@@ -1276,6 +1326,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * the display label instead, so the id is tried first and the label only as a
      * fallback: a label must never shadow a different route's id.
      */
+    // Flow MGA-051
     function findRouteFactsForRuntimeRoute(dto, routeNameOrId) {
         const routeViews = routeViewsForInstrument(dto);
         const target = cleanText(routeNameOrId);
@@ -1285,6 +1336,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // A display label or a broad illumination mode may be shared by two routes
         // that use different filters, branches or endpoints. Either identifies a
         // route only when exactly one route answers to it.
+        // Flow MGA-052
         const uniqueMatch = (accessor) => {
             const matches = routeViews.filter(route => cleanText(route?.[accessor]) === target);
             return matches.length === 1 ? matches[0] : null;
@@ -1301,6 +1353,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * the instrument's own publication label and recorded role, and (b) refuse to
      * report hardware that is no longer part of the instrument.
      */
+    // Flow MGA-053
     function inventoryIndex(dto) {
         // Canonical ids identify exactly one component. Labels do not: an instrument
         // with two identical cameras records the same label twice, so a label that
@@ -1336,10 +1389,12 @@ document.addEventListener("DOMContentLoaded", async () => {
      */
     // Both fields come from the instrument record, so either is canonical; only
     // the plan's own label is not.
+    // Flow MGA-054
     function recordedLabel(item) {
         return cleanText(item?.publication_label) || cleanText(item?.display_label);
     }
 
+    // Flow MGA-055
     function matchRecordedComponent(index, ids, labels) {
         for (const candidate of ids) {
             const key = cleanText(candidate).toLowerCase();
@@ -1355,12 +1410,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         return { item: null, reason: "unmatched" };
     }
 
+    // Flow MGA-056
     function unresolvedComponentPrompt(label, reason) {
         return reason === "ambiguous"
             ? `[PLEASE SPECIFY: more than one recorded component is called “${label}”, so the reviewed plan does not identify which one was used; state the exact component]`
             : `[PLEASE VERIFY: the reviewed plan names “${label}”, which is not in the current instrument record; confirm the component that was actually used]`;
     }
 
+    // Flow MGA-057
     function withWavelength(label, wavelength) {
         if (wavelength === null || !(wavelength > 0)) return label;
         return label.includes(`${wavelength} nm`) ? label : `${label} (${wavelength} nm)`;
@@ -1381,6 +1438,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         activation: "photoactivation wavelength",
     };
 
+    // Flow MGA-058
     function wavelengthNoun(recorded) {
         const metadata = recorded?.source_metadata && typeof recorded.source_metadata === "object"
             ? recorded.source_metadata
@@ -1389,6 +1447,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return WAVELENGTH_NOUN_BY_ROLE[role] || "wavelength";
     }
 
+    // Flow MGA-059
     function resolveRuntimeWavelength(recorded, wavelength, label) {
         if (wavelength === null || !(wavelength > 0)) return { wavelength: null, prompt: "" };
         const noun = wavelengthNoun(recorded);
@@ -1429,6 +1488,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * Where the record states no range there is nothing to contradict, so the
      * confirmed setting stands; where it does, a window outside it is a question.
      */
+    // Flow MGA-060
     function resolveRuntimeDetectionWindow(recorded, minimum, maximum, label) {
         const hasWindow = minimum !== null && maximum !== null && minimum > 0 && maximum > minimum;
         if (!hasWindow) return { window: "", prompt: "" };
@@ -1464,6 +1524,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * position is taken from the record, never from the plan, and must be one the
      * element offers on the route being reported.
      */
+    // Flow MGA-061
     function resolveRuntimePosition(recorded, step, routeId, label) {
         // The stable key identifies the position; the display label is a rendering
         // of it. A stale plan can carry a key and a label that name different
@@ -1485,11 +1546,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         // when they identify exactly one recorded position. This prevents a label
         // collision from shadowing a real id and prevents duplicate labels from
         // silently selecting the first position in the record.
+        // Flow MGA-062
         const resolveById = (value) => {
             const normalized = cleanText(value).toLowerCase();
             if (!normalized) return null;
             return positions.find(position => cleanText(position?.id).toLowerCase() === normalized) || null;
         };
+        // Flow MGA-063
         const resolveUniqueByLabel = (value) => {
             const normalized = cleanText(value).toLowerCase();
             if (!normalized) return { match: null, ambiguous: false };
@@ -1544,6 +1607,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     }
 
+    // Flow MGA-064
     function branchLabelLookup(route) {
         const lookup = new Map();
         const branches = Array.isArray(route?.branch_summary?.branches) ? route.branch_summary.branches : [];
@@ -1571,6 +1635,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const RUNTIME_SOURCE_CLASSES = new Set(["light_source"]);
     const RUNTIME_ENDPOINT_CLASSES = new Set(["endpoint", "camera_port", "eyepiece"]);
 
+    // Flow MGA-065
     function runtimeAcquisitionFacts(dto) {
         const empty = { components: [], prompts: [], routeLabels: [], sources: [], endpoints: [] };
         const resolved = resolveRuntimeSelectedConfiguration(dto);
@@ -1591,6 +1656,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const routeLabel = cleanText(matchedRoute.display_label);
         const routeId = cleanText(matchedRoute.id);
 
+        // Flow MGA-066
         function addFact(template, label, recorded, planLabel) {
             if (!template || !label) return;
             components.push({
@@ -1748,6 +1814,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * control, a filter swapped since the record was written - and the recorded
      * numbers cannot rule that out.
      */
+    // Flow MGA-067
     function sourceFilterMismatchPrompts(lightSelections, positionSelections) {
         const prompts = [];
         positionSelections.forEach((position) => {
@@ -1781,7 +1848,9 @@ document.addEventListener("DOMContentLoaded", async () => {
      * say. A tunable source is reported over its whole recorded range, because any
      * line in it may have been the one used.
      */
+    // Flow MGA-068
     function sourceEmissionRange(spectrum) {
+        // Flow MGA-069
         const value = key => {
             const parsed = Number(spectrum?.[key]);
             return Number.isFinite(parsed) ? parsed : null;
@@ -1796,12 +1865,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         return [wavelength - half, wavelength + half];
     }
 
+    // Flow MGA-070
     function reviewBlock(prompts, heading) {
         const items = uniqueTexts(prompts);
         if (!items.length) return "";
         return `${heading}\n${items.map(prompt => `- ${prompt}`).join("\n")}`;
     }
 
+    // Flow MGA-071
     function updateOutputText() {
         if (accumulatedEntries.size === 0) {
             outputText.value = 'Select an instrument, then choose “Add to methods”.';
@@ -1850,6 +1921,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         outputText.value = finalOutput;
     }
 
+    // Flow MGA-072
     async function loadInstruments() {
         try {
             const instrumentsResponse = await fetch(instrumentDataUrl, {
@@ -1932,6 +2004,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * acquisition is cleared, because clearing used to leave such a record with no
      * path at all and no control to restore one, so the next Add was refused.
      */
+    // Flow MGA-073
     function confirmSoleRouteWithoutMethodControl(dto) {
         const methodSection = document.getElementById("section-method");
         if (methodSection && methodSection.style.display !== "none") return;
@@ -1964,6 +2037,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * record with no method control - and no methods shown above to point at - is
      * worse than saying nothing about why.
      */
+    // Flow MGA-074
     function setRouteSectionHelpText(hasMethodOptions) {
         const routeHelp = document.getElementById("section-route-help");
         if (!routeHelp) return;
@@ -1982,6 +2056,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * surviving invisibly - and keeps a still-valid laser from being wiped when two
      * methods share one recorded path.
      */
+    // Flow MGA-075
     function applyMethodAvailability(dto) {
         const methodSelections = getCheckedSelections("method");
         const allowed = new Set();
@@ -2060,6 +2135,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!compatible || !checkedRoutes.has(routeId)) readout.checked = false;
         });
 
+        // Flow MGA-076
         const routeVisible = (route) => Boolean(route.parentElement) && route.parentElement.style.display !== "none";
         setRouteSectionHelpText(hasMethodOptions);
         toggleSectionVisibility("section-route", routeInputs.some(routeVisible));
@@ -2180,6 +2256,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const REPORTING_METADATA_HINT =
         "These values are often stored in the original image metadata; see “Recover acquisition settings from image metadata” above.";
 
+    // Flow MGA-077
     function reportingRecommendation(details) {
         const cleaned = cleanText(details)
             .replace(/^\[PLEASE SPECIFY:\s*/i, "")
@@ -2230,6 +2307,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         "fret": "[PLEASE SPECIFY: how FRET was measured (for example sensitised emission, acceptor photobleaching or lifetime) and, for intensity-based measurements, the bleed-through and cross-excitation correction factors]",
     };
 
+    // Flow MGA-078
     function modalitySettingsPrompts(methodSelections, routeSelections, readoutSelections) {
         // Method and path answer different questions. The selected method supplies
         // technique-specific settings (for example STED depletion power); the
@@ -2278,11 +2356,13 @@ document.addEventListener("DOMContentLoaded", async () => {
      * The recorded label for the transmitted path is "Transmitted light", so
      * appending "light path" produced "the transmitted light light path".
      */
+    // Flow MGA-079
     function lightPathPhrase(displayLabel) {
         const label = lowerLabel(displayLabel);
         return /\blight$/.test(label) ? `${label} path` : `${label} light path`;
     }
 
+    // Flow MGA-080
     function roleExamplesForRoutes(routeSelections) {
         const examples = uniqueTexts(routeSelections
             .map(item => ROUTE_TYPE_ROLE_EXAMPLES[cleanText(item.routeType).toLowerCase()])
@@ -2293,6 +2373,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return examples.length ? humanJoin(examples) : DEFAULT_ROLE_EXAMPLES;
     }
 
+    // Flow MGA-081
     function roleExamplesForSource(source, routeSelections) {
         const owning = routeSelections.filter(route => (source.routeIds || []).includes(route.id));
         return roleExamplesForRoutes(owning.length ? owning : routeSelections);
@@ -2305,6 +2386,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * to fall through to an instrument-only sentence and a "with the Multiphoton
      * route" clause, so the finished text never said what the technique was.
      */
+    // Flow MGA-082
     function methodPhrasesForEntry(methodSelections, routeSelections) {
         const fromMethods = uniqueTexts(methodSelections.map(
             item => item.publicationPhrase || `${item.displayLabel} imaging`));
@@ -2313,6 +2395,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             item => item.publicationPhrase || `${item.displayLabel} imaging`));
     }
 
+    // Flow MGA-083
     function buildOpeningSentence(phrases, instrumentName, readoutLabels) {
         const ordered = phrases.length
             ? [phrases[0], ...phrases.slice(1).map(decapitalizePhrase)]
@@ -2340,6 +2423,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      */
     const SHARED_ROUTE_GROUP = "";
 
+    // Flow MGA-084
     function groupSelectionsByRoute(selections, routeIds) {
         const groups = new Map(routeIds.map(id => [id, []]));
         const single = routeIds.length < 2;
@@ -2357,6 +2441,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return groups;
     }
 
+    // Flow MGA-085
     function routeGroupLead(routeId, methodSelections, routeSelections) {
         const labels = uniqueTexts(methodSelections
             .filter(method => (method.routeIds || []).includes(routeId))
@@ -2376,6 +2461,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * Methods section, so a three-acquisition draft does not repeat the same generic
      * advice three times.
      */
+    // Flow MGA-086
     function buildAcquisitionEntry(dto) {
         const prompts = [];
         const sectionPrompts = [];
@@ -2733,6 +2819,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         [/light source|laser|lamp|illumination/i, "source"],
     ];
 
+    // Flow MGA-087
     function blockerAppliesToEntry(blocker, reportedCategories) {
         const text = `${blocker?.title || ""} ${blocker?.path || ""}`;
         const match = BLOCKER_CATEGORY_PATTERNS.find(([pattern]) => pattern.test(text));
@@ -2750,6 +2837,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         "optical-modulator", "illumination-logic", "confirmed",
     ];
 
+    // Flow MGA-088
     function clearInputsByPrefixes(prefixes) {
         prefixes.forEach((prefix) => {
             document.querySelectorAll(`input[id^="${prefix}-"]`).forEach((input) => { input.checked = false; });
@@ -2763,6 +2851,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * is what let an objective, a module or a scanner from the first entry be stated
      * as a fact about the second.
      */
+    // Flow MGA-089
     function startNewAcquisition({ keepMethods = false, keepLabel = false } = {}) {
         clearInputsByPrefixes(ACQUISITION_SCOPED_PREFIXES);
         // A reviewed runtime plan describes one acquisition too. Leaving it
