@@ -76,7 +76,8 @@ instrument records in `AIC-Turku/AIC-Turku-database` (`instruments/*.yaml`).
 33. **Scanner:** confirm the spinning-disk unit, e.g. CrestOptics X-Light V3.
 
 ### Nikon Ti2-E TIRF/FRAP
-34. **Chroma TRF89901-EMv2 TIRF cube and Chroma 89006 ET CFP/YFP/mCherry set:** what are the excitation and emission filters? *(Probably on Chroma's website; I can look these up.)*
+34. **Chroma TRF89901-EMv2 TIRF cube:** is the set's quad emitter ZET405/488/561/640mv2 mounted in the cube, or is it not fitted? The exciter's bands are now recorded from Chroma's spectrum.
+    **Chroma 89006 set:** where are its exciters (ET430/24x, ET500/20x, ET572/35x) fitted, and are its emitters ET470/24m and ET632/60m installed anywhere? NIS-Elements lists only the dichroic for the cube and only the 535/30 emitter in the Em1 wheel.
 
 ### ONI Nanoimager
 35. **Emission splitter:** is it the **560 nm** or the **640 nm** split dichroic?
@@ -91,7 +92,6 @@ instrument records in `AIC-Turku/AIC-Turku-database` (`instruments/*.yaml`).
 
 ### Zeiss AxioZoom V16
 40. **ZEN Pro:** which version?
-41. **Filter set 49 (DAPI):** what is its excitation filter? *(Probably on Zeiss's website; I can look it up.)*
 
 ### Zeiss LSM 880 with Airyscan
 42. **Main beam splitters (MBS):** which are fitted? The ZEN hardware configuration lists them, e.g. MBS 488, MBS 488/561/633, MBS 405 invisible.
@@ -100,7 +100,6 @@ instrument records in `AIC-Turku/AIC-Turku-database` (`instruments/*.yaml`).
 43. **Acquisition software:** what is its name and version?
 44. **Lasers at 488, 561 and 639 nm:** who made them?
 45. **Hamamatsu ORCA-Flash4.0:** which generation, V1, V2 or V3, with its model number (C11440-…/C13440-…)?
-46. **Filter sets 76 HE and 77 HE:** what are their excitation filters and dichroics? *(Probably on Zeiss's website; I can look these up.)*
 
 ### Agilent xCELLigence RTCA eSight
 47. **Blue, green and red channels:** what is each channel's dichroic?
