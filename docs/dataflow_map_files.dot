@@ -33,11 +33,10 @@ digraph files {
   "scripts/full_audit.py" [label="scripts/full_audit.py"];
   "scripts/generate_audit_pdfs.py" [label="scripts/generate_audit_pdfs.py"];
   "scripts/generate_templates.py" [label="scripts/generate_templates.py"];
-  "scripts/import_spectrascope.py" [label="scripts/import_spectrascope.py\n23 dead", color=red];
   "scripts/ledger_gaps.py" [label="scripts/ledger_gaps.py"];
   "scripts/light_path_model.py" [label="scripts/light_path_model.py"];
   "scripts/lightpath/__init__.py" [label="scripts/lightpath/__init__.py"];
-  "scripts/lightpath/legacy_import.py" [label="scripts/lightpath/legacy_import.py\n1 dead", color=red];
+  "scripts/lightpath/legacy_import.py" [label="scripts/lightpath/legacy_import.py"];
   "scripts/lightpath/model.py" [label="scripts/lightpath/model.py"];
   "scripts/lightpath/parse_canonical.py" [label="scripts/lightpath/parse_canonical.py"];
   "scripts/lightpath/route_graph.py" [label="scripts/lightpath/route_graph.py"];
@@ -45,7 +44,6 @@ digraph files {
   "scripts/lightpath/spectral_ops.py" [label="scripts/lightpath/spectral_ops.py"];
   "scripts/lightpath/validate_contract.py" [label="scripts/lightpath/validate_contract.py"];
   "scripts/lightpath/vm_payload.py" [label="scripts/lightpath/vm_payload.py"];
-  "scripts/migrate_light_paths.py" [label="scripts/migrate_light_paths.py\n2 dead", color=red];
   "scripts/objective_pool.py" [label="scripts/objective_pool.py"];
   "scripts/planning_eval.py" [label="scripts/planning_eval.py"];
   "scripts/submit_indexnow.py" [label="scripts/submit_indexnow.py"];
@@ -111,7 +109,6 @@ digraph files {
   "scripts/ledger_gaps.py" -> "scripts/light_path_model.py" [label=4, fontsize=8];
   "scripts/lightpath/legacy_import.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
   "scripts/lightpath/legacy_import.py" -> "scripts/lightpath/parse_canonical.py" [label=1, fontsize=8];
-  "scripts/lightpath/legacy_import.py" -> "scripts/migrate_light_paths.py" [label=1, fontsize=8];
   "scripts/lightpath/model.py" -> "scripts/lightpath/legacy_import.py" [label=4, fontsize=8];
   "scripts/lightpath/model.py" -> "scripts/lightpath/parse_canonical.py" [label=18, fontsize=8];
   "scripts/lightpath/model.py" -> "scripts/lightpath/route_graph.py" [label=43, fontsize=8];
@@ -121,7 +118,7 @@ digraph files {
   "scripts/lightpath/model.py" -> "scripts/lightpath/vm_payload.py" [label=6, fontsize=8];
   "scripts/lightpath/parse_canonical.py" -> "scripts/build_context.py" [label=1, fontsize=8];
   "scripts/lightpath/parse_canonical.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
-  "scripts/lightpath/parse_canonical.py" -> "scripts/lightpath/legacy_import.py" [label=6, fontsize=8];
+  "scripts/lightpath/parse_canonical.py" -> "scripts/lightpath/legacy_import.py" [label=5, fontsize=8];
   "scripts/lightpath/parse_canonical.py" -> "scripts/lightpath/validate_contract.py" [label=4, fontsize=8];
   "scripts/lightpath/parse_canonical.py" -> "scripts/lightpath/vm_payload.py" [label=2, fontsize=8];
   "scripts/lightpath/parse_canonical.py" -> "scripts/validation/instrument.py" [label=1, fontsize=8];

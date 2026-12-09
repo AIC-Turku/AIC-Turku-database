@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1120 functions, methods and classes; 28 dead ends.
+1094 functions, methods and classes; 0 dead ends.
 
 ## Entries
 
@@ -56,34 +56,7 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 ## Dead ends
 
-- scripts/import_spectrascope.py:50 IS-001 `ImportStats`: read by IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:56 IS-002 `parse_args`: read by IS-023
-- scripts/import_spectrascope.py:74 IS-003 `read_tsv_rows`: read by IS-010, IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:87 IS-004 `number_or_none`: read by IS-010, IS-011, IS-015, IS-017
-- scripts/import_spectrascope.py:106 IS-005 `clean_slug`: read by IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:112 IS-006 `clean_text`: read by IS-007, IS-011, IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:120 IS-007 `split_list_field`: read by IS-016, IS-017
-- scripts/import_spectrascope.py:128 IS-008 `json_dump`: read by IS-019, IS-021
-- scripts/import_spectrascope.py:134 IS-009 `relative_posix`: read by IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:139 IS-010 `read_spectrum_file`: read by IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:153 IS-011 `metadata_for_row`: read by IS-015, IS-016, IS-017
-- scripts/import_spectrascope.py:167 IS-012 `discover_fluorophore_spectra`: read by IS-015
-- scripts/import_spectrascope.py:181 IS-013 `discover_filter_spectra`: read by IS-016
-- scripts/import_spectrascope.py:195 IS-014 `discover_source_spectra`: read by IS-017
-- scripts/import_spectrascope.py:201 IS-015 `build_fluorophores`: read by IS-021
-- scripts/import_spectrascope.py:281 IS-016 `build_filters`: read by IS-021
-- scripts/import_spectrascope.py:356 IS-017 `build_sources`: read by IS-021
-- scripts/import_spectrascope.py:432 IS-018 `index_row_for_item`: read by IS-019
-- scripts/import_spectrascope.py:457 IS-019 `write_category`: read by IS-021
-- scripts/import_spectrascope.py:469 IS-020 `build_manifest`: read by IS-021
-- scripts/import_spectrascope.py:512 IS-021 `rebuild_library`: read by IS-023
-- scripts/import_spectrascope.py:548 IS-022 `validate_source_root`: read by IS-023
-- scripts/import_spectrascope.py:563 IS-023 `main`: read by <main>
-- scripts/import_spectrascope.py:577 `<main>`: read by nothing
-- scripts/lightpath/legacy_import.py:267 LI-009 `migrate_instrument_to_light_path_v2`: read by ML-001; tests: 2
-- scripts/migrate_light_paths.py:10 ML-001 `migrate_file`: read by ML-002
-- scripts/migrate_light_paths.py:20 ML-002 `main`: read by <main>
-- scripts/migrate_light_paths.py:41 `<main>`: read by nothing
+None.
 
 ## assets/javascripts/charts.js
 
@@ -728,34 +701,6 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | GT-021 | `build_template` | 400 | GT-022; tests: 1 | CI: templates |
 | GT-022 | `main` | 422 | <main> | CI: templates |
 
-## scripts/import_spectrascope.py
-
-| Flow ID | function | line | read by | ends at |
-|---|---|---|---|---|
-| IS-001 | `ImportStats` | 50 | IS-015, IS-016, IS-017 | **dead end** |
-| IS-002 | `parse_args` | 56 | IS-023 | **dead end** |
-| IS-003 | `read_tsv_rows` | 74 | IS-010, IS-015, IS-016, IS-017 | **dead end** |
-| IS-004 | `number_or_none` | 87 | IS-010, IS-011, IS-015, IS-017 | **dead end** |
-| IS-005 | `clean_slug` | 106 | IS-015, IS-016, IS-017 | **dead end** |
-| IS-006 | `clean_text` | 112 | IS-007, IS-011, IS-015, IS-016, IS-017 | **dead end** |
-| IS-007 | `split_list_field` | 120 | IS-016, IS-017 | **dead end** |
-| IS-008 | `json_dump` | 128 | IS-019, IS-021 | **dead end** |
-| IS-009 | `relative_posix` | 134 | IS-015, IS-016, IS-017 | **dead end** |
-| IS-010 | `read_spectrum_file` | 139 | IS-015, IS-016, IS-017 | **dead end** |
-| IS-011 | `metadata_for_row` | 153 | IS-015, IS-016, IS-017 | **dead end** |
-| IS-012 | `discover_fluorophore_spectra` | 167 | IS-015 | **dead end** |
-| IS-013 | `discover_filter_spectra` | 181 | IS-016 | **dead end** |
-| IS-014 | `discover_source_spectra` | 195 | IS-017 | **dead end** |
-| IS-015 | `build_fluorophores` | 201 | IS-021 | **dead end** |
-| IS-016 | `build_filters` | 281 | IS-021 | **dead end** |
-| IS-017 | `build_sources` | 356 | IS-021 | **dead end** |
-| IS-018 | `index_row_for_item` | 432 | IS-019 | **dead end** |
-| IS-019 | `write_category` | 457 | IS-021 | **dead end** |
-| IS-020 | `build_manifest` | 469 | IS-021 | **dead end** |
-| IS-021 | `rebuild_library` | 512 | IS-023 | **dead end** |
-| IS-022 | `validate_source_root` | 548 | IS-023 | **dead end** |
-| IS-023 | `main` | 563 | <main> | **dead end** |
-
 ## scripts/ledger_gaps.py
 
 | Flow ID | function | line | read by | ends at |
@@ -802,8 +747,8 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| LP-001 | `__getattr__` | 35 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LP-002 | `__dir__` | 46 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-001 | `__getattr__` | 34 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-002 | `__dir__` | 45 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/legacy_import.py
 
@@ -817,7 +762,6 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | LI-006 | `_import_legacy_optical_path_elements` | 109 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LI-007 | `_import_legacy_light_paths` | 143 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LI-008 | `import_legacy_light_path_model` | 235 | PC-022; tests: 3 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-009 | `migrate_instrument_to_light_path_v2` | 267 | ML-001; tests: 2 | **dead end** |
 
 ## scripts/lightpath/model.py
 
@@ -867,7 +811,7 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | PC-019 | `_canonical_light_path_model` | 663 | LI-008, PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | PC-020 | `_has_canonical_light_path_input` | 686 | PC-022, PC-023, VC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | PC-021 | `parse_canonical_light_path_model` | 731 | PC-022, PC-023; tests: 10 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-022 | `canonicalize_light_path_model` | 787 | FA-010, LI-009, VC-010, VI-013, VP-005; tests: 4 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-022 | `canonicalize_light_path_model` | 787 | FA-010, VC-010, VI-013, VP-005; tests: 4 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | PC-023 | `canonicalize_light_path_model_strict` | 806 | BC-004, PC-024; tests: 3 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | PC-024 | `parse_strict_canonical_light_path_model` | 822 | VP-005; tests: 1 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
@@ -978,13 +922,6 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | VP-005 | `_generate_virtual_microscope_payload_inner` | 140 | VP-004 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VP-006 | `_generate_virtual_microscope_payload_inner.terminal_from_endpoint` | 233 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VP-007 | `_generate_virtual_microscope_payload_inner.splitter_payload_from` | 272 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-
-## scripts/migrate_light_paths.py
-
-| Flow ID | function | line | read by | ends at |
-|---|---|---|---|---|
-| ML-001 | `migrate_file` | 10 | ML-002 | **dead end** |
-| ML-002 | `main` | 20 | <main> | **dead end** |
 
 ## scripts/objective_pool.py
 

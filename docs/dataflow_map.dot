@@ -601,34 +601,7 @@ digraph dataflow {
     "scripts.generate_templates:main" [label="GT-022"];
     "scripts.generate_templates:<main>" [label="<main>"];
   }
-  subgraph cluster_33 { label="scripts/import_spectrascope.py";
-    "scripts.import_spectrascope:<module>" [label="<module>", color=red, fontcolor=red];
-    "scripts.import_spectrascope:ImportStats" [label="IS-001", color=red, fontcolor=red];
-    "scripts.import_spectrascope:parse_args" [label="IS-002", color=red, fontcolor=red];
-    "scripts.import_spectrascope:read_tsv_rows" [label="IS-003", color=red, fontcolor=red];
-    "scripts.import_spectrascope:number_or_none" [label="IS-004", color=red, fontcolor=red];
-    "scripts.import_spectrascope:clean_slug" [label="IS-005", color=red, fontcolor=red];
-    "scripts.import_spectrascope:clean_text" [label="IS-006", color=red, fontcolor=red];
-    "scripts.import_spectrascope:split_list_field" [label="IS-007", color=red, fontcolor=red];
-    "scripts.import_spectrascope:json_dump" [label="IS-008", color=red, fontcolor=red];
-    "scripts.import_spectrascope:relative_posix" [label="IS-009", color=red, fontcolor=red];
-    "scripts.import_spectrascope:read_spectrum_file" [label="IS-010", color=red, fontcolor=red];
-    "scripts.import_spectrascope:metadata_for_row" [label="IS-011", color=red, fontcolor=red];
-    "scripts.import_spectrascope:discover_fluorophore_spectra" [label="IS-012", color=red, fontcolor=red];
-    "scripts.import_spectrascope:discover_filter_spectra" [label="IS-013", color=red, fontcolor=red];
-    "scripts.import_spectrascope:discover_source_spectra" [label="IS-014", color=red, fontcolor=red];
-    "scripts.import_spectrascope:build_fluorophores" [label="IS-015", color=red, fontcolor=red];
-    "scripts.import_spectrascope:build_filters" [label="IS-016", color=red, fontcolor=red];
-    "scripts.import_spectrascope:build_sources" [label="IS-017", color=red, fontcolor=red];
-    "scripts.import_spectrascope:index_row_for_item" [label="IS-018", color=red, fontcolor=red];
-    "scripts.import_spectrascope:write_category" [label="IS-019", color=red, fontcolor=red];
-    "scripts.import_spectrascope:build_manifest" [label="IS-020", color=red, fontcolor=red];
-    "scripts.import_spectrascope:rebuild_library" [label="IS-021", color=red, fontcolor=red];
-    "scripts.import_spectrascope:validate_source_root" [label="IS-022", color=red, fontcolor=red];
-    "scripts.import_spectrascope:main" [label="IS-023", color=red, fontcolor=red];
-    "scripts.import_spectrascope:<main>" [label="<main>", color=red, fontcolor=red];
-  }
-  subgraph cluster_34 { label="scripts/ledger_gaps.py";
+  subgraph cluster_33 { label="scripts/ledger_gaps.py";
     "scripts.ledger_gaps:<module>" [label="<module>"];
     "scripts.ledger_gaps:is_placeholder" [label="LG-001"];
     "scripts.ledger_gaps:clean" [label="LG-002"];
@@ -644,7 +617,7 @@ digraph dataflow {
     "scripts.ledger_gaps:main" [label="LG-012"];
     "scripts.ledger_gaps:<main>" [label="<main>"];
   }
-  subgraph cluster_35 { label="scripts/light_path_model.py";
+  subgraph cluster_34 { label="scripts/light_path_model.py";
     "scripts.light_path_model:<module>" [label="<module>"];
     "scripts.light_path_model:load_policy" [label="LM-001"];
     "scripts.light_path_model:canonical_rules" [label="LM-002"];
@@ -668,12 +641,12 @@ digraph dataflow {
     "scripts.light_path_model:main" [label="LM-020"];
     "scripts.light_path_model:<main>" [label="<main>"];
   }
-  subgraph cluster_36 { label="scripts/lightpath/__init__.py";
+  subgraph cluster_35 { label="scripts/lightpath/__init__.py";
     "scripts.lightpath:<module>" [label="<module>"];
     "scripts.lightpath:__getattr__" [label="LP-001"];
     "scripts.lightpath:__dir__" [label="LP-002"];
   }
-  subgraph cluster_37 { label="scripts/lightpath/legacy_import.py";
+  subgraph cluster_36 { label="scripts/lightpath/legacy_import.py";
     "scripts.lightpath.legacy_import:<module>" [label="<module>"];
     "scripts.lightpath.legacy_import:has_legacy_light_path_input" [label="LI-001"];
     "scripts.lightpath.legacy_import:_stash_legacy_route_tags" [label="LI-002"];
@@ -683,9 +656,8 @@ digraph dataflow {
     "scripts.lightpath.legacy_import:_import_legacy_optical_path_elements" [label="LI-006"];
     "scripts.lightpath.legacy_import:_import_legacy_light_paths" [label="LI-007"];
     "scripts.lightpath.legacy_import:import_legacy_light_path_model" [label="LI-008"];
-    "scripts.lightpath.legacy_import:migrate_instrument_to_light_path_v2" [label="LI-009", color=red, fontcolor=red];
   }
-  subgraph cluster_38 { label="scripts/lightpath/model.py";
+  subgraph cluster_37 { label="scripts/lightpath/model.py";
     "scripts.lightpath.model:<module>" [label="<module>"];
     "scripts.lightpath.model:set_active_vocab" [label="LPM-001"];
     "scripts.lightpath.model:get_active_vocab" [label="LPM-002"];
@@ -706,7 +678,7 @@ digraph dataflow {
     "scripts.lightpath.model:_detector_class" [label="LPM-017"];
     "scripts.lightpath.model:_normalize_endpoint_type" [label="LPM-018"];
   }
-  subgraph cluster_39 { label="scripts/lightpath/parse_canonical.py";
+  subgraph cluster_38 { label="scripts/lightpath/parse_canonical.py";
     "scripts.lightpath.parse_canonical:<module>" [label="<module>"];
     "scripts.lightpath.parse_canonical:_collect_splitters" [label="PC-001"];
     "scripts.lightpath.parse_canonical:_endpoint_capable_row_id" [label="PC-002"];
@@ -733,7 +705,7 @@ digraph dataflow {
     "scripts.lightpath.parse_canonical:canonicalize_light_path_model_strict" [label="PC-023"];
     "scripts.lightpath.parse_canonical:parse_strict_canonical_light_path_model" [label="PC-024"];
   }
-  subgraph cluster_40 { label="scripts/lightpath/route_graph.py";
+  subgraph cluster_39 { label="scripts/lightpath/route_graph.py";
     "scripts.lightpath.route_graph:<module>" [label="<module>"];
     "scripts.lightpath.route_graph:_route_tags" [label="RG-001"];
     "scripts.lightpath.route_graph:_routes_compatible" [label="RG-002"];
@@ -770,7 +742,7 @@ digraph dataflow {
     "scripts.lightpath.route_graph:_build_route_sequences_and_graph.walk_sequence" [label="RG-033"];
     "scripts.lightpath.route_graph:resolve_routes" [label="RG-034"];
   }
-  subgraph cluster_41 { label="scripts/lightpath/selected_execution.py";
+  subgraph cluster_40 { label="scripts/lightpath/selected_execution.py";
     "scripts.lightpath.selected_execution:<module>" [label="<module>"];
     "scripts.lightpath.selected_execution:_build_selected_route_steps" [label="SE-001"];
     "scripts.lightpath.selected_execution:_build_selected_route_steps._available_positions_for_element" [label="SE-002"];
@@ -778,7 +750,7 @@ digraph dataflow {
     "scripts.lightpath.selected_execution:_build_selected_route_steps._derive_selection_state" [label="SE-004"];
     "scripts.lightpath.selected_execution:_build_selected_route_steps._process_branch_sequence" [label="SE-005"];
   }
-  subgraph cluster_42 { label="scripts/lightpath/spectral_ops.py";
+  subgraph cluster_41 { label="scripts/lightpath/spectral_ops.py";
     "scripts.lightpath.spectral_ops:<module>" [label="<module>"];
     "scripts.lightpath.spectral_ops:is_fluorescence_band_position" [label="SO-001"];
     "scripts.lightpath.spectral_ops:_band_strings" [label="SO-002"];
@@ -807,7 +779,7 @@ digraph dataflow {
     "scripts.lightpath.spectral_ops:_splitter_payload.branch_component" [label="SO-025"];
     "scripts.lightpath.spectral_ops:_splitter_payload.branch_targets" [label="SO-026"];
   }
-  subgraph cluster_43 { label="scripts/lightpath/validate_contract.py";
+  subgraph cluster_42 { label="scripts/lightpath/validate_contract.py";
     "scripts.lightpath.validate_contract:<module>" [label="<module>"];
     "scripts.lightpath.validate_contract:validate_light_path" [label="VC-001"];
     "scripts.lightpath.validate_contract:validate_light_path_warnings" [label="VC-002"];
@@ -821,7 +793,7 @@ digraph dataflow {
     "scripts.lightpath.validate_contract:validate_light_path_diagnostics" [label="VC-010"];
     "scripts.lightpath.validate_contract:validate_light_path_diagnostics.validate_sequence_item" [label="VC-011"];
   }
-  subgraph cluster_44 { label="scripts/lightpath/vm_payload.py";
+  subgraph cluster_43 { label="scripts/lightpath/vm_payload.py";
     "scripts.lightpath.vm_payload:<module>" [label="<module>"];
     "scripts.lightpath.vm_payload:_json_clone" [label="VP-001"];
     "scripts.lightpath.vm_payload:_is_missing_vocab_label" [label="VP-002"];
@@ -831,13 +803,7 @@ digraph dataflow {
     "scripts.lightpath.vm_payload:_generate_virtual_microscope_payload_inner.terminal_from_endpoint" [label="VP-006"];
     "scripts.lightpath.vm_payload:_generate_virtual_microscope_payload_inner.splitter_payload_from" [label="VP-007"];
   }
-  subgraph cluster_45 { label="scripts/migrate_light_paths.py";
-    "scripts.migrate_light_paths:<module>" [label="<module>", color=red, fontcolor=red];
-    "scripts.migrate_light_paths:migrate_file" [label="ML-001", color=red, fontcolor=red];
-    "scripts.migrate_light_paths:main" [label="ML-002", color=red, fontcolor=red];
-    "scripts.migrate_light_paths:<main>" [label="<main>", color=red, fontcolor=red];
-  }
-  subgraph cluster_46 { label="scripts/objective_pool.py";
+  subgraph cluster_44 { label="scripts/objective_pool.py";
     "scripts.objective_pool:<module>" [label="<module>"];
     "scripts.objective_pool:ObjectivePoolError" [label="OBP-001"];
     "scripts.objective_pool:pool_schema" [label="OBP-002"];
@@ -848,7 +814,7 @@ digraph dataflow {
     "scripts.objective_pool:staff_contact_url" [label="OBP-007"];
     "scripts.objective_pool:build_objective_pool_view" [label="OBP-008"];
   }
-  subgraph cluster_47 { label="scripts/planning_eval.py";
+  subgraph cluster_45 { label="scripts/planning_eval.py";
     "scripts.planning_eval:<module>" [label="<module>"];
     "scripts.planning_eval:Finding" [label="PE-001"];
     "scripts.planning_eval:Finding.render" [label="PE-002"];
@@ -878,7 +844,7 @@ digraph dataflow {
     "scripts.planning_eval:main" [label="PE-026"];
     "scripts.planning_eval:<main>" [label="<main>"];
   }
-  subgraph cluster_48 { label="scripts/submit_indexnow.py";
+  subgraph cluster_46 { label="scripts/submit_indexnow.py";
     "scripts.submit_indexnow:<module>" [label="<module>"];
     "scripts.submit_indexnow:load_sitemap_urls" [label="SN-001"];
     "scripts.submit_indexnow:build_payload" [label="SN-002"];
@@ -886,22 +852,22 @@ digraph dataflow {
     "scripts.submit_indexnow:main" [label="SN-004"];
     "scripts.submit_indexnow:<main>" [label="<main>"];
   }
-  subgraph cluster_49 { label="scripts/templates/index.md.j2#script2";
+  subgraph cluster_47 { label="scripts/templates/index.md.j2#script2";
     "scripts/templates/index.md.j2#script2:<top>" [label="<top>"];
     "scripts/templates/index.md.j2#script2:applyFilters" [label="IDX-001"];
     "scripts/templates/index.md.j2#script2:resetFilters" [label="IDX-002"];
   }
-  subgraph cluster_50 { label="scripts/templates/plan_experiments.md.j2#script2";
+  subgraph cluster_48 { label="scripts/templates/plan_experiments.md.j2#script2";
     "scripts/templates/plan_experiments.md.j2#script2:<top>" [label="<top>"];
     "scripts/templates/plan_experiments.md.j2#script2:updatePrompt" [label="PLN-001"];
   }
-  subgraph cluster_51 { label="scripts/templates/virtual_microscope.html.j2#script3";
+  subgraph cluster_49 { label="scripts/templates/virtual_microscope.html.j2#script3";
     "scripts/templates/virtual_microscope.html.j2#script3:<top>" [label="<top>"];
   }
-  subgraph cluster_52 { label="scripts/templates/virtual_microscope.html.j2#script4";
+  subgraph cluster_50 { label="scripts/templates/virtual_microscope.html.j2#script4";
     "scripts/templates/virtual_microscope.html.j2#script4:<top>" [label="<top>"];
   }
-  subgraph cluster_53 { label="scripts/templates/virtual_microscope_app.js";
+  subgraph cluster_51 { label="scripts/templates/virtual_microscope_app.js";
     "scripts/templates/virtual_microscope_app.js:<top>" [label="<top>"];
     "scripts/templates/virtual_microscope_app.js:cleanString" [label="VMA-001"];
     "scripts/templates/virtual_microscope_app.js:escapeHtml" [label="VMA-002"];
@@ -1070,7 +1036,7 @@ digraph dataflow {
     "scripts/templates/virtual_microscope_app.js:debounce" [label="VMA-165"];
     "scripts/templates/virtual_microscope_app.js:debounce.debounced" [label="VMA-166"];
   }
-  subgraph cluster_54 { label="scripts/templates/virtual_microscope_runtime.js";
+  subgraph cluster_52 { label="scripts/templates/virtual_microscope_runtime.js";
     "scripts/templates/virtual_microscope_runtime.js:<top>" [label="<top>"];
     "scripts/templates/virtual_microscope_runtime.js:clamp" [label="VMR-001"];
     "scripts/templates/virtual_microscope_runtime.js:cleanString" [label="VMR-002"];
@@ -1222,20 +1188,20 @@ digraph dataflow {
     "scripts/templates/virtual_microscope_runtime.js:simulateInstrument.hardwareId" [label="VMR-148"];
     "scripts/templates/virtual_microscope_runtime.js:simulateInstrument.pairwiseCrosstalkForTargetRow" [label="VMR-149"];
   }
-  subgraph cluster_55 { label="scripts/validate.py";
+  subgraph cluster_53 { label="scripts/validate.py";
     "scripts.validate:<module>" [label="<module>"];
     "scripts.validate:<main>" [label="<main>"];
   }
-  subgraph cluster_56 { label="scripts/validation/__init__.py";
+  subgraph cluster_54 { label="scripts/validation/__init__.py";
     "scripts.validation:<module>" [label="<module>"];
   }
-  subgraph cluster_57 { label="scripts/validation/events.py";
+  subgraph cluster_55 { label="scripts/validation/events.py";
     "scripts.validation.events:<module>" [label="<module>"];
     "scripts.validation.events:_get_started_year" [label="VEV-001"];
     "scripts.validation.events:_check_event_type" [label="VEV-002"];
     "scripts.validation.events:validate_event_ledgers" [label="VEV-003"];
   }
-  subgraph cluster_58 { label="scripts/validation/instrument.py";
+  subgraph cluster_56 { label="scripts/validation/instrument.py";
     "scripts.validation.instrument:<module>" [label="<module>"];
     "scripts.validation.instrument:_is_valid_instrument_id" [label="VI-001"];
     "scripts.validation.instrument:_is_numeric_string" [label="VI-002"];
@@ -1259,7 +1225,7 @@ digraph dataflow {
     "scripts.validation.instrument:_append_explicit_method_path_issues" [label="VI-020"];
     "scripts.validation.instrument:validate_instrument_ledgers" [label="VI-021"];
   }
-  subgraph cluster_59 { label="scripts/validation/io.py";
+  subgraph cluster_57 { label="scripts/validation/io.py";
     "scripts.validation.io:<module>" [label="<module>"];
     "scripts.validation.io:_is_non_empty_string" [label="VIO-001"];
     "scripts.validation.io:_is_number" [label="VIO-002"];
@@ -1268,7 +1234,7 @@ digraph dataflow {
     "scripts.validation.io:_load_yaml.UniqueKeyLoader" [label="VIO-005"];
     "scripts.validation.io:_load_yaml.construct_unique_mapping" [label="VIO-006"];
   }
-  subgraph cluster_60 { label="scripts/validation/model.py";
+  subgraph cluster_58 { label="scripts/validation/model.py";
     "scripts.validation.model:<module>" [label="<module>"];
     "scripts.validation.model:ValidationIssue" [label="VMD-001"];
     "scripts.validation.model:VocabularyTerm" [label="VMD-002"];
@@ -1281,7 +1247,7 @@ digraph dataflow {
     "scripts.validation.model:EventValidationReport" [label="VMD-009"];
     "scripts.validation.model:InstrumentCompletenessReport" [label="VMD-010"];
   }
-  subgraph cluster_61 { label="scripts/validation/policy.py";
+  subgraph cluster_59 { label="scripts/validation/policy.py";
     "scripts.validation.policy:<module>" [label="<module>"];
     "scripts.validation.policy:load_policy" [label="VPO-001"];
     "scripts.validation.policy:_load_instrument_policy" [label="VPO-002"];
@@ -1303,12 +1269,12 @@ digraph dataflow {
     "scripts.validation.policy:_evaluate_event_required_if._canonical" [label="VPO-018"];
     "scripts.validation.policy:_load_event_policy" [label="VPO-019"];
   }
-  subgraph cluster_62 { label="scripts/validation/reporting.py";
+  subgraph cluster_60 { label="scripts/validation/reporting.py";
     "scripts.validation.reporting:<module>" [label="<module>"];
     "scripts.validation.reporting:print_validation_report" [label="VRP-001"];
     "scripts.validation.reporting:main" [label="VRP-002"];
   }
-  subgraph cluster_63 { label="scripts/validation/vocabulary.py";
+  subgraph cluster_61 { label="scripts/validation/vocabulary.py";
     "scripts.validation.vocabulary:<module>" [label="<module>"];
     "scripts.validation.vocabulary:VocabularyDefinitionError" [label="VOC-001"];
     "scripts.validation.vocabulary:merge_vocab_registries" [label="VOC-002"];
@@ -2354,51 +2320,6 @@ digraph dataflow {
   "scripts.generate_templates:_load_yaml" -> "scripts.generate_templates:build_template";
   "scripts.generate_templates:_render_node" -> "scripts.generate_templates:build_template";
   "scripts.generate_templates:build_template" -> "scripts.generate_templates:main";
-  "scripts.import_spectrascope:main" -> "scripts.import_spectrascope:<main>";
-  "scripts.import_spectrascope:ImportStats" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:clean_slug" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:clean_text" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:discover_filter_spectra" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:metadata_for_row" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:read_spectrum_file" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:read_tsv_rows" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:relative_posix" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:split_list_field" -> "scripts.import_spectrascope:build_filters";
-  "scripts.import_spectrascope:ImportStats" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:clean_slug" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:clean_text" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:discover_fluorophore_spectra" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:metadata_for_row" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:number_or_none" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:read_spectrum_file" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:read_tsv_rows" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:relative_posix" -> "scripts.import_spectrascope:build_fluorophores";
-  "scripts.import_spectrascope:ImportStats" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:clean_slug" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:clean_text" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:discover_source_spectra" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:metadata_for_row" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:number_or_none" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:read_spectrum_file" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:read_tsv_rows" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:relative_posix" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:split_list_field" -> "scripts.import_spectrascope:build_sources";
-  "scripts.import_spectrascope:parse_args" -> "scripts.import_spectrascope:main";
-  "scripts.import_spectrascope:rebuild_library" -> "scripts.import_spectrascope:main";
-  "scripts.import_spectrascope:validate_source_root" -> "scripts.import_spectrascope:main";
-  "scripts.import_spectrascope:clean_text" -> "scripts.import_spectrascope:metadata_for_row";
-  "scripts.import_spectrascope:number_or_none" -> "scripts.import_spectrascope:metadata_for_row";
-  "scripts.import_spectrascope:number_or_none" -> "scripts.import_spectrascope:read_spectrum_file";
-  "scripts.import_spectrascope:read_tsv_rows" -> "scripts.import_spectrascope:read_spectrum_file";
-  "scripts.import_spectrascope:build_filters" -> "scripts.import_spectrascope:rebuild_library";
-  "scripts.import_spectrascope:build_fluorophores" -> "scripts.import_spectrascope:rebuild_library";
-  "scripts.import_spectrascope:build_manifest" -> "scripts.import_spectrascope:rebuild_library";
-  "scripts.import_spectrascope:build_sources" -> "scripts.import_spectrascope:rebuild_library";
-  "scripts.import_spectrascope:json_dump" -> "scripts.import_spectrascope:rebuild_library";
-  "scripts.import_spectrascope:write_category" -> "scripts.import_spectrascope:rebuild_library";
-  "scripts.import_spectrascope:clean_text" -> "scripts.import_spectrascope:split_list_field";
-  "scripts.import_spectrascope:index_row_for_item" -> "scripts.import_spectrascope:write_category";
-  "scripts.import_spectrascope:json_dump" -> "scripts.import_spectrascope:write_category";
   "scripts.ledger_gaps:main" -> "scripts.ledger_gaps:<main>";
   "scripts.lightpath.spectral_ops:<module>" -> "scripts.ledger_gaps:<module>";
   "scripts.lightpath:<module>" -> "scripts.ledger_gaps:<module>";
@@ -2474,10 +2395,6 @@ digraph dataflow {
   "scripts.lightpath.legacy_import:_import_legacy_source_rows" -> "scripts.lightpath.legacy_import:import_legacy_light_path_model";
   "scripts.lightpath.legacy_import:_stash_legacy_route_tags" -> "scripts.lightpath.legacy_import:import_legacy_light_path_model";
   "scripts.lightpath.parse_canonical:_canonical_light_path_model" -> "scripts.lightpath.legacy_import:import_legacy_light_path_model";
-  "scripts.lightpath.parse_canonical:<module>" -> "scripts.lightpath.legacy_import:migrate_instrument_to_light_path_v2";
-  "scripts.lightpath.parse_canonical:canonicalize_light_path_model" -> "scripts.lightpath.legacy_import:migrate_instrument_to_light_path_v2";
-  "scripts.lightpath:<module>" -> "scripts.lightpath.legacy_import:migrate_instrument_to_light_path_v2";
-  "scripts:<module>" -> "scripts.lightpath.legacy_import:migrate_instrument_to_light_path_v2";
   "scripts.display_labels:<module>" -> "scripts.lightpath.model:<module>";
   "scripts.display_labels:VocabLookup" -> "scripts.lightpath.model:<module>";
   "scripts:<module>" -> "scripts.lightpath.model:<module>";
@@ -2817,12 +2734,6 @@ digraph dataflow {
   "scripts.lightpath.vm_payload:<module>" -> "scripts.lightpath:<module>";
   "scripts.lightpath:__dir__" -> "scripts.lightpath:<module>";
   "scripts.lightpath:__getattr__" -> "scripts.lightpath:<module>";
-  "scripts.migrate_light_paths:main" -> "scripts.migrate_light_paths:<main>";
-  "scripts.lightpath.legacy_import:<module>" -> "scripts.migrate_light_paths:<module>";
-  "scripts.lightpath:<module>" -> "scripts.migrate_light_paths:<module>";
-  "scripts:<module>" -> "scripts.migrate_light_paths:<module>";
-  "scripts.migrate_light_paths:migrate_file" -> "scripts.migrate_light_paths:main";
-  "scripts.lightpath.legacy_import:migrate_instrument_to_light_path_v2" -> "scripts.migrate_light_paths:migrate_file";
   "scripts.objective_pool:_labels" -> "scripts.objective_pool:build_objective_pool_view";
   "scripts.objective_pool:validate_pool" -> "scripts.objective_pool:build_objective_pool_view";
   "scripts.objective_pool:ObjectivePoolError" -> "scripts.objective_pool:load_objective_pool";

@@ -33,7 +33,6 @@ class NoLegacyProductionImportsStaticTests(unittest.TestCase):
         # - audit and validation may detect/report legacy topology
         whitelist = {
             "scripts/lightpath/legacy_import.py",
-            "scripts/migrate_light_paths.py",
             "scripts/full_audit.py",
             "scripts/validate.py",
             "docs/dataflow_contract.md",

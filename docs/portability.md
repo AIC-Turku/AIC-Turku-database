@@ -125,9 +125,9 @@ These are deliberate and do not block reuse:
 4. **`docs/light_path_model.md`.** The current light-path authoring contract. A
    fork needs it to author `hardware.sources`, `optical_path_elements` and
    `light_paths` correctly.
-5. **`scripts/import_spectrascope.py`** defaults its `--source` to a
-   `SpectraScope-master` directory beside the repository. It is an optional
-   import utility with an explicit flag, not part of the production build path.
+5. **`scripts/build_local_spectra_index.py`** rebuilds the indexes of the dye
+   library in `assets/data/spectra/` after its JSON files change. It is a
+   maintainer tool, not part of the production build path.
 
 ## Boundary being defended
 

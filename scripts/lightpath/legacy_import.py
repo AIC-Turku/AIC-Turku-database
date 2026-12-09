@@ -264,34 +264,9 @@ def import_legacy_light_path_model(instrument_dict: dict[str, Any]) -> dict[str,
     )
 
 
-def migrate_instrument_to_light_path_v2(instrument_dict: dict[str, Any]) -> dict[str, Any]:
-    """Return a copy of an instrument payload migrated to canonical light-path v2.  (Flow LI-009)
-
-    This is a migration helper. It may use the legacy adapter when the input is
-    legacy-only, then writes the canonicalized fields back into a copied payload.
-    """
-    from scripts.lightpath.parse_canonical import canonicalize_light_path_model
-
-    canonical = canonicalize_light_path_model(instrument_dict)
-    payload = json.loads(json.dumps(instrument_dict))
-
-    hardware = payload.setdefault("hardware", {})
-    hardware["sources"] = canonical["sources"]
-    hardware["optical_path_elements"] = canonical["optical_path_elements"]
-    hardware["endpoints"] = canonical["endpoints"]
-    payload["light_paths"] = canonical["light_paths"]
-
-    hardware.pop("light_path", None)
-    if "light_sources" in hardware:
-        hardware.pop("light_sources", None)
-
-    return payload
-
-
 __all__ = [
     "has_legacy_light_path_input",
     "import_legacy_light_path_model",
-    "migrate_instrument_to_light_path_v2",
     "_import_legacy_source_rows",
     "_import_legacy_endpoint_rows",
     "_import_legacy_optical_path_elements",
