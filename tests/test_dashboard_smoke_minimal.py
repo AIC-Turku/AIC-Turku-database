@@ -77,6 +77,24 @@ class DashboardSmokeMinimalTests(unittest.TestCase):
         self.assertEqual(page["light_paths"], [{"id": "epi", "route_steps": [{"step_id": "s1"}]}])
         self.assertIn("graph_nodes", source["light_paths"][0])
 
+    def test_vm_page_payload_contract_stops_naming_omitted_keys(self) -> None:
+        source = {
+            "hardware_inventory": [],
+            "hardware_index_map": {},
+            "metadata": {
+                "hardware_contract": "hardware_inventory",
+                "primary_rendering_contract": {
+                    "routes": "light_paths",
+                    "hardware_inventory": "hardware_inventory",
+                    "hardware_index_map": "hardware_index_map",
+                },
+            },
+        }
+        page = vm_page_payload(source, "Scope One")
+        self.assertNotIn("hardware_contract", page["metadata"])
+        self.assertEqual(page["metadata"]["primary_rendering_contract"], {"routes": "light_paths"})
+        self.assertEqual(source["metadata"]["hardware_contract"], "hardware_inventory")
+
     def test_evaluate_instrument_status_green_yellow_red(self) -> None:
         green = evaluate_instrument_status({}, {})
         yellow = evaluate_instrument_status({'evaluation': {'overall_status': 'warn'}}, {})
