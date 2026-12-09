@@ -1895,7 +1895,10 @@
     const mode = cleanString(source && source.spectral_mode).toLowerCase();
     const kind = cleanString(source && source.kind).toLowerCase();
 
-    if (mode === 'broadband' || kind === 'halogen_lamp' || kind === 'arc_lamp' || kind === 'metal_halide') {
+    const broadbandMin = numberOrNull(source && source.broadband_min_nm);
+    const broadbandMax = numberOrNull(source && source.broadband_max_nm);
+    if (mode === 'broadband' || kind === 'halogen_lamp' || kind === 'arc_lamp' || kind === 'metal_halide'
+      || (broadbandMin !== null && broadbandMax !== null)) {
       return broadbandSpectrum(grid, source);
     }
     if (centers.length > 1 && (mode === 'line' || mode === 'tunable_line' || !mode)) {
@@ -1927,11 +1930,9 @@
         ? bandMask(grid, center - (width / 2), center + (width / 2), 3)
         : gaussianSpectrum(grid, center, 2);
     }
-    if (kind === 'white_light_laser' || kind === 'supercontinuum') {
-      return broadbandSpectrum(grid, source);
-    }
-    console.warn('[VM] sourceSpectrum: source "' + cleanString(source && (source.display_label || source.name || source.id)) + '" has no explicit wavelength data; returning zero spectrum. Add wavelength_nm, spectral_mode, or lines_nm to the YAML source definition.');
-    return grid.map(() => 0);
+    // No spectral data recorded: simulate broadband light so the instrument stays
+    // usable, as the ledger-gap report (source_spectrum) tells staff.
+    return broadbandSpectrum(grid, source);
   }
 
   // Flow VMR-099

@@ -11,7 +11,7 @@ builders, so they cannot drift from the code. The explanatory sections are
 authored in `scripts/light_path_model.py` and cover what the schema cannot
 state: why the model is shaped this way and which readings of it are wrong.
 
-Generated from 113 schema rules in the `canonical_light_paths_v2` section
+Generated from 115 schema rules in the `canonical_light_paths_v2` section
 and 24 instrument records.
 
 ## 1. Canonical structure
@@ -79,6 +79,8 @@ Installed illumination sources. The inventory `illumination_sequence[]` referenc
 | `hardware.sources[].depletion_targets_nm` | conditional — when `role` is `depletion` | list of positive_number | — | 2 | Required when the source is used as a depletion source. |
 | `hardware.sources[].tunable_min_nm` | optional | positive_number | — | 3 | Lower tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].tunable_max_nm` | optional | positive_number | — | 3 | Upper tunable wavelength bound for tunable or white-light sources. |
+| `hardware.sources[].broadband_min_nm` | optional | positive_number | — | 1 | Lower bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. The virtual microscope simulates the source as broadband light over this range. |
+| `hardware.sources[].broadband_max_nm` | optional | positive_number | — | 1 | Upper bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. |
 | `hardware.sources[].simultaneous_lines_max` | optional | positive_number | — | 1 | Maximum simultaneously active lines for multi-line sources. |
 | `hardware.sources[].notes` | optional | text | — | 102 | Free-text source notes for operational caveats. |
 | `hardware.sources[].url` | optional | url | — | 79 | Reference link only. |

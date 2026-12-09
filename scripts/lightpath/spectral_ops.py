@@ -221,26 +221,18 @@ def _normalize_component_numeric_fields(
 ) -> None:
     """(Flow SO-006)"""
     for key in (
-        "center_nm",
-        "width_nm",
-        "cut_on_nm",
-        "cut_off_nm",
+        "center_nm", "width_nm",
+        "cut_on_nm", "cut_off_nm",
         "wavelength_nm",
-        "tunable_min_nm",
-        "tunable_max_nm",
-        "pulse_width_ps",
-        "repetition_rate_mhz",
-        "qe_peak_pct",
-        "read_noise_e",
-        "default_gating_delay_ns",
-        "default_gate_width_ns",
+        "tunable_min_nm", "tunable_max_nm",
+        "broadband_min_nm", "broadband_max_nm",
+        "pulse_width_ps", "repetition_rate_mhz",
+        "qe_peak_pct", "read_noise_e",
+        "default_gating_delay_ns", "default_gate_width_ns",
         "power_weight",
-        "collection_min_nm",
-        "collection_max_nm",
-        "collection_center_nm",
-        "collection_width_nm",
-        "min_nm",
-        "max_nm",
+        "collection_min_nm", "collection_max_nm",
+        "collection_center_nm", "collection_width_nm",
+        "min_nm", "max_nm",
     ):
         if key not in source:
             continue
@@ -735,11 +727,9 @@ def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
     says so instead of hiding it.
     """
     behavior_kind = _source_behavior_kind(_clean_string(source.get("kind")).lower())
-    if (
-        _coerce_number(source.get("tunable_min_nm")) is not None
-        and _coerce_number(source.get("tunable_max_nm")) is not None
-    ):
-        return None
+    for low, high in (("tunable_min_nm", "tunable_max_nm"), ("broadband_min_nm", "broadband_max_nm")):
+        if _coerce_number(source.get(low)) is not None and _coerce_number(source.get(high)) is not None:
+            return None
     if behavior_kind in _BROADBAND_SOURCE_KINDS:
         return None
     width = _coerce_number(source.get("width_nm"))

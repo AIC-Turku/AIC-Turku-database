@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**127 open questions across 24 records.**
+**126 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -48,7 +48,7 @@ What is the emission band (centre and width) of each source, or its spectrum fro
 
 The virtual microscope still simulates these sources so the instrument stays usable, but an LED with only a peak wavelength is treated as a single laser-like line, and a source with no data as flat broadband light. Both make the predicted brightness of a dye an assumption.
 
-23 across 12 records:
+22 across 12 records:
 
 - **3i CSU-W1 Spinning Disk** — led Excelitas X-Cite XLED1 (no spectrum recorded)
 - **3i Marianas CSU-W1 Spinning Disk Med C** — led CoolLED pE-300white (no spectrum recorded); led Zeiss VIS-LED (no spectrum recorded)
@@ -60,7 +60,7 @@ The virtual microscope still simulates these sources so the instrument stays usa
 - **Leica TCS SP5 Multiphoton** — tunable multiphoton_laser Coherent Compact OPO (no spectrum recorded)
 - **Nikon Ti2-E Crest V3** — led Nikon D-LEDI Fluorescence LED Illumination System (no spectrum recorded); led Nikon T12-D-LHLED LED Lamp House (no spectrum recorded)
 - **Nikon Ti2-E TIRF/FRAP** — led Nikon Ti2 Transmitted Illuminator (no spectrum recorded)
-- **Optics11 Life Pavone Nanoindenter** — led Optics11 Life Pavone transmitted LED (no spectrum recorded); led Optics11 Life Fluorescence module white LED (no spectrum recorded)
+- **Optics11 Life Pavone Nanoindenter** — led Optics11 Life Pavone transmitted LED (no spectrum recorded)
 - **Zeiss AxioZoom.V16** — led Zeiss CL 9000 LED CAN ring light (no spectrum recorded); led VisiLED MC1000 LED base light (no spectrum recorded)
 
 ## Detector identity

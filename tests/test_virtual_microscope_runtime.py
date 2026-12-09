@@ -1629,6 +1629,34 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         self.assertLessEqual(result["nonzeroMin"], 420, "WLL fallback should start in the visible blue range")
         self.assertGreaterEqual(result["nonzeroMax"], 700, "WLL fallback should extend into red")
 
+    def test_led_spectrum_follows_recorded_broadband_range_or_falls_back_to_broadband(self) -> None:
+        """A white LED with a recorded range is broadband over that range; an LED
+        with no spectral data is simulated as broadband, as the ledger says, not
+        as no light at all."""
+        result = self.run_node_json(
+            """
+            const grid = rt.wavelengthGrid({ min_nm: 350, max_nm: 900, step_nm: 1 });
+            const extent = (source) => {
+              const spectrum = rt.sourceSpectrum(source, grid);
+              const lit = grid.filter((nm, i) => spectrum[i] > 0.001);
+              return lit.length ? [lit[0], lit[lit.length - 1]] : null;
+            };
+            return {
+              white: extent({ kind: 'led', broadband_min_nm: 400, broadband_max_nm: 725 }),
+              unrecorded: extent({ kind: 'led' }),
+            };
+            """
+        )
+        self.assertIsNotNone(result["white"])
+        self.assertTrue(385 <= result["white"][0] <= 405, result["white"])
+        self.assertTrue(720 <= result["white"][1] <= 740, result["white"])
+        self.assertIsNotNone(result["unrecorded"], "an LED with no data must still emit light")
+
+    def test_pavone_white_led_payload_carries_its_broadband_range(self) -> None:
+        payload = self.parser_payload_for_instrument("Optics11 Pavone Nanoindenter.yaml")
+        white = next(source for source in payload["sources"] if source.get("id") == "white_led")
+        self.assertEqual((white.get("broadband_min_nm"), white.get("broadband_max_nm")), (400, 725))
+
     def test_stellaris8_wll_payload_has_correct_tunable_bounds(self) -> None:
         """Leica STELLARIS 8 WLL in the VM payload has tunable_min=440 and tunable_max=790."""
         import yaml
