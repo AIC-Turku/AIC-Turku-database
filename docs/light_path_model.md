@@ -62,28 +62,28 @@ Installed illumination sources. The inventory `illumination_sequence[]` referenc
 | Field | Status | Type | Vocabulary | In records | What it records |
 | --- | --- | --- | --- | --- | --- |
 | `hardware.sources` | required | list of object (min 1) | — | 24 | Canonical illumination-source inventory referenced by ordered light_paths illumination_sequence entries. |
-| `hardware.sources[].id` | required | slug | — | 108 | Stable source identifier referenced by light_paths illumination_sequence. |
+| `hardware.sources[].id` | required | slug | — | 111 | Stable source identifier referenced by light_paths illumination_sequence. |
 | `hardware.sources[].name` | optional | string | — | 2 | Optional display label for the installed source when it differs from the vendor model/designation. |
-| `hardware.sources[].kind` | required | string | [`light_source_kinds`](../vocab/light_source_kinds.yaml) | 108 | Canonical source classifier used for inventory reporting and light-path DTO generation. |
-| `hardware.sources[].manufacturer` | optional | string | — | 108 | Structured provenance for installed sources. |
-| `hardware.sources[].model` | optional | string | — | 108 | Vendor-facing source model/designation. |
+| `hardware.sources[].kind` | required | string | [`light_source_kinds`](../vocab/light_source_kinds.yaml) | 111 | Canonical source classifier used for inventory reporting and light-path DTO generation. |
+| `hardware.sources[].manufacturer` | optional | string | — | 111 | Structured provenance for installed sources. |
+| `hardware.sources[].model` | optional | string | — | 111 | Vendor-facing source model/designation. |
 | `hardware.sources[].product_code` | optional | string | — | 4 | Explicit source SKU/catalog code when known. |
 | `hardware.sources[].technology` | optional | string | [`light_source_technologies`](../vocab/light_source_technologies.yaml) | 13 | Helpful subtype metadata for lasers, LED engines, and tunable sources. |
 | `hardware.sources[].role` | optional | string | [`light_source_roles`](../vocab/light_source_roles.yaml) | 55 | Declares the source role without relying on notes-based inference. |
 | `hardware.sources[].timing_mode` | optional | string | [`light_source_timing_modes`](../vocab/light_source_timing_modes.yaml) | 6 | Declares whether the source is continuous-wave or pulsed. |
-| `hardware.sources[].wavelength_nm` | optional | spectral_descriptor | — | 81 | Peak or representative wavelength for discrete excitation sources. |
+| `hardware.sources[].wavelength_nm` | optional | spectral_descriptor | — | 85 | Peak or representative wavelength for discrete excitation sources. |
 | `hardware.sources[].width_nm` | optional | positive_number | — | 19 | Optional spectral width for broad-spectrum or band-defined sources. |
-| `hardware.sources[].power` | optional | string | — | 80 | Nominal source power metadata; not experiment-level truth. |
+| `hardware.sources[].power` | optional | string | — | 83 | Nominal source power metadata; not experiment-level truth. |
 | `hardware.sources[].pulse_width_ps` | conditional — when `timing_mode` is `pulsed` | positive_number | — | 4 | Required when pulsed timing is declared so timing-sensitive consumers receive explicit metadata. |
 | `hardware.sources[].repetition_rate_mhz` | conditional — when `timing_mode` is `pulsed` | positive_number | — | 4 | Required when pulsed timing is declared so timing-sensitive consumers receive explicit metadata. |
 | `hardware.sources[].depletion_targets_nm` | conditional — when `role` is `depletion` | list of positive_number | — | 2 | Required when the source is used as a depletion source. |
 | `hardware.sources[].tunable_min_nm` | optional | positive_number | — | 3 | Lower tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].tunable_max_nm` | optional | positive_number | — | 3 | Upper tunable wavelength bound for tunable or white-light sources. |
-| `hardware.sources[].broadband_min_nm` | optional | positive_number | — | 1 | Lower bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. The virtual microscope simulates the source as broadband light over this range. |
-| `hardware.sources[].broadband_max_nm` | optional | positive_number | — | 1 | Upper bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. |
+| `hardware.sources[].broadband_min_nm` | optional | positive_number | — | 2 | Lower bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. The virtual microscope simulates the source as broadband light over this range. |
+| `hardware.sources[].broadband_max_nm` | optional | positive_number | — | 2 | Upper bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. |
 | `hardware.sources[].simultaneous_lines_max` | optional | positive_number | — | 1 | Maximum simultaneously active lines for multi-line sources. |
-| `hardware.sources[].notes` | optional | text | — | 102 | Free-text source notes for operational caveats. |
-| `hardware.sources[].url` | optional | url | — | 79 | Reference link only. |
+| `hardware.sources[].notes` | optional | text | — | 105 | Free-text source notes for operational caveats. |
+| `hardware.sources[].url` | optional | url | — | 82 | Reference link only. |
 
 ### `hardware.optical_path_elements`
 
@@ -187,7 +187,7 @@ The ordered route declarations. Each one is a single explicit traversable path t
 | `light_paths[].contrast_methods` | optional | list of string | [`contrast_methods`](../vocab/contrast_methods.yaml) | 20 | Explicitly associates contrast methods with the physical light path that implements them. On active instruments, mapped methods must also be declared in capabilities.contrast_methods, must be compatible with route_type, and every declared contrast method must be mapped to at least one path. |
 | `light_paths[].readouts` | optional | list of string | [`measurement_readouts`](../vocab/measurement_readouts.yaml) | 6 | Optional per-route measurement/readout tags associated with a route traversal. |
 | `light_paths[].illumination_sequence` | required | list of object | — | 47 | Ordered sequence of strict tagged-union items used before the sample plane; each item must declare exactly one of source_id or optical_path_element_id. |
-| `light_paths[].illumination_sequence[].source_id` | optional | slug | — | 113 | Stable source reference for the source_id variant of an illumination sequence tagged union item. |
+| `light_paths[].illumination_sequence[].source_id` | optional | slug | — | 116 | Stable source reference for the source_id variant of an illumination sequence tagged union item. |
 | `light_paths[].illumination_sequence[].optical_path_element_id` | optional | slug | — | 24 | Stable optical-path-element reference for the optical_path_element_id variant of an illumination sequence tagged union item. |
 | `light_paths[].illumination_sequence[].position_id` | optional | string | — | 1 | Pins the authored position of the referenced optical_path_element_id for this route step. Only valid alongside optical_path_element_id in the same illumination sequence item; the validator rejects a key that does not match an authored position on that element. |
 | `light_paths[].detection_sequence` | required | list of object | — | 47 | Ordered sequence of strict tagged-union items used after the sample plane; each item must declare exactly one of optical_path_element_id, endpoint_id, or branches. |

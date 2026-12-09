@@ -329,9 +329,11 @@ hardware:
     model: Leica LED 3
     product_code: '158000677'
     technology: led_array
+    broadband_min_nm: 390
+    broadband_max_nm: 680
     power: unknown
-    notes: Used with installed observation filter cubes and transmitted/stand observation workflows. Exact LED channels/powers are not documented in the provided records.
-    url: ''
+    notes: Used with installed observation filter cubes and transmitted/stand observation workflows. White light, 390-680 nm (Leica Microsystems LED1/LED3/LED5/LED8 product page). Output power is not documented in the provided records.
+    url: https://www.leica-microsystems.com/products/light-microscopes/p/led8/
   optical_path_elements:
   - id: aobs
     name: Acousto-Optical Beam Splitter
