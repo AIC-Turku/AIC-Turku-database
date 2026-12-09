@@ -41,9 +41,10 @@ hardware:
   - kind: scmos
     manufacturer: Hamamatsu
     model: ORCA-Flash4.0 LT+ sCMOS
+    qe_peak_pct: 82
     pixel_pitch_um: 6.5
     sensor_format_px: 2048 x 2048
-    notes: mono
+    notes: Monochrome. Peak QE is the manufacturer specification (82% at 560 nm, Hamamatsu ORCA-Flash4.0 LT+ datasheet), not a measured value.
     url: ''
     id: detector_1
   - kind: cmos

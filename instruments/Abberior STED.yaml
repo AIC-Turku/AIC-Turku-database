@@ -64,10 +64,11 @@ hardware:
   - kind: apd
     manufacturer: Excelitas Technologies
     model: SPCM-AQRH-14-TR
+    qe_peak_pct: 65
     supports_time_gating: true
     default_gating_delay_ns: 1.0
     default_gate_width_ns: 7.0
-    notes: Two APD detectors; timing resolution optimized for time-gated CW-STED.
+    notes: Two APD detectors; timing resolution optimized for time-gated CW-STED. Peak photon detection efficiency is the manufacturer specification (65% at 650 nm, Excelitas SPCM-AQRH datasheet), not a measured value.
     url: ''
     id: detector_2
   - kind: ccd

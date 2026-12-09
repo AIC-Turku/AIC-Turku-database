@@ -62,9 +62,10 @@ hardware:
   - kind: emccd
     manufacturer: Hamamatsu
     model: C9100-13
+    qe_peak_pct: 90
     pixel_pitch_um: 16.0
     sensor_format_px: 512 x 512
-    notes: ''
+    notes: Peak QE is the manufacturer specification (90% at the peak wavelength, Hamamatsu C9100-13 datasheet), not a measured value.
     url: ''
     id: detector_1
   - kind: scmos
