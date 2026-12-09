@@ -1267,27 +1267,6 @@
     return catalog;
   }
 
-  function routeRecordPayload(routeRecord) {
-    return routeRecord && routeRecord.record && typeof routeRecord.record === 'object'
-      ? routeRecord.record
-      : routeRecord;
-  }
-
-  function topologyRouteSteps(routeRecord) {
-    const record = routeRecordPayload(routeRecord);
-    return Array.isArray(record && record.route_steps) ? record.route_steps : [];
-  }
-
-  function selectedRouteSteps(routeRecord) {
-    const record = routeRecordPayload(routeRecord);
-    const selectedExecution = record && record.selected_execution && typeof record.selected_execution === 'object'
-      ? record.selected_execution
-      : null;
-    return Array.isArray(selectedExecution && selectedExecution.selected_route_steps)
-      ? selectedExecution.selected_route_steps
-      : [];
-  }
-
   function authoritativeRouteSteps(routeRecord) {
     const selectedExecution = routeRecord && routeRecord.record && routeRecord.record.selected_execution;
     const selectedRouteSteps = Array.isArray(selectedExecution && selectedExecution.selected_route_steps) ? selectedExecution.selected_route_steps : [];
@@ -1297,9 +1276,9 @@
   function buildRouteTraversalEntries(instrument, routeRecord, route) {
     const catalog = opticalMechanismCatalog(instrument, route);
     const seenControlIds = new Set();
-    const routeSteps = topologyRouteSteps(routeRecord);
+    const routeSteps = authoritativeRouteSteps(routeRecord);
     if (!routeSteps.length) {
-      throw new Error('[VM] buildRouteTraversalEntries: active route is missing authoritative route_steps.');
+      throw new Error('[VM] buildRouteTraversalEntries: active route has no selected_route_steps.');
     }
     const buildResolvedTraversal = (steps, phase, prefix, requireStepId) => (Array.isArray(steps) ? steps : []).flatMap((step, index) => {
       if (!(step && typeof step === 'object')) return [];
@@ -1392,7 +1371,7 @@
     const routeRecord = routeRecordForInstrument(instrument, route);
     const routeSteps = authoritativeRouteSteps(routeRecord);
     if (!routeSteps.length) {
-      throw new Error('[VM] deriveRouteTopology: active route has no parser route_steps.');
+      throw new Error('[VM] deriveRouteTopology: active route has no selected_route_steps.');
     }
     const sourceIds = routeSteps
       .filter((step) => step && step.kind === 'source')
@@ -2548,7 +2527,7 @@
   function collectRuntimeSelection() {
     const topology = state.routeTopology || safeDeriveRouteTopology(state.activeInstrument, state.activeRoute);
     const selectedSteps = authoritativeRouteSteps(topology && topology.routeRecord);
-    if (!topology || !topology.routeRecord || !topologyRouteSteps(topology.routeRecord).length || !selectedSteps.length) {
+    if (!topology || !topology.routeRecord || !selectedSteps.length) {
       const message = 'Route selected_execution.selected_route_steps is required; strict DTO-driven simulation cannot run.';
       console.error(message);
       setInlineStatus(DOM.searchStatus, message, 'error');

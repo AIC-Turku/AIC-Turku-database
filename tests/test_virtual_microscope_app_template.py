@@ -17,13 +17,13 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
     def test_route_traversal_uses_authoritative_route_steps_without_sequence_fallback(self) -> None:
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")
 
-        self.assertIn("route_steps", source)
-        self.assertIn("active route is missing authoritative route_steps", source)
+        self.assertNotIn("record.route_steps", source)
+        self.assertIn("active route has no selected_route_steps", source)
         self.assertIn("function authoritativeRouteSteps(routeRecord)", source)
         self.assertIn("const selectedExecution = routeRecord && routeRecord.record && routeRecord.record.selected_execution;", source)
         self.assertIn("const selectedRouteSteps = Array.isArray(selectedExecution && selectedExecution.selected_route_steps) ? selectedExecution.selected_route_steps : [];", source)
         self.assertIn("return selectedRouteSteps;", source)
-        self.assertNotIn("return topologyRouteSteps(routeRecord);", source)
+        self.assertNotIn("topologyRouteSteps", source)
         self.assertNotIn("buildPhase((routeRecord && (routeRecord.record && routeRecord.record.illumination_sequence))", source)
         self.assertNotIn("buildPhase((routeRecord && (routeRecord.record && routeRecord.record.detection_sequence))", source)
 

@@ -477,7 +477,6 @@ def build_staff_validation_packet(
         compact_keys = (
             {
                 "selected_execution",
-                "route_steps",
                 "graph_nodes",
                 "graph_edges",
                 "branch_blocks",

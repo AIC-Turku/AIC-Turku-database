@@ -925,7 +925,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 {
                     "id": "epi",
                     "name": "Epi",
-                    "route_steps": [{"step_id": "illumination-step-0", "phase": "illumination", "kind": "source", "component_id": "src"}],
                     "selected_execution": {
                         "contract_version": "selected_execution.v2",
                         "selected_route_steps": [

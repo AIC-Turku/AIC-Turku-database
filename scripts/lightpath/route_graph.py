@@ -4,8 +4,7 @@ This module owns route-local graph construction and the route execution contract
 - hardware_inventory / hardware_index_map
 - route_hardware_usage
 - graph_nodes / graph_edges
-- route_steps
-- selected_execution
+- selected_execution (built from the route steps, which are not kept separately)
 
 It should not perform canonical parsing, legacy import, validation diagnostics,
 or VM payload rendering.
@@ -1250,7 +1249,6 @@ def _build_route_sequences_and_graph(
         "illumination_mode": route_type or _clean_identifier(route.get("id")) or "",
         "graph_nodes": graph_nodes,
         "graph_edges": graph_edges,
-        "route_steps": route_steps,
         "selected_execution": {
             "contract_version": "selected_execution.v2",
             "route_id": route.get("id"),

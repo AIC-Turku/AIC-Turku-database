@@ -299,53 +299,10 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
             }
         )
 
-    # Verify the authoritative route-step contract is present.
+    # Verify each route's selected_execution contract.
     for route_idx, route in enumerate(payload.get("light_paths", [])):
         if not isinstance(route, dict):
             continue
-        route_steps = route.get("route_steps")
-        if not isinstance(route_steps, list):
-            issues.append(
-                {
-                    "severity": "warning",
-                    "field": f"light_paths[{route_idx}].route_steps",
-                    "category": "topology_completeness",
-                    "message": f"Route '{route.get('id')}' is missing the authoritative route_steps contract.",
-                }
-            )
-        elif not route_steps:
-            issues.append(
-                {
-                    "severity": "warning",
-                    "field": f"light_paths[{route_idx}].route_steps",
-                    "category": "topology_completeness",
-                    "message": f"Route '{route.get('id')}' has an empty route_steps array.",
-                }
-            )
-        else:
-            for step_idx, step in enumerate(route_steps):
-                if not isinstance(step, dict):
-                    issues.append(
-                        {
-                            "severity": "error",
-                            "field": f"light_paths[{route_idx}].route_steps[{step_idx}]",
-                            "category": "topology_completeness",
-                            "message": "Route step is not an object.",
-                        }
-                    )
-                    continue
-                required_keys = ("step_id", "order", "phase", "kind")
-                missing = [key for key in required_keys if step.get(key) in (None, "")]
-                if missing:
-                    issues.append(
-                        {
-                            "severity": "error",
-                            "field": f"light_paths[{route_idx}].route_steps[{step_idx}]",
-                            "category": "topology_completeness",
-                            "message": f"Route step missing required fields: {', '.join(missing)}.",
-                        }
-                    )
-
         # ── Verify selected_execution semantic authority ──
         sel_exec = route.get("selected_execution")
         if not isinstance(sel_exec, dict):
@@ -378,24 +335,18 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
                     }
                 )
             else:
-                # ── Semantic check 1: selected_route_steps must not be a copy of static route_steps ──
-                if isinstance(route_steps, list) and len(sel_steps) == len(route_steps):
-                    has_any_selection_state = any(
-                        isinstance(s, dict) and s.get("selection_state") is not None
-                        for s in sel_steps
+                for step_idx, step in enumerate(sel_steps):
+                    missing = (
+                        ["an object"] if not isinstance(step, dict)
+                        else [key for key in ("step_id", "order", "phase", "kind") if step.get(key) in (None, "")]
                     )
-                    static_step_ids = [s.get("step_id") for s in route_steps if isinstance(s, dict)]
-                    sel_step_ids = [s.get("step_id") for s in sel_steps if isinstance(s, dict)]
-                    if not has_any_selection_state and static_step_ids == sel_step_ids:
+                    if missing:
                         issues.append(
                             {
                                 "severity": "error",
-                                "field": f"light_paths[{route_idx}].selected_execution.selected_route_steps",
-                                "category": "runtime_execution_authority",
-                                "message": (
-                                    f"Route '{route.get('id')}' selected_route_steps appears to be a verbatim copy of static route_steps "
-                                    f"(no selection_state on any step). The parser must enrich steps with selection_state semantics."
-                                ),
+                                "field": f"light_paths[{route_idx}].selected_execution.selected_route_steps[{step_idx}]",
+                                "category": "topology_completeness",
+                                "message": f"Route step missing required fields: {', '.join(missing)}.",
                             }
                         )
 

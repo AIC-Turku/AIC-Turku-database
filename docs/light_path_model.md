@@ -383,7 +383,6 @@ Per-route keys under `light_paths[]`:
 - `name`
 - `readouts`
 - `route_identity`
-- `route_steps`
 - `route_type`
 - `route_warnings`
 - `sample`

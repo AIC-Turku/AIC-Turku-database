@@ -331,7 +331,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                 {
                   id: 'green_route',
                   name: 'Green',
-                  route_steps: [],
                   selected_execution: { selected_route_steps: [] },
                   illumination_sequence: [{ source_id: 'src_488' }],
                   detection_sequence: [
@@ -342,7 +341,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                 {
                   id: 'red_route',
                   name: 'Red',
-                  route_steps: [],
                   selected_execution: { selected_route_steps: [] },
                   illumination_sequence: [{ source_id: 'src_488' }],
                   detection_sequence: [
@@ -621,7 +619,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                       { branch_id: 'red', mode: 'transmitted', sequence: [{ optical_path_element_id: 'wheel_1', position_id: '2' }, { endpoint_id: 'cam_b' }] }
                     ] } }
                   ],
-                  route_steps: routeSteps,
                   selected_execution: { contract_version: 'selected_execution.v2', selected_route_steps: routeSteps }
                 }
               ]
@@ -673,7 +670,7 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                       { branch_id: 'red', mode: 'transmitted', sequence: [{ optical_path_element_id: 'wheel_1', position_id: '2' }, { endpoint_id: 'cam_b' }] }
                     ] } }
                   ],
-                  route_steps: []
+                  selected_execution: { selected_route_steps: [] }
                 }
               ],
               projections: {
@@ -881,7 +878,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                       { branch_id: 'red', label: 'Red path', mode: 'transmitted', sequence: [{ optical_path_element_id: 'wheel_1', position_id: '2' }, { endpoint_id: 'cam_b' }] }
                     ] } }
                   ],
-                  route_steps: routeSteps,
                   selected_execution: { contract_version: 'selected_execution.v2', selected_route_steps: routeSteps }
                 }
               ]
@@ -1010,7 +1006,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                 id: 'confocal',
                 illumination_sequence: [{ source_id: 'src_488' }, { optical_path_element_id: 'filter_cube', position_id: '2' }],
                 detection_sequence: [{ optical_path_element_id: 'filter_cube', position_id: '2' }, { endpoint_id: 'cam_1' }],
-                route_steps: routeSteps,
                 selected_execution: { contract_version: 'selected_execution.v2', selected_route_steps: routeSteps }
               }]
             };
@@ -1161,7 +1156,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                     }
                   }
                 ],
-                route_steps: routeSteps,
                 selected_execution: { contract_version: 'selected_execution.v2', selected_route_steps: routeSteps }
               }],
               projections: {
@@ -1284,7 +1278,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
                 id: 'confocal',
                 illumination_sequence: [{ source_id: 'src_488' }],
                 detection_sequence: [{ endpoint_id: 'cam_1' }],
-                route_steps: routeSteps,
                 selected_execution: { contract_version: 'selected_execution.v2', selected_route_steps: routeSteps }
               }]
             };

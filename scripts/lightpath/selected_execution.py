@@ -35,8 +35,8 @@ def _build_selected_route_steps(
 ) -> list[dict[str, Any]]:
     """Build the runtime-selected execution model from static route topology.
 
-    Unlike ``route_steps`` — which may still be used as a topology projection —
-    this structure explicitly distinguishes:
+    The DTO keeps only this list. Unlike the static route steps it is built from,
+    it explicitly distinguishes:
     - fixed steps
     - authored resolved steps
     - unresolved multi-position steps that require a runtime selection
