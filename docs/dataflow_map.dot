@@ -402,6 +402,7 @@ digraph dataflow {
   subgraph cluster_19 { label="scripts/dashboard/vm_export.py";
     "scripts.dashboard.vm_export:<module>" [label="<module>"];
     "scripts.dashboard.vm_export:vm_page_payload" [label="VE-001"];
+    "scripts.dashboard.vm_export:_drop_unread_contract_keys" [label="VE-002"];
   }
   subgraph cluster_20 { label="scripts/dashboard_builder.py";
     "scripts.dashboard_builder:<module>" [label="<module>"];
@@ -2042,6 +2043,7 @@ digraph dataflow {
   "scripts.objective_pool:staff_contact_url" -> "scripts.dashboard.site_render:render_site";
   "scripts.validation.events:validate_event_ledgers" -> "scripts.dashboard.site_render:render_site";
   "scripts.validation.reporting:print_validation_report" -> "scripts.dashboard.site_render:render_site";
+  "scripts.dashboard.vm_export:_drop_unread_contract_keys" -> "scripts.dashboard.vm_export:vm_page_payload";
   "scripts.dashboard.loaders:_allowed_record_types_from_arg" -> "scripts.dashboard_builder:<main>";
   "scripts.dashboard_builder:_parse_args" -> "scripts.dashboard_builder:<main>";
   "scripts.dashboard_builder:main" -> "scripts.dashboard_builder:<main>";

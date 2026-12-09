@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1094 functions, methods and classes; 0 dead ends.
+1095 functions, methods and classes; 0 dead ends.
 
 ## Entries
 
@@ -486,7 +486,8 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VE-001 | `vm_page_payload` | 22 | SR-019; tests: 1 | LLM file, Methods generator, Pages, Virtual microscope |
+| VE-001 | `vm_page_payload` | 23 | SR-019; tests: 2 | LLM file, Methods generator, Pages, Virtual microscope |
+| VE-002 | `_drop_unread_contract_keys` | 37 | VE-001 | LLM file, Methods generator, Pages, Virtual microscope |
 
 ## scripts/dashboard_builder.py
 
