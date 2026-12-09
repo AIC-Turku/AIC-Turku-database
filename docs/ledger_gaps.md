@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**128 open questions across 24 records.**
+**125 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -48,7 +48,7 @@ What is the emission band (centre and width) of each source, or its spectrum fro
 
 The virtual microscope still simulates these sources so the instrument stays usable, but an LED with only a peak wavelength is treated as a single laser-like line, and a source with no data as flat broadband light. Both make the predicted brightness of a dye an assumption.
 
-24 across 11 records:
+23 across 10 records:
 
 - **3i CSU-W1 Spinning Disk** — led Excelitas X-Cite XLED1 (no spectrum recorded)
 - **3i Marianas CSU-W1 Spinning Disk Med C** — led CoolLED pE-300white (no spectrum recorded); led Zeiss VIS-LED (no spectrum recorded)
@@ -56,7 +56,6 @@ The virtual microscope still simulates these sources so the instrument stays usa
 - **Andor BC43 Benchtop Confocal** — led Andor Transmitted Light Illuminator (no spectrum recorded)
 - **EVOS fl** — led Thermo Fisher / AMG Transmitted Light LED (no spectrum recorded); 357 led Thermo Fisher / AMG EVOS DAPI Light Cube LED (no bandwidth recorded); 445 led Thermo Fisher / AMG EVOS CFP Light Cube LED (no bandwidth recorded); 470 led Thermo Fisher / AMG EVOS GFP Light Cube LED (no bandwidth recorded); 531 led Thermo Fisher / AMG EVOS RFP Light Cube LED (no bandwidth recorded); 628 led Thermo Fisher / AMG EVOS Cy5 Light Cube LED (no bandwidth recorded)
 - **Lambert FLIM** — 406 led Unknown Multi-LED excitation (no bandwidth recorded); 469 led Unknown Multi-LED excitation (no bandwidth recorded); 533 led Unknown Multi-LED excitation (no bandwidth recorded)
-- **Leica TCS SP5 Multiphoton** — tunable multiphoton_laser Coherent Compact OPO (no spectrum recorded)
 - **Nikon Ti2-E Crest V3** — 385 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); 475 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); 550 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); 621 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); led Nikon T12-D-LHLED LED Lamp House (no spectrum recorded)
 - **Nikon Ti2-E TIRF/FRAP** — led Nikon Ti2 Transmitted Illuminator (no spectrum recorded)
 - **Optics11 Life Pavone Nanoindenter** — led Optics11 Life Pavone transmitted LED (no spectrum recorded)
@@ -164,12 +163,11 @@ For each position: what are the excitation bands, the dichroic's transmitted or 
 
 The Methods draft prints what a filter passes when the bands are recorded and only its catalogue number when they are not, and the virtual microscope cannot simulate a cube with a part missing. A dichroic's edge wavelengths alone are not enough: they do not say which side of each edge is transmitted.
 
-13 across 7 records:
+11 across 6 records:
 
 - **3i CSU-W1 Spinning Disk** — Yokogawa CSU-W Filter Turret / VIS quad-band confocal dichroic; Yokogawa CSU-W Filter Turret / NIR short-pass confocal dichroic; CSU-W NIR Beam Combiner / NIR beam combiner
 - **3i Marianas CSU-W1 Spinning Disk Med C** — Yokogawa CSU-W Filter Turret / Pos_1
 - **Agilent xCELLigence RTCA eSight** — Internal Filter Turret / Blue Channel (dichroic); Internal Filter Turret / Green Channel (dichroic); Internal Filter Turret / Red Channel (dichroic)
-- **Leica Thunder** — Filter Turret / CYR71010 (dichroic); Filter Turret / DFT51010 (dichroic)
 - **Nikon Ti2-E Crest V3** — MXR00547 V3 DualCam-GFP/mCherry 2 Bands Celesta Set / Pos_1
 - **Nikon Ti2-E TIRF/FRAP** — Upper filter turret (Turret 2) / Chroma TRF89901-EMv2 405/488/561/640 TIRF cube (emission); Upper filter turret (Turret 2) / 89006 - CFP/YFP/mCherry - ET (excitation, emission)
 - **Optics11 Life Pavone Nanoindenter** — Fluorescence Dichroic / Pos_1

@@ -71,14 +71,14 @@ Installed illumination sources. The inventory `illumination_sequence[]` referenc
 | `hardware.sources[].technology` | optional | string | [`light_source_technologies`](../vocab/light_source_technologies.yaml) | 13 | Helpful subtype metadata for lasers, LED engines, and tunable sources. |
 | `hardware.sources[].role` | optional | string | [`light_source_roles`](../vocab/light_source_roles.yaml) | 55 | Declares the source role without relying on notes-based inference. |
 | `hardware.sources[].timing_mode` | optional | string | [`light_source_timing_modes`](../vocab/light_source_timing_modes.yaml) | 6 | Declares whether the source is continuous-wave or pulsed. |
-| `hardware.sources[].wavelength_nm` | optional | spectral_descriptor | — | 85 | Peak or representative wavelength for discrete excitation sources. |
+| `hardware.sources[].wavelength_nm` | optional | spectral_descriptor | — | 84 | Peak or representative wavelength for discrete excitation sources. |
 | `hardware.sources[].width_nm` | optional | positive_number | — | 19 | Optional spectral width for broad-spectrum or band-defined sources. |
 | `hardware.sources[].power` | optional | string | — | 83 | Nominal source power metadata; not experiment-level truth. |
 | `hardware.sources[].pulse_width_ps` | conditional — when `timing_mode` is `pulsed` | positive_number | — | 4 | Required when pulsed timing is declared so timing-sensitive consumers receive explicit metadata. |
 | `hardware.sources[].repetition_rate_mhz` | conditional — when `timing_mode` is `pulsed` | positive_number | — | 4 | Required when pulsed timing is declared so timing-sensitive consumers receive explicit metadata. |
 | `hardware.sources[].depletion_targets_nm` | conditional — when `role` is `depletion` | list of positive_number | — | 2 | Required when the source is used as a depletion source. |
-| `hardware.sources[].tunable_min_nm` | optional | positive_number | — | 3 | Lower tunable wavelength bound for tunable or white-light sources. |
-| `hardware.sources[].tunable_max_nm` | optional | positive_number | — | 3 | Upper tunable wavelength bound for tunable or white-light sources. |
+| `hardware.sources[].tunable_min_nm` | optional | positive_number | — | 4 | Lower tunable wavelength bound for tunable or white-light sources. |
+| `hardware.sources[].tunable_max_nm` | optional | positive_number | — | 4 | Upper tunable wavelength bound for tunable or white-light sources. |
 | `hardware.sources[].broadband_min_nm` | optional | positive_number | — | 2 | Lower bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. The virtual microscope simulates the source as broadband light over this range. |
 | `hardware.sources[].broadband_max_nm` | optional | positive_number | — | 2 | Upper bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. |
 | `hardware.sources[].simultaneous_lines_max` | optional | positive_number | — | 1 | Maximum simultaneously active lines for multi-line sources. |
@@ -126,10 +126,10 @@ Installed mechanisms that alter or route light — excitation and emission filte
 | `hardware.optical_path_elements[].positions{}.dichroic` | optional | object | — | 43 | Explicit dichroic sub-component of a filter_cube position. |
 | `hardware.optical_path_elements[].positions{}.dichroic.component_type` | optional | string | [`optical_component_types`](../vocab/optical_component_types.yaml) | 43 | Canonical component classifier for the dichroic sub-component. Inferred by the parser when omitted. |
 | `hardware.optical_path_elements[].positions{}.dichroic.cut_on_nm` | optional | positive_number | — | 36 | Single-edge dichroic cut-on wavelength. |
-| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | 2 | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
-| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands` | optional | list of object | — | 4 | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
-| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 14 | Center of one transmission window. |
-| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 14 | Full width of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm` | optional | list of positive_number | — | — | Edge wavelengths as printed in a multiband dichroic name. Kept as a record of the part, but not simulated, because edges alone do not say which side transmits or where the outer bands end. Record transmission_bands or reflection_bands for the virtual microscope. |
+| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands` | optional | list of object | — | 6 | Wavelength windows the dichroic transmits, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
+| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 21 | Center of one transmission window. |
+| `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.transmission_bands[]` is present | positive_number | — | 21 | Full width of one transmission window. |
 | `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands` | optional | list of object | — | 1 | Wavelength windows the dichroic reflects, from the manufacturer specification. With transmission_bands or reflection_bands the virtual microscope simulates a multiband dichroic; outside the transmission bands it is treated as reflecting (and outside the reflection bands as transmitting). |
 | `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].center_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]` is present | positive_number | — | 4 | Center of one reflection window. |
 | `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[].width_nm` | conditional — when `hardware.optical_path_elements[].positions{}.dichroic.reflection_bands[]` is present | positive_number | — | 4 | Full width of one reflection window. |
@@ -468,7 +468,7 @@ Both are the places where the model and the data have parted company.
 | `hardware.endpoints[].display_label` | 1 |
 | `hardware.endpoints[].kind` | 1 |
 | `hardware.optical_path_elements[].positions{}.cut_on_nm` | 6 |
-| `hardware.optical_path_elements[].positions{}.dichroic.name` | 6 |
+| `hardware.optical_path_elements[].positions{}.dichroic.name` | 8 |
 | `hardware.optical_path_elements[].positions{}.dichroic.product_code` | 1 |
 | `hardware.optical_path_elements[].positions{}.emission_filter.name` | 2 |
 | `hardware.optical_path_elements[].positions{}.excitation_filter.name` | 4 |
@@ -479,6 +479,7 @@ Scoped to the subtrees the `canonical_light_paths_v2` section owns outright (`ha
 ### Defined but never authored
 
 - `hardware.optical_path_elements[].url`
+- `hardware.optical_path_elements[].positions{}.dichroic.cutoffs_nm`
 - `hardware.optical_path_elements[].positions{}.reflection_bands`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].center_nm`
 - `hardware.optical_path_elements[].positions{}.reflection_bands[].width_nm`
