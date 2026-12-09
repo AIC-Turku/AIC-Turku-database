@@ -247,7 +247,7 @@ class ClaimBoundaryTests(unittest.TestCase):
 
     def _routes(self):
         for record in _inventory()["active_microscopes"]:
-            summary = record["llm_context"]["route_planning_summary"]
+            summary = record["llm_context"]["derived_summaries"]["route_planning_summary"]
             for route in summary.get("routes") or []:
                 yield record["id"], summary, route
 
@@ -272,7 +272,7 @@ class ClaimBoundaryTests(unittest.TestCase):
                 row["route_id"]: sorted(set(row.get("hardware_inventory_ids") or []))
                 for row in _route_contract(record).get("route_hardware_usage") or []
             }
-            for route in record["llm_context"]["route_planning_summary"].get("routes") or []:
+            for route in record["llm_context"]["derived_summaries"]["route_planning_summary"].get("routes") or []:
                 with self.subTest(instrument=record["id"], route=route["route_id"]):
                     self.assertEqual(
                         route["claim_boundaries"]["route_component_ids"],
@@ -320,7 +320,7 @@ class ObjectiveScopeTests(unittest.TestCase):
 
     def test_route_planning_summary_is_v2(self) -> None:
         for record in _inventory()["active_microscopes"]:
-            summary = record["llm_context"]["route_planning_summary"]
+            summary = record["llm_context"]["derived_summaries"]["route_planning_summary"]
             if summary.get("status") == "blocked":
                 continue
             with self.subTest(instrument=record["id"]):
@@ -328,7 +328,7 @@ class ObjectiveScopeTests(unittest.TestCase):
 
     def test_objectives_are_separate_from_route_optics(self) -> None:
         for record in _inventory()["active_microscopes"]:
-            summary = record["llm_context"]["route_planning_summary"]
+            summary = record["llm_context"]["derived_summaries"]["route_planning_summary"]
             for route in summary.get("routes") or []:
                 with self.subTest(instrument=record["id"], route=route["route_id"]):
                     optics = route["planning_optics"]

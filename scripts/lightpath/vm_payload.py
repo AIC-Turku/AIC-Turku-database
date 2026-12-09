@@ -266,161 +266,72 @@ def _generate_virtual_microscope_payload_inner(
         endpoints,
     )
 
-    def splitter_payload_from_legacy_element(
-        element: dict[str, Any],
+    def splitter_payload_from(
+        source: dict[str, Any],
         index: int,
+        routes: list[str],
+        *,
+        route_owned: bool,
     ) -> dict[str, Any]:
-        routes = _normalize_routes(element.get("routes"))
-        candidate_terminals = _candidate_terminals_for_routes(
-            payload["terminals"],
-            routes,
-        )
+        """Build one runtime splitter from a route-owned branch block or a legacy element."""
+        candidate_terminals = _candidate_terminals_for_routes(payload["terminals"], routes)
         raw_splitter: dict[str, Any] = {
-            "name": element.get("name")
-            or element.get("display_label")
-            or f"Splitter {index + 1}",
-            "path": routes[0] if routes else element.get("path"),
+            "name": source.get("name") or source.get("display_label") or f"Splitter {index + 1}",
+            "path": routes[0] if routes else source.get("path"),
             "routes": routes,
-            "selection_mode": element.get("selection_mode"),
-            "default_branch_id": element.get("default_branch_id"),
-            "dichroic": (
-                element.get("dichroic")
-                if isinstance(element.get("dichroic"), dict)
-                else {}
-            ),
+            "selection_mode": source.get("selection_mode"),
+            "default_branch_id": source.get("default_branch_id"),
             "branches": [],
         }
+        if not route_owned:
+            raw_splitter["dichroic"] = source.get("dichroic") if isinstance(source.get("dichroic"), dict) else {}
 
-        for branch in element.get("branches") or []:
-            if not isinstance(branch, dict):
-                continue
-
-            raw_splitter["branches"].append(
-                {
-                    "id": branch.get("id"),
-                    "label": branch.get("label") or branch.get("name"),
-                    "mode": branch.get("mode"),
-                    "component": (
-                        branch.get("component")
-                        if isinstance(branch.get("component"), dict)
-                        else {}
-                    ),
-                    "target_ids": _resolve_target_ids(
-                        branch.get("target_ids") or [],
-                        candidate_terminals or payload["terminals"],
-                    ),
-                }
-            )
+        source_branches = [branch for branch in (source.get("branches") or []) if isinstance(branch, dict)]
+        for branch in source_branches:
+            raw_branch = {
+                "id": branch.get("id"),
+                "label": branch.get("label") or branch.get("name"),
+                "mode": branch.get("mode"),
+                "component": branch.get("component") if isinstance(branch.get("component"), dict) else {},
+                "target_ids": _resolve_target_ids(
+                    branch.get("target_ids") or [],
+                    candidate_terminals or payload["terminals"],
+                ),
+            }
+            if route_owned:
+                raw_branch["sequence"] = _json_clone(branch.get("sequence") or [])
+                raw_branch["__routes"] = list(branch.get("__routes") or [])
+            raw_splitter["branches"].append(raw_branch)
 
         splitter_payload = _splitter_payload(index, raw_splitter, payload["terminals"])
-        splitter_payload["id"] = element.get("id") or splitter_payload.get("id")
-        splitter_payload["selection_mode"] = element.get("selection_mode") or splitter_payload.get("selection_mode")
-        if element.get("default_branch_id"):
-            splitter_payload["default_branch_id"] = element.get("default_branch_id")
+        splitter_payload["id"] = source.get("id") or splitter_payload.get("id")
+        splitter_payload["selection_mode"] = source.get("selection_mode") or splitter_payload.get("selection_mode")
+        if source.get("default_branch_id"):
+            splitter_payload["default_branch_id"] = source.get("default_branch_id")
         splitter_payload["branch_selection_required"] = (
             splitter_payload.get("selection_mode") == "exclusive"
             and len(splitter_payload.get("branches", [])) > 1
         )
+        if route_owned:
+            # Keep options value consistent with the overridden branch_selection_required.
+            if splitter_payload.get("options") and isinstance(splitter_payload["options"][0].get("value"), dict):
+                splitter_payload["options"][0]["value"]["branch_selection_required"] = (
+                    splitter_payload["branch_selection_required"]
+                )
+            all_source_branches = source.get("branches") or []
+            for branch_index, branch in enumerate(splitter_payload.get("branches", [])):
+                source_branch = all_source_branches[branch_index] if branch_index < len(all_source_branches) else {}
+                if isinstance(source_branch, dict):
+                    branch["sequence"] = _json_clone(source_branch.get("sequence") or [])
+                    if source_branch.get("__routes"):
+                        branch["__routes"] = list(source_branch.get("__routes") or [])
         _normalize_splitter_runtime_contract(splitter_payload)
 
         if routes:
             splitter_payload["routes"] = routes
             splitter_payload["path"] = routes[0]
-
-        if any(
-            not branch.get("target_ids")
-            for branch in splitter_payload.get("branches", [])
-        ):
+        if any(not branch.get("target_ids") for branch in splitter_payload.get("branches", [])):
             payload["metadata"]["graph_incomplete"] = True
-
-        return splitter_payload
-
-    def splitter_payload_from_route_splitter(
-        splitter: dict[str, Any],
-        index: int,
-    ) -> dict[str, Any]:
-        routes = _normalize_routes(
-            splitter.get("routes")
-            or splitter.get("__routes")
-            or splitter.get("path")
-        )
-        candidate_terminals = _candidate_terminals_for_routes(
-            payload["terminals"],
-            routes,
-        )
-        raw_splitter: dict[str, Any] = {
-            "name": splitter.get("name")
-            or splitter.get("display_label")
-            or f"Splitter {index + 1}",
-            "path": routes[0] if routes else splitter.get("path"),
-            "routes": routes,
-            "selection_mode": splitter.get("selection_mode"),
-            "default_branch_id": splitter.get("default_branch_id"),
-            "branches": [],
-        }
-
-        for branch in splitter.get("branches") or []:
-            if not isinstance(branch, dict):
-                continue
-
-            raw_splitter["branches"].append(
-                {
-                    "id": branch.get("id"),
-                    "label": branch.get("label") or branch.get("name"),
-                    "mode": branch.get("mode"),
-                    "component": (
-                        branch.get("component")
-                        if isinstance(branch.get("component"), dict)
-                        else {}
-                    ),
-                    "sequence": _json_clone(branch.get("sequence") or []),
-                    "target_ids": _resolve_target_ids(
-                        branch.get("target_ids") or [],
-                        candidate_terminals or payload["terminals"],
-                    ),
-                    "__routes": list(branch.get("__routes") or []),
-                }
-            )
-
-        splitter_payload = _splitter_payload(index, raw_splitter, payload["terminals"])
-        splitter_payload["id"] = splitter.get("id") or splitter_payload.get("id")
-        splitter_payload["selection_mode"] = splitter.get("selection_mode") or splitter_payload.get("selection_mode")
-        if splitter.get("default_branch_id"):
-            splitter_payload["default_branch_id"] = splitter.get("default_branch_id")
-        splitter_payload["branch_selection_required"] = (
-            splitter_payload.get("selection_mode") == "exclusive"
-            and len(splitter_payload.get("branches", [])) > 1
-        )
-        # Keep options value consistent with the overridden branch_selection_required.
-        if splitter_payload.get("options") and isinstance(
-            splitter_payload["options"][0].get("value"), dict
-        ):
-            splitter_payload["options"][0]["value"]["branch_selection_required"] = (
-                splitter_payload["branch_selection_required"]
-            )
-
-        for branch_index, branch in enumerate(splitter_payload.get("branches", [])):
-            source_branch = (
-                (splitter.get("branches") or [])[branch_index]
-                if branch_index < len(splitter.get("branches") or [])
-                else {}
-            )
-            if isinstance(source_branch, dict):
-                branch["sequence"] = _json_clone(source_branch.get("sequence") or [])
-                if source_branch.get("__routes"):
-                    branch["__routes"] = list(source_branch.get("__routes") or [])
-        _normalize_splitter_runtime_contract(splitter_payload)
-
-        if routes:
-            splitter_payload["routes"] = routes
-            splitter_payload["path"] = routes[0]
-
-        if any(
-            not branch.get("target_ids")
-            for branch in splitter_payload.get("branches", [])
-        ):
-            payload["metadata"]["graph_incomplete"] = True
-
         return splitter_payload
 
     stage_indices = {
@@ -455,7 +366,12 @@ def _generate_virtual_microscope_payload_inner(
 
     for splitter_index, splitter in enumerate(derived_route_splitters):
         payload["splitters"].append(
-            splitter_payload_from_route_splitter(splitter, splitter_index)
+            splitter_payload_from(
+                splitter,
+                splitter_index,
+                _normalize_routes(splitter.get("routes") or splitter.get("__routes") or splitter.get("path")),
+                route_owned=True,
+            )
         )
 
     represented_splitter_ids = {
@@ -479,9 +395,11 @@ def _generate_virtual_microscope_payload_inner(
             continue
 
         payload["splitters"].append(
-            splitter_payload_from_legacy_element(
+            splitter_payload_from(
                 element,
                 len(payload["splitters"]),
+                _normalize_routes(element.get("routes")),
+                route_owned=False,
             )
         )
 

@@ -677,7 +677,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "Pinhole",
         )
         self.assertEqual(
-            payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["authoritative_source"],
+            payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["authoritative_source"],
             "llm_context.authoritative_route_contract.routes",
         )
 
@@ -725,7 +725,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             ],
         )
 
-        route_summary = payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["routes"][0]
+        route_summary = payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["routes"][0]
         cube = route_summary["planning_optics"]["selected_or_selectable_emission_filters"][0]
         self.assertEqual(cube["product_code"], "49002")
         self.assertEqual(cube["excitation_filter"]["display_label"], "470/40")
@@ -768,7 +768,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 }
             ],
         )
-        route_summary = payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["routes"][0]
+        route_summary = payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["routes"][0]
         self.assertTrue(route_summary["known_vs_unknown"]["has_incomplete_or_unsupported_spectral_model"])
         self.assertTrue(route_summary["known_vs_unknown"]["has_missing_route_optics"])
         self.assertTrue(route_summary["caveat_flags"]["cube_incomplete"])
@@ -805,7 +805,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
                 }
             ],
         )
-        route_summary = payload["active_microscopes"][0]["llm_context"]["route_planning_summary"]["routes"][0]
+        route_summary = payload["active_microscopes"][0]["llm_context"]["derived_summaries"]["route_planning_summary"]["routes"][0]
         self.assertEqual(
             route_summary["route_specific_vs_generic"]["route_specific_facts_source"],
             "route_optical_facts",
@@ -918,56 +918,6 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             or ("authoritative_route_contract" in methods_script)
         )
         self.assertIn("llm_context.authoritative_route_contract", plan_template)
-
-    def test_optical_path_dto_marks_missing_explicit_terminals_as_incomplete(self) -> None:
-        dto = build_optical_path_dto({"stages": {}, "splitters": [], "terminals": []})
-
-        section = next(item for item in dto["sections"] if item["id"] == "terminals")
-        self.assertEqual(section["items"][0]["id"], "no_explicit_terminals")
-        self.assertIn("Action needed", section["items"][0]["spec_lines"][0])
-
-    def test_optical_path_static_graph_does_not_fabricate_unspecified_endpoint(self) -> None:
-        dto = build_optical_path_dto(
-            {
-                "stages": {},
-                "terminals": [],
-                "splitters": [
-                    {
-                        "name": "Incomplete Splitter",
-                        "branches": [{"id": "branch_1", "label": "Branch 1", "target_ids": []}],
-                    }
-                ],
-            }
-        )
-
-        node_keys = [node.get("key") for node in dto.get("static_graph", {}).get("nodes", [])]
-        edge_labels = [edge.get("label", "") for edge in dto.get("static_graph", {}).get("edges", [])]
-
-        self.assertNotIn("unspecified_endpoint", node_keys)
-        self.assertFalse(any("inferred" in label.lower() for label in edge_labels))
-
-    def test_optical_path_dto_summarises_route_owned_splitters(self) -> None:
-        lightpath_dto = {
-            "stages": {},
-            "splitters": [
-                {
-                    "name": "Camera Splitter",
-                    "display_label": "Di: 560 LP | P1: 700/75 | P2: 525/50",
-                    "dichroic": {"positions": {1: {"label": "560 LP", "component_type": "dichroic", "cutoffs_nm": [560]}}},
-                    "path1": {"positions": {1: {"label": "700/75", "component_type": "bandpass", "center_nm": 700, "width_nm": 75}}},
-                    "path2": {"positions": {1: {"label": "525/50", "component_type": "bandpass", "center_nm": 525, "width_nm": 50}}},
-                    "branches": [
-                        {"id": "red", "label": "Red path", "mode": "transmitted", "component": {"component_type": "bandpass", "center_nm": 700, "width_nm": 75}},
-                        {"id": "green", "label": "Green path", "mode": "reflected", "component": {"component_type": "bandpass", "center_nm": 525, "width_nm": 50}},
-                    ],
-                }
-            ],
-        }
-
-        dto = build_optical_path_dto(lightpath_dto)
-
-        self.assertEqual(len(dto["splitters"]), 1)
-        self.assertEqual(dto["splitters"][0]["display_label"], "Di: 560 LP | P1: 700/75 | P2: 525/50")
 
     def test_optical_path_dto_keeps_selected_execution_contract_on_routes(self) -> None:
         lightpath_dto = {

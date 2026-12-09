@@ -78,6 +78,21 @@ A new validator diagnostic appears in the table with a placeholder description
 until one is written into `DIAGNOSTIC_NOTES`. That placeholder is the reminder,
 not an acceptable committed state.
 
+## Duplicated and Oversized Code
+
+`python -m scripts.code_gates` runs MorphoBricks' duplicate-code scanner (G5) and its
+size rules over `scripts/`. The findings that already exist are listed in
+`tools/code_gates_baseline.json`, and CI fails when a finding is new or larger:
+
+- remove a duplicate rather than adding it to the baseline;
+- after fixing one, run `python -m scripts.code_gates --lower-baseline` and commit
+  the smaller baseline (CI also fails until you do);
+- `--write-baseline` re-records everything; use it only for a deliberate reset,
+  and say why in the change description.
+
+`tools/gates/` holds unchanged copies of MorphoBricks-Spec's scanners; never edit
+them here.
+
 The document ends with a drift report: fields the ledgers author that no schema
 rule covers, and rules no record uses. Neither is automatically a defect, but a
 change that adds to either list should say why.

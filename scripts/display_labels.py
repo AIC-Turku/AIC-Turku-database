@@ -159,20 +159,6 @@ def resolve_element_type_label(
     )
 
 
-def resolve_modality_label(
-    modality: str | None,
-    vocab: VocabLookup | None = None,
-) -> str:
-    """Return a display label for an imaging modality."""
-    if not modality:
-        return ""
-    return resolve_display_label(
-        modality,
-        vocab_name="modalities",
-        vocab=vocab,
-    )
-
-
 def resolve_inventory_class_label(
     inventory_class: str | None,
     vocab: VocabLookup | None = None,

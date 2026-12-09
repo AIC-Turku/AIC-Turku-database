@@ -8,7 +8,7 @@ import yaml  # type: ignore[import]
 
 from scripts.dashboard.llm_export import build_llm_inventory_payload
 from scripts.dashboard.methods_export import build_methods_generator_instrument_export
-from scripts.dashboard.vm_export import build_vm_payload
+from scripts.dashboard.vm_export import vm_page_payload
 from scripts.dashboard.loaders import evaluate_instrument_status
 from scripts.dashboard.loaders import get_all_instrument_logs
 from scripts.validate import validate_event_ledgers
@@ -70,17 +70,12 @@ class DashboardSmokeMinimalTests(unittest.TestCase):
         # Original dto must not be mutated.
         self.assertEqual(inst["dto"]["id"], "stale-id")
 
-    def test_vm_export_deepcopy_and_display_name(self) -> None:
-        inst = {
-            'id': 'scope-1',
-            'display_name': 'Scope One',
-            'lightpath_dto': {'light_paths': []},
-        }
-        vm = build_vm_payload(inst)
-        self.assertEqual(vm.get('instrument_id'), 'scope-1')
-        self.assertEqual(vm.get('display_name'), 'Scope One')
-        vm['light_paths'].append({'id': 'mut'})
-        self.assertEqual(inst['lightpath_dto']['light_paths'], [])
+    def test_vm_page_payload_copies_and_drops_unread_route_keys(self) -> None:
+        source = {"light_paths": [{"id": "epi", "graph_nodes": [{"id": "n1"}], "route_steps": [{"step_id": "s1"}]}]}
+        page = vm_page_payload(source, "Scope One")
+        self.assertEqual(page["display_name"], "Scope One")
+        self.assertEqual(page["light_paths"], [{"id": "epi", "route_steps": [{"step_id": "s1"}]}])
+        self.assertIn("graph_nodes", source["light_paths"][0])
 
     def test_evaluate_instrument_status_green_yellow_red(self) -> None:
         green = evaluate_instrument_status({}, {})

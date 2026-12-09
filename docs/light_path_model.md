@@ -372,13 +372,10 @@ Canonical DTO top-level keys (11):
 Per-route keys under `light_paths[]`:
 
 - `authored_name`
-- `branch_blocks`
 - `contrast_methods`
 - `detection_sequence`
-- `endpoints`
 - `graph_edges`
 - `graph_nodes`
-- `hardware_inventory_ids`
 - `id`
 - `illumination_mode`
 - `illumination_sequence`
@@ -426,15 +423,13 @@ Per-route keys under `light_paths[]`:
 Methods generator, and the LLM export actually read. It wraps the canonical DTO
 and adds publication-ready labels and per-route renderables; it adds no topology.
 
-Top-level keys (7):
+Top-level keys (5):
 
 - `authoritative_route_contract`
-- `filters`
 - `hardware_index_map`
 - `hardware_inventory`
 - `hardware_inventory_renderables`
 - `sections`
-- `splitters`
 
 ## 6. What is not canonical
 

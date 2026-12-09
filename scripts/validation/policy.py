@@ -258,6 +258,14 @@ def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any
         if isinstance(value, (str, int, float, bool)):
             return str(value).strip().casefold()
         return None
+    def _canon(field_vocab: Any, value: Any) -> Any:
+        if isinstance(value, str) and isinstance(field_vocab, str):
+            return vocabulary.resolve_canonical(field_vocab, value) or value
+        return value
+    def _allowed(values: list[Any], field_vocab: Any) -> set[str | None]:
+        return {_normalize_scalar(_canon(field_vocab, v)) for v in values if isinstance(v, (str, int, float, bool))}
+    def _field_vocab(list_path: str, field_name: str) -> Any:
+        return path_vocabs.get(f"{list_path}.{field_name}") or path_vocabs.get(f"{list_path}[].{field_name}") or item_field_vocabs.get(field_name)
     def _evaluate_simple_conditions(condition_spec: dict[str, Any]) -> bool:
         conditions: list[bool] = []
         parent_present = condition_spec.get('parent_present')
@@ -303,27 +311,10 @@ def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any
                     if not isinstance(field_name, str) or not isinstance(allowed_values, list):
                         item_matches = False
                         break
-                    raw_value = item_context.get(field_name)
-                    field_vocab = item_field_vocabs.get(field_name) if isinstance(item_field_vocabs, dict) else None
-                    normalized_allowed: set[str] = set()
-                    for allowed_value in allowed_values:
-                        candidate_value = allowed_value
-                        if isinstance(candidate_value, str) and isinstance(field_vocab, str):
-                            candidate_value = vocabulary.resolve_canonical(field_vocab, candidate_value) or candidate_value
-                        normalized_candidate = _normalize_scalar(candidate_value)
-                        if normalized_candidate is not None:
-                            normalized_allowed.add(normalized_candidate)
-                    if not normalized_allowed:
-                        item_matches = False
-                        break
-                    resolved_raw_value = raw_value
-                    if isinstance(resolved_raw_value, str) and isinstance(field_vocab, str):
-                        resolved_raw_value = vocabulary.resolve_canonical(field_vocab, resolved_raw_value) or resolved_raw_value
-                    normalized_value = _normalize_scalar(resolved_raw_value)
-                    if normalized_value is None:
-                        item_matches = False
-                        break
-                    if normalized_value not in normalized_allowed:
+                    field_vocab = item_field_vocabs.get(field_name)
+                    normalized_allowed = _allowed(allowed_values, field_vocab)
+                    normalized_value = _normalize_scalar(_canon(field_vocab, item_context.get(field_name)))
+                    if normalized_value is None or normalized_value not in normalized_allowed:
                         item_matches = False
                         break
             conditions.append(item_matches)
@@ -333,19 +324,12 @@ def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any
             if not isinstance(list_path, str) or not isinstance(field_name, str) or not isinstance(allowed_values, list):
                 matches = False
             else:
-                nodes = _resolve_path_nodes(payload, list_path)
-                field_vocab = path_vocabs.get(f"{list_path}.{field_name}") or path_vocabs.get(f"{list_path}[].{field_name}") or item_field_vocabs.get(field_name)
-                normalized_allowed = {_normalize_scalar(vocabulary.resolve_canonical(field_vocab, v) or v if isinstance(v, str) and isinstance(field_vocab, str) else v) for v in allowed_values if isinstance(v, (str, int, float, bool))}
-                matches = False
-                for node in nodes:
-                    if not isinstance(node.value, dict):
-                        continue
-                    raw_value = node.value.get(field_name)
-                    if isinstance(raw_value, str) and isinstance(field_vocab, str):
-                        raw_value = vocabulary.resolve_canonical(field_vocab, raw_value) or raw_value
-                    if _normalize_scalar(raw_value) in normalized_allowed:
-                        matches = True
-                        break
+                field_vocab = _field_vocab(list_path, field_name)
+                normalized_allowed = _allowed(allowed_values, field_vocab)
+                matches = any(
+                    isinstance(node.value, dict) and _normalize_scalar(_canon(field_vocab, node.value.get(field_name))) in normalized_allowed
+                    for node in _resolve_path_nodes(payload, list_path)
+                )
             conditions.append(matches)
         any_item_matches = condition_spec.get('any_item_matches')
         if isinstance(any_item_matches, dict):
@@ -361,12 +345,8 @@ def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any
                     for field_name, allowed_values in field_in.items():
                         if not isinstance(field_name, str) or not isinstance(allowed_values, list):
                             item_ok = False; break
-                        field_vocab = path_vocabs.get(f"{list_path}.{field_name}") or path_vocabs.get(f"{list_path}[].{field_name}") or item_field_vocabs.get(field_name)
-                        normalized_allowed = {_normalize_scalar(vocabulary.resolve_canonical(field_vocab, v) or v if isinstance(v, str) and isinstance(field_vocab, str) else v) for v in allowed_values if isinstance(v, (str, int, float, bool))}
-                        raw_value = node.value.get(field_name)
-                        if isinstance(raw_value, str) and isinstance(field_vocab, str):
-                            raw_value = vocabulary.resolve_canonical(field_vocab, raw_value) or raw_value
-                        if _normalize_scalar(raw_value) not in normalized_allowed:
+                        field_vocab = _field_vocab(list_path, field_name)
+                        if _normalize_scalar(_canon(field_vocab, node.value.get(field_name))) not in _allowed(allowed_values, field_vocab):
                             item_ok = False; break
                     if item_ok:
                         matches = True; break
@@ -377,17 +357,9 @@ def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any
             if not isinstance(field_path, str) or not isinstance(allowed_values, list):
                 matches = False
             else:
-                nodes = _resolve_path_nodes(payload, field_path)
                 field_vocab = path_vocabs.get(field_path)
-                normalized_allowed = {_normalize_scalar(vocabulary.resolve_canonical(field_vocab, v) or v if isinstance(v, str) and isinstance(field_vocab, str) else v) for v in allowed_values if isinstance(v, (str, int, float, bool))}
-                matches = False
-                for node in nodes:
-                    raw_value = node.value
-                    if isinstance(raw_value, str) and isinstance(field_vocab, str):
-                        raw_value = vocabulary.resolve_canonical(field_vocab, raw_value) or raw_value
-                    if _normalize_scalar(raw_value) in normalized_allowed:
-                        matches = True
-                        break
+                normalized_allowed = _allowed(allowed_values, field_vocab)
+                matches = any(_normalize_scalar(_canon(field_vocab, node.value)) in normalized_allowed for node in _resolve_path_nodes(payload, field_path))
             conditions.append(matches)
         modules_any_of = condition_spec.get('modules_any_of')
         if isinstance(modules_any_of, list):

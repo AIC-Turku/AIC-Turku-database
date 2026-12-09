@@ -395,25 +395,28 @@ def render(gaps: dict[str, dict[str, list[str]]]) -> str:
     return "\n".join(lines)
 
 
+def write_or_check(output_path: Path, output: str, *, check: bool, module: str) -> int:
+    """Write a generated reference, or with ``check`` fail when the committed one is stale."""
+    if check:
+        existing = output_path.read_text(encoding="utf-8") if output_path.exists() else ""
+        if existing != output:
+            print(f"{output_path.relative_to(REPO_ROOT)} is out of date.")
+            print(f"Run `python -m {module}` and commit the result.")
+            return 1
+        return 0
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(output, encoding="utf-8")
+    print(f"Generated {output_path.relative_to(REPO_ROOT)}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
                         help="Fail if docs/ledger_gaps.md no longer matches the instrument records.")
     args = parser.parse_args()
-
-    output = render(collect_gaps())
-    if args.check:
-        existing = OUTPUT_PATH.read_text(encoding="utf-8") if OUTPUT_PATH.exists() else ""
-        if existing != output:
-            print(f"{OUTPUT_PATH.relative_to(REPO_ROOT)} is out of date.")
-            print("Run `python -m scripts.ledger_gaps` and commit the result.")
-            return 1
-        return 0
-
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(output, encoding="utf-8")
-    print(f"Generated {OUTPUT_PATH.relative_to(REPO_ROOT)}")
-    return 0
+    return write_or_check(OUTPUT_PATH, render(collect_gaps()), check=args.check, module="scripts.ledger_gaps")
 
 
 if __name__ == "__main__":

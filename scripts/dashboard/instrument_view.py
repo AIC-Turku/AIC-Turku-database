@@ -13,6 +13,10 @@ from typing import Any, Iterable
 
 from scripts.build_context import clean_text
 from scripts.dashboard.optical_path_view import (
+    _human_list,
+    _identity_value,
+    _indefinite_article,
+    _spec_lines,
     build_optical_path_view_dto,
     position_serves_route,
     route_declares_imaging,
@@ -74,17 +78,6 @@ def clean_string_list(values: Any) -> list[str]:
     return [cleaned for item in values if (cleaned := clean_text(item))]
 
 
-def _human_list(items: list[str]) -> str:
-    cleaned = [clean_text(item) for item in items if clean_text(item)]
-    if not cleaned:
-        return ""
-    if len(cleaned) == 1:
-        return cleaned[0]
-    if len(cleaned) == 2:
-        return f"{cleaned[0]} and {cleaned[1]}"
-    return f"{', '.join(cleaned[:-1])}, and {cleaned[-1]}"
-
-
 def _component_reference(manufacturer: Any, model: Any, fallback: str) -> str:
     manufacturer_text = _identity_value(manufacturer)
     model_text = _identity_value(model)
@@ -99,20 +92,6 @@ def _component_reference(manufacturer: Any, model: Any, fallback: str) -> str:
 
 # A recorded manufacturer/model that only restates that the value is unknown is not
 # an identity. Publication prose must not present it as one.
-_PLACEHOLDER_IDENTITY_VALUES = {"unknown", "unknown manufacturer", "placeholder", "n/a", "na", "none", "-", "--", "?"}
-
-
-def _identity_value(value: Any) -> str:
-    """Return an identity string, or "" when it only marks the value unresolved."""
-    cleaned = clean_text(value)
-    lowered = cleaned.lower()
-    if lowered in _PLACEHOLDER_IDENTITY_VALUES:
-        return ""
-    if lowered.startswith("unknown ") or lowered.startswith("placeholder"):
-        return ""
-    return cleaned
-
-
 def _quarep_specs_clause(
     manufacturer: Any,
     model: Any,
@@ -183,21 +162,6 @@ def _append_quarep_specs(
     if not specs:
         return f"{base}." if base else ""
     return f"{base} ({specs})." if base else f"{specs}."
-
-
-def _indefinite_article(following: str) -> str:
-    """Pick "a"/"an" for the word that follows, so prose reads naturally."""
-    word = clean_text(following).lstrip("([").lower()
-    return "an" if word[:1] in {"a", "e", "i", "o", "u"} else "a"
-
-
-def _spec_lines(*pairs: tuple[str, Any]) -> list[str]:
-    lines: list[str] = []
-    for label, raw_value in pairs:
-        if raw_value in (None, "", [], {}):
-            continue
-        lines.append(f"**{label}:** {raw_value}")
-    return lines
 
 
 def _vocab_display(vocabulary: Vocabulary, vocab_name: str, value: Any) -> str:
@@ -1245,8 +1209,3 @@ def build_instrument_mega_dto(vocabulary: Vocabulary, inst: dict[str, Any], ligh
         },
     }
     return dto
-
-
-def build_dashboard_instrument_view(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_dto: dict[str, Any]) -> dict[str, Any]:
-    """Explicitly named dashboard view DTO builder derived from canonical DTOs."""
-    return build_instrument_mega_dto(vocabulary, inst, lightpath_dto)

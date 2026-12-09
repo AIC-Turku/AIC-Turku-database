@@ -464,8 +464,6 @@
       traversal: { illumination: [], detection: [] },
       endpointMechanisms: [],
       endpointIds: [],
-      graphNodes: [],
-      graphEdges: [],
       branchBlocks: [],
     };
   }
@@ -1428,19 +1426,8 @@
       traversal: buildRouteTraversalEntries(instrument, routeRecord, route),
       endpointMechanisms: detectorMechanismsForEndpointIds(instrument, endpointIds, route),
       endpointIds,
-      graphNodes: Array.isArray(routeRecord && routeRecord.graphNodes)
-        ? routeRecord.graphNodes
-        : (Array.isArray(routeRecord && routeRecord.graph_nodes) ? routeRecord.graph_nodes : []),
-      graphEdges: Array.isArray(routeRecord && routeRecord.graphEdges)
-        ? routeRecord.graphEdges
-        : (Array.isArray(routeRecord && routeRecord.graph_edges) ? routeRecord.graph_edges : []),
       branchBlocks: Array.isArray(routeRecord && routeRecord.branchBlocks) ? routeRecord.branchBlocks : [],
     };
-  }
-
-  function routeGraphNodeNumber(node) {
-    const direct = numberOrNull(node && (node.inventory_display_number ?? node.display_number));
-    return direct === null ? null : Math.round(direct);
   }
 
   function routeGraphNodeLabel(node) {
