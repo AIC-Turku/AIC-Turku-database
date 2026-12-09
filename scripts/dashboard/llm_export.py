@@ -918,20 +918,7 @@ def build_llm_inventory_payload(
             )
         )
 
-        llm_context["derived_summaries"] = {
-            "route_planning_summary": route_planning_summary,
-            "hardware_focus_summary": copy.deepcopy(
-                llm_record.get("hardware_focus_summary") or {}
-            ),
-            "methods_summary": copy.deepcopy(
-                (
-                    llm_record.get("methods")
-                    if isinstance(llm_record.get("methods"), dict)
-                    else {}
-                )
-                or {}
-            ),
-        }
+        llm_context["derived_summaries"] = {"route_planning_summary": route_planning_summary}
 
         llm_record["llm_context"] = llm_context
         llm_payload["active_microscopes"].append(llm_record)
