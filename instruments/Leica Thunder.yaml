@@ -302,11 +302,18 @@ hardware:
         name: CYR71010
         product_code: '11525416'
         component_type: filter_cube
-        notes: 'Quad-band. Excitation: 436/28, 506/21, 578/24, 730/40 nm. Dichroic Cutoffs: 459, 523, 598, 763 nm.'
-        # Bands transcribed from existing notes. Dichroic transmission/reflection bands still need confirmation.
+        notes: 'Quad-band. Excitation: 436/28, 506/21, 578/24, 730/40 nm. Dichroic Cutoffs: 459, 523, 598, 763 nm. Dichroic transmission bands are the 50% points of the Leica spectrum for part 11525416 published on FPbase. The published curve ends at 750 nm, so the band above the 763 nm edge is not recorded.'
+        # Excitation and emission bands transcribed from existing notes.
         dichroic:
           component_type: multiband_dichroic
-          cutoffs_nm: [459, 523, 598, 763]
+          name: Di 459-523-598-763
+          transmission_bands:
+          - center_nm: 474
+            width_nm: 30
+          - center_nm: 538.5
+            width_nm: 29
+          - center_nm: 642.5
+            width_nm: 87
         excitation_filter:
           component_type: multiband_bandpass
           bands:
@@ -333,11 +340,20 @@ hardware:
         name: DFT51010
         product_code: '11525418'
         component_type: filter_cube
-        notes: 'Quad-band. Excitation: 391/32, 479/33, 554/24, 638/31 nm. Dichroic Cutoffs: 415, 500, 572, 660 nm.'
-        # Bands transcribed from existing notes. Dichroic transmission/reflection bands still need confirmation.
+        notes: 'Quad-band. Excitation: 391/32, 479/33, 554/24, 638/31 nm. Dichroic Cutoffs: 415, 500, 572, 660 nm. Dichroic transmission bands are the 50% points of the Leica spectrum for part 11525418 published on FPbase.'
+        # Excitation and emission bands transcribed from existing notes.
         dichroic:
           component_type: multiband_dichroic
-          cutoffs_nm: [415, 500, 572, 660]
+          name: Di 415-500-572-660
+          transmission_bands:
+          - center_nm: 434.5
+            width_nm: 41
+          - center_nm: 518
+            width_nm: 34
+          - center_nm: 593
+            width_nm: 40
+          - center_nm: 697.5
+            width_nm: 73
         excitation_filter:
           component_type: multiband_bandpass
           bands:

@@ -42,10 +42,11 @@ hardware:
     - kind: multiphoton_laser
       manufacturer: Coherent # Extracted from model string
       model: Compact OPO
-      wavelength_nm: tunable
+      tunable_min_nm: 1000
+      tunable_max_nm: 1600
       power: ''
       role: excitation
-      notes: 'extends tunable range to 1600 nm'
+      notes: 'extends tunable range to 1600 nm. Signal tuning range 1000-1600 nm when pumped by a Chameleon Ultra II (Coherent Chameleon Compact OPO datasheet; 1000-1350 nm with a Vision II pump).'
       url: ''
       id: compact_opo
     - kind: multiphoton_laser

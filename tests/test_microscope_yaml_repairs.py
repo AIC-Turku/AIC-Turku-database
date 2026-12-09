@@ -241,19 +241,19 @@ def test_partial_cube_repairs_preserve_missing_dichroic_diagnostics(name, mechan
         assert 'bands' not in cube  # spectra live on the parts, not copied to the cube
 
 
-def test_cube_dichroic_recorded_only_by_edges_is_flagged_not_simulated():
-    # Leica Thunder cubes: the dichroic edges are recorded (cutoffs_nm), which does
-    # not say which side of each edge transmits, so the cube cannot be simulated.
+def test_thunder_quad_cubes_are_simulated_from_the_dichroic_transmission_bands():
+    # The Leica Thunder quad dichroics were once recorded by edges only (cutoffs_nm),
+    # which does not say which side of each edge transmits; their transmission bands
+    # now come from Leica's published spectra, so both cubes are simulated.
     source = next(item for item in ledger('Leica Thunder.yaml')['hardware']['optical_path_elements']
                   if item['id'] == 'filter_turret')
     for index in range(2):
         cube = source['positions'][f'Pos_{index + 1}']
         assert cube['excitation_filter'] and cube['emission_filter']
-        assert cube['dichroic']['cutoffs_nm']
+        assert 'cutoffs_nm' not in cube['dichroic'] and cube['dichroic']['transmission_bands']
         pos = position('Leica Thunder.yaml', 'cube', 'filter_turret', index)
-        assert pos.get('_unsupported_spectral_model')
-        reasons = [op.get('unsupported_reason') or '' for op in pos['spectral_ops']['illumination']]
-        assert any('cutoffs_nm' in reason for reason in reasons)
+        assert not pos.get('_unsupported_spectral_model')
+        assert not pos.get('_cube_incomplete')
 
 
 
