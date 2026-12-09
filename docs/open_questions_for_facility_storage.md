@@ -48,7 +48,7 @@ instrument records in `AIC-Turku/AIC-Turku-database` (`instruments/*.yaml`).
 ### Lambert FLIM
 16. **Multi-LED excitation:** who made it, and what are the bandwidths of the 406, 469 and 533 nm LEDs? The Lambert quote or delivery notes may say.
 17. **Acquisition software:** what is its name and version?
-18. **LIFA camera:** what are its pixel size and QE?
+18. **LIFA camera:** which camera and intensifier is it (LI2CAM or TRiCAM; fibre- or lens-coupled; intensifier generation and photocathode)? Lambert gives an effective pixel size of 10.3 µm for fibre-coupled units and 12.9 µm lens-coupled; the QE depends on the photocathode.
 
 ### Leica DM IRBE, Leica DM RB, Leica DM RE
 19. **Camera:** which camera is on each stand, by manufacturer and model, and what is its pixel size?
@@ -59,7 +59,7 @@ instrument records in `AIC-Turku/AIC-Turku-database` (`instruments/*.yaml`).
 
 ### Leica Thunder
 22. **LAS X with Navigator:** which version?
-23. **Filter cubes CYR71010 and DFT51010:** what are the dichroics' band edges or spectra, and which side of each edge is transmitted? Leica cube data sheets would say.
+23. **Filter cube CYR71010 (11525416):** what does the dichroic do above 750 nm? Leica's published curve stops there, so the Cy7 band above the 763 nm edge is not recorded. The other bands of both cubes are now recorded.
 24. **Leica K3C colour camera:** what is its QE, if any document gives it?
 
 ### MSquared Aurora Airy Beam
@@ -110,7 +110,7 @@ instrument records in `AIC-Turku/AIC-Turku-database` (`instruments/*.yaml`).
 
 ### Retired instruments (low priority)
 50. **Zeiss LSM 510 JPK AFM:** what were the laser, PMT, objective, scanner and acquisition software?
-51. **Leica TCS SP5 Multiphoton:** what was the Coherent Compact OPO's tuning range? Who made the non-descanned PMTs? Which version of LAS AF was installed?
+51. **Leica TCS SP5 Multiphoton:** who made the non-descanned PMTs? Which version of LAS AF was installed?
 
 ---
 
