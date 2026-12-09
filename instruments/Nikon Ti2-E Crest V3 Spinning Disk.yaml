@@ -263,10 +263,35 @@ hardware:
   - kind: led
     manufacturer: Nikon
     model: D-LEDI Fluorescence LED Illumination System
+    wavelength_nm: 385
     power: ''
-    notes: For widefield epifluorescence. Four-LED source (385, 475, 550 and 621 nm, Nikon specification), not a broadband lamp.
-    url: ''
-    id: d_ledi_fluorescence_led_illumination_system
+    notes: 385 nm channel of the four-LED D-LEDI (385, 475, 550 and 621 nm, Nikon specification) for widefield epifluorescence. Nikon does not publish the LED bandwidths.
+    url: https://www.microscope.healthcare.nikon.com/products/light-sources/d-ledi
+    id: d_ledi_385
+  - kind: led
+    manufacturer: Nikon
+    model: D-LEDI Fluorescence LED Illumination System
+    wavelength_nm: 475
+    power: ''
+    notes: 475 nm channel of the four-LED D-LEDI (385, 475, 550 and 621 nm, Nikon specification) for widefield epifluorescence. Nikon does not publish the LED bandwidths.
+    url: https://www.microscope.healthcare.nikon.com/products/light-sources/d-ledi
+    id: d_ledi_475
+  - kind: led
+    manufacturer: Nikon
+    model: D-LEDI Fluorescence LED Illumination System
+    wavelength_nm: 550
+    power: ''
+    notes: 550 nm channel of the four-LED D-LEDI (385, 475, 550 and 621 nm, Nikon specification) for widefield epifluorescence. Nikon does not publish the LED bandwidths.
+    url: https://www.microscope.healthcare.nikon.com/products/light-sources/d-ledi
+    id: d_ledi_550
+  - kind: led
+    manufacturer: Nikon
+    model: D-LEDI Fluorescence LED Illumination System
+    wavelength_nm: 621
+    power: ''
+    notes: 621 nm channel of the four-LED D-LEDI (385, 475, 550 and 621 nm, Nikon specification) for widefield epifluorescence. Nikon does not publish the LED bandwidths.
+    url: https://www.microscope.healthcare.nikon.com/products/light-sources/d-ledi
+    id: d_ledi_621
   - kind: led
     manufacturer: Nikon
     model: T12-D-LHLED LED Lamp House
@@ -553,7 +578,10 @@ light_paths:
   - confocal_spinning_disk
 - id: widefield_fluorescence
   illumination_sequence:
-  - source_id: d_ledi_fluorescence_led_illumination_system
+  - source_id: d_ledi_385
+  - source_id: d_ledi_475
+  - source_id: d_ledi_550
+  - source_id: d_ledi_621
   - optical_path_element_id: epi_turret
   sample: {}
   detection_sequence:

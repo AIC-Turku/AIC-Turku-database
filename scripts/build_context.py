@@ -191,29 +191,18 @@ def build_instrument_context(
     )
 
 
+_LIGHT_SOURCE_KEYS = (
+    "id", "kind", "manufacturer", "model", "product_code", "technology",
+    "wavelength_nm", "width_nm", "tunable_min_nm", "tunable_max_nm",
+    "broadband_min_nm", "broadband_max_nm", "simultaneous_lines_max", "power",
+    "role", "timing_mode", "pulse_width_ps", "repetition_rate_mhz",
+    "depletion_targets_nm", "notes", "url",
+)
+
+
 def _normalized_light_source_payload(light_source: dict[str, Any], get_val: Any) -> dict[str, Any]:
     """(Flow BC-005)"""
-    return {
-        "id": get_val(light_source, "id"),
-        "kind": get_val(light_source, "kind"),
-        "manufacturer": get_val(light_source, "manufacturer"),
-        "model": get_val(light_source, "model"),
-        "product_code": get_val(light_source, "product_code"),
-        "technology": get_val(light_source, "technology"),
-        "wavelength_nm": get_val(light_source, "wavelength_nm"),
-        "width_nm": get_val(light_source, "width_nm"),
-        "tunable_min_nm": get_val(light_source, "tunable_min_nm"),
-        "tunable_max_nm": get_val(light_source, "tunable_max_nm"),
-        "simultaneous_lines_max": get_val(light_source, "simultaneous_lines_max"),
-        "power": get_val(light_source, "power"),
-        "role": get_val(light_source, "role"),
-        "timing_mode": get_val(light_source, "timing_mode"),
-        "pulse_width_ps": get_val(light_source, "pulse_width_ps"),
-        "repetition_rate_mhz": get_val(light_source, "repetition_rate_mhz"),
-        "depletion_targets_nm": get_val(light_source, "depletion_targets_nm"),
-        "notes": get_val(light_source, "notes"),
-        "url": get_val(light_source, "url"),
-    }
+    return {key: get_val(light_source, key) for key in _LIGHT_SOURCE_KEYS}
 
 
 def _normalized_detector_payload(detector: dict[str, Any], get_val: Any) -> dict[str, Any]:

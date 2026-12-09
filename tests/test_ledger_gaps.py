@@ -214,3 +214,4 @@ def test_assumed_source_spectra_are_named_not_hidden():
     assert source_spectrum_assumption({"kind": "led", "wavelength_nm": 470, "width_nm": 20}) is None
     assert "single line" in source_spectrum_assumption({"kind": "led", "wavelength_nm": 470})
     assert "no spectrum recorded" in source_spectrum_assumption({"kind": "led"})
+    assert source_spectrum_assumption({"kind": "led", "broadband_min_nm": 400, "broadband_max_nm": 725}) is None

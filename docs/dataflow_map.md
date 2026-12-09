@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1095 functions, methods and classes; 0 dead ends.
+1108 functions, methods and classes; 0 dead ends.
 
 ## Entries
 
@@ -239,22 +239,22 @@ None.
 | BC-002 | `_diag` | 44 | BC-003, BC-004 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
 | BC-003 | `_build_vm_payload_from_canonical_lightpath` | 56 | BC-004 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
 | BC-004 | `build_instrument_context` | 82 | GA-010, SR-019; tests: 14 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
-| BC-005 | `_normalized_light_source_payload` | 194 | BC-015 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-006 | `_normalized_detector_payload` | 219 | BC-015 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-007 | `clean_text` | 246 | AP-008, AP-011, AP-017, AP-020, AP-023, AP-024, +64 more | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-008 | `is_valid_instrument_id` | 260 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-009 | `strip_empty_values` | 265 | BC-012, BC-015, BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-010 | `strip_empty_values.is_empty` | 268 | BC-009 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-011 | `_default_repository_vocabulary` | 302 | BC-012, BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-012 | `normalize_software` | 310 | BC-019; tests: 2 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-013 | `normalize_software.normalize_role` | 314 | BC-012 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-014 | `normalize_software_status` | 365 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-015 | `normalize_hardware` | 373 | BC-019; tests: 2 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-016 | `normalize_hardware.get_val` | 378 | BC-015 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-017 | `_derive_capabilities_from_legacy_modalities` | 474 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-018 | `_normalize_light_paths` | 493 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-019 | `normalize_instrument_dto` | 510 | LD-016; tests: 13 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-020 | `_discover_image_filename` | 705 | <module>, BC-019 | Audit PDFs, CI: code gates, CI: data-flow map, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-005 | `_normalized_light_source_payload` | 203 | BC-015 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-006 | `_normalized_detector_payload` | 208 | BC-015 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-007 | `clean_text` | 235 | AP-008, AP-011, AP-017, AP-020, AP-023, AP-024, +64 more | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-008 | `is_valid_instrument_id` | 249 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-009 | `strip_empty_values` | 254 | BC-012, BC-015, BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-010 | `strip_empty_values.is_empty` | 257 | BC-009 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-011 | `_default_repository_vocabulary` | 291 | BC-012, BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-012 | `normalize_software` | 299 | BC-019; tests: 2 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-013 | `normalize_software.normalize_role` | 303 | BC-012 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-014 | `normalize_software_status` | 354 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-015 | `normalize_hardware` | 362 | BC-019; tests: 2 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-016 | `normalize_hardware.get_val` | 367 | BC-015 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-017 | `_derive_capabilities_from_legacy_modalities` | 463 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-018 | `_normalize_light_paths` | 482 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-019 | `normalize_instrument_dto` | 499 | LD-016; tests: 13 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-020 | `_discover_image_filename` | 694 | <module>, BC-019 | Audit PDFs, CI: code gates, CI: data-flow map, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/build_local_spectra_index.py
 
@@ -774,7 +774,7 @@ None.
 | LPM-004 | `_resolve_component_type_label` | 93 | SO-003 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-005 | `_resolve_cube_link_label` | 107 | RG-007, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-006 | `_is_positive_number` | 112 | SO-002, SO-003, SO-022 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-007 | `_coerce_number` | 121 | LPM-008, SE-003, SO-002, SO-006, SO-007, SO-009, +3 more | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-007 | `_coerce_number` | 121 | LPM-008, SE-003, SO-002, SO-006, SO-007, SO-009, +4 more | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-008 | `_format_numeric` | 139 | RG-016, SO-002, SO-003 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-009 | `_clean_string` | 148 | LPM-010, LPM-012, LPM-018, PC-003, PC-009, PC-012, +32 more | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-010 | `_clean_identifier` | 160 | LPM-017, LPM-018, PC-002, PC-005, PC-010, PC-012, +24 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
@@ -875,26 +875,27 @@ None.
 | SO-004 | `_render_kind` | 176 | SO-012 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | SO-005 | `_build_details` | 202 | RG-007, SO-012, SO-016, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | SO-006 | `_normalize_component_numeric_fields` | 218 | SO-012, SO-016 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-007 | `_extract_dichroic_spectral_data` | 305 | SO-009, SO-011; tests: 1 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-008 | `_dichroic_unsupported_reason` | 327 | SO-009, SO-011 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-009 | `_spectral_ops_for_component` | 342 | SO-011, SO-012; tests: 3 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-010 | `spectral_ops_are_unsupported` | 549 | RG-007, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-011 | `_cube_spectral_ops` | 563 | RG-007, SO-009, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-012 | `_component_payload` | 652 | RG-006, RG-007, SO-023, SO-024, SO-025, VC-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-013 | `infer_light_source_role` | 696 | FA-008; tests: 2 | README: full audit |
-| SO-014 | `_source_behavior_kind` | 718 | SO-015 | CI: ledger gaps |
-| SO-015 | `source_spectrum_assumption` | 729 | LG-009; tests: 1 | CI: ledger gaps |
-| SO-016 | `_terminal_payload_from_endpoint` | 755 | SO-019, VP-006 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-017 | `_candidate_terminals_for_routes` | 839 | SO-024, VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-018 | `_resolve_target_ids` | 860 | SO-026, VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-019 | `_append_inferred_terminal` | 894 | SO-020 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-020 | `_infer_default_terminals` | 917 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-021 | `_infer_default_terminals.has_endpoint` | 931 | SO-020 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-022 | `_mechanism_payload` | 992 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-023 | `_cube_mechanism_payload` | 1123 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-024 | `_splitter_payload` | 1228 | VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-025 | `_splitter_payload.branch_component` | 1252 | SO-024 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-026 | `_splitter_payload.branch_targets` | 1273 | SO-024 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-007 | `_extract_dichroic_spectral_data` | 297 | SO-009, SO-011; tests: 1 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-008 | `_dichroic_unsupported_reason` | 319 | SO-009, SO-011 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-027 | `_normalized_bands` | 334 | SO-009 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-009 | `_spectral_ops_for_component` | 341 | SO-011, SO-012; tests: 4 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-010 | `spectral_ops_are_unsupported` | 531 | RG-007, SO-012, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-011 | `_cube_spectral_ops` | 545 | RG-007, SO-009, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-012 | `_component_payload` | 634 | RG-006, RG-007, SO-023, SO-024, SO-025, VC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-013 | `infer_light_source_role` | 678 | FA-008; tests: 2 | README: full audit |
+| SO-014 | `_source_behavior_kind` | 700 | SO-015 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-015 | `source_spectrum_assumption` | 711 | LG-009, VP-008; tests: 1 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-016 | `_terminal_payload_from_endpoint` | 735 | SO-019, VP-006 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-017 | `_candidate_terminals_for_routes` | 819 | SO-024, VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-018 | `_resolve_target_ids` | 840 | SO-026, VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-019 | `_append_inferred_terminal` | 874 | SO-020 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-020 | `_infer_default_terminals` | 897 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-021 | `_infer_default_terminals.has_endpoint` | 911 | SO-020 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-022 | `_mechanism_payload` | 972 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-023 | `_cube_mechanism_payload` | 1103 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-024 | `_splitter_payload` | 1208 | VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-025 | `_splitter_payload.branch_component` | 1232 | SO-024 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-026 | `_splitter_payload.branch_targets` | 1253 | SO-024 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/validate_contract.py
 
@@ -916,13 +917,14 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VP-001 | `_json_clone` | 54 | VP-005, VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VP-002 | `_is_missing_vocab_label` | 59 | VP-003 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VP-003 | `_normalize_splitter_runtime_contract` | 64 | VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VP-004 | `generate_virtual_microscope_payload` | 105 | BC-004, FA-010, LM-011; tests: 92 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VP-005 | `_generate_virtual_microscope_payload_inner` | 140 | VP-004 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VP-006 | `_generate_virtual_microscope_payload_inner.terminal_from_endpoint` | 233 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VP-007 | `_generate_virtual_microscope_payload_inner.splitter_payload_from` | 272 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-001 | `_json_clone` | 55 | VP-005, VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-002 | `_is_missing_vocab_label` | 60 | VP-003 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-003 | `_normalize_splitter_runtime_contract` | 65 | VP-007 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-008 | `_with_spectrum_assumptions` | 106 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-004 | `generate_virtual_microscope_payload` | 114 | BC-004, FA-010, LM-011; tests: 93 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-005 | `_generate_virtual_microscope_payload_inner` | 149 | VP-004 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-006 | `_generate_virtual_microscope_payload_inner.terminal_from_endpoint` | 242 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VP-007 | `_generate_virtual_microscope_payload_inner.splitter_payload_from` | 281 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/objective_pool.py
 
@@ -994,10 +996,10 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VMA-001 | `cleanString` | 83 | VMA-008, VMA-010, VMA-011, VMA-012, VMA-014, VMA-015, +50 more; tests: 1 | Virtual microscope |
+| VMA-001 | `cleanString` | 83 | VMA-008, VMA-010, VMA-011, VMA-012, VMA-014, VMA-015, +52 more; tests: 1 | Virtual microscope |
 | VMA-002 | `escapeHtml` | 88 | VMA-138, VMA-140; tests: 1 | Virtual microscope |
-| VMA-003 | `numberOrNull` | 102 | VMA-006, VMA-021, VMA-022, VMA-023, VMA-043, VMA-045, +17 more | Virtual microscope |
-| VMA-004 | `componentLabel` | 112 | VMA-019, VMA-044, VMA-142 | Virtual microscope |
+| VMA-003 | `numberOrNull` | 102 | VMA-006, VMA-021, VMA-022, VMA-023, VMA-043, VMA-045, +18 more | Virtual microscope |
+| VMA-004 | `componentLabel` | 112 | VMA-019, VMA-142 | Virtual microscope |
 | VMA-005 | `rgbaFromHex` | 117 | VMA-125, VMA-127, VMA-128 | Virtual microscope |
 | VMA-006 | `colorHex` | 127 | VMA-125, VMA-127, VMA-128, VMA-140, VMA-164; tests: 1 | Virtual microscope |
 | VMA-007 | `colorHex.toHex` | 156 | VMA-006 | Virtual microscope |
@@ -1007,81 +1009,83 @@ None.
 | VMA-011 | `buildPipelineStages` | 194 | VMA-087; tests: 1 | Virtual microscope |
 | VMA-012 | `setStatusMessage` | 251 | VMA-014, VMA-045, VMA-137; tests: 1 | Virtual microscope |
 | VMA-013 | `persistSelectedConfiguration` | 258 | VMA-142; tests: 3 | Virtual microscope |
-| VMA-014 | `renderSequentialAcquisitionPlan` | 274 | VMA-045; tests: 1 | Virtual microscope |
-| VMA-015 | `setInlineStatus` | 318 | VMA-027, VMA-079, VMA-106, VMA-127, VMA-128, VMA-142, +3 more; tests: 1 | Virtual microscope |
-| VMA-016 | `stageDisplayName` | 326 | VMA-017 | Virtual microscope |
-| VMA-017 | `maskIssueSummary` | 333 | VMA-018, VMA-045, VMA-127, VMA-128, VMA-137 | Virtual microscope |
-| VMA-018 | `missingSpectralOpsMessage` | 341 | VMA-020 | Virtual microscope |
-| VMA-019 | `safeComponentMask` | 346 | VMA-123, VMA-135; tests: 1 | Virtual microscope |
-| VMA-020 | `safeComponentMask.warnMissingOps` | 359 | VMA-019; tests: 1 | Virtual microscope |
-| VMA-021 | `formatNumericNm` | 396 | VMA-022 | Virtual microscope |
-| VMA-022 | `formatComponentMetadata` | 402 | VMA-028 | Virtual microscope |
-| VMA-023 | `formatComponentMetadata.renderBandList` | 421 | VMA-022 | Virtual microscope |
-| VMA-024 | `createMetadataBlock` | 467 | VMA-030, VMA-094, VMA-101 | Virtual microscope |
-| VMA-025 | `splitterBranchSelectionKey` | 474 | VMA-043, VMA-051, VMA-052 | Virtual microscope |
-| VMA-026 | `emptyRouteTopology` | 483 | VMA-027 | Virtual microscope |
-| VMA-027 | `safeDeriveRouteTopology` | 498 | VMA-079, VMA-080, VMA-081, VMA-087, VMA-106 | Virtual microscope |
-| VMA-028 | `updateMetadataBlock` | 511 | VMA-030, VMA-096, VMA-102 | Virtual microscope |
-| VMA-029 | `parseJsonValue` | 532 | VMA-096 | Virtual microscope |
-| VMA-030 | `createLinkedStageNote` | 541 | VMA-071, VMA-086 | Virtual microscope |
-| VMA-031 | `createPipelineBadge` | 561 | VMA-087; tests: 1 | Virtual microscope |
-| VMA-032 | `createPipeSegment` | 573 | VMA-087; tests: 1 | Virtual microscope |
-| VMA-033 | `createInspectorPanel` | 585 | VMA-087 | Virtual microscope |
-| VMA-034 | `setInspectorStage` | 603 | VMA-031, VMA-087 | Virtual microscope |
-| VMA-035 | `setPipeSpectrumColor` | 618 | VMA-038; tests: 1 | Virtual microscope |
-| VMA-036 | `emptySpectrumForGrid` | 628 | VMA-038, VMA-039 | Virtual microscope |
-| VMA-037 | `spectrumHasMeaningfulThroughput` | 633 | VMA-038; tests: 1 | Virtual microscope |
-| VMA-038 | `updatePipelineBeamColors` | 638 | VMA-142; tests: 1 | Virtual microscope |
-| VMA-039 | `buildStepSpectra` | 687 | VMA-038; tests: 1 | Virtual microscope |
-| VMA-040 | `buildStepSpectra.componentForStep` | 704 | VMA-041, VMA-042 | Virtual microscope |
-| VMA-041 | `buildStepSpectra.stepHasUnsupportedOptics` | 716 | VMA-039; tests: 1 | Virtual microscope |
-| VMA-042 | `buildStepSpectra.applyStepComponent` | 734 | VMA-039 | Virtual microscope |
-| VMA-043 | `applyOptimizedConfiguration` | 809 | VMA-014, VMA-045; tests: 1 | Virtual microscope |
-| VMA-044 | `unsupportedTraversalIssues` | 869 | VMA-045; tests: 1 | Virtual microscope |
-| VMA-045 | `runAutoConfigure` | 911 | VMA-079; tests: 1 | Virtual microscope |
-| VMA-046 | `mapToArray` | 996 | VMA-045, VMA-120, VMA-127, VMA-128, VMA-131, VMA-138, +3 more; tests: 1 | Virtual microscope |
-| VMA-047 | `routeSelectionIsExplicit` | 1001 | VMA-085, VMA-142 | Virtual microscope |
-| VMA-048 | `strictHardwareTruthMode` | 1006 | VMA-081, VMA-142; tests: 1 | Virtual microscope |
-| VMA-049 | `uniqueTexts` | 1011 | VMA-045, VMA-138, VMA-147, VMA-148, VMA-149, VMA-153 | Virtual microscope |
-| VMA-050 | `sourceSettingKey` | 1019 | VMA-055, VMA-088 | Virtual microscope |
-| VMA-051 | `ensureSplitterBranchSelection` | 1042 | VMA-106; tests: 1 | Virtual microscope |
-| VMA-052 | `autoSelectBranchForDetector` | 1060 | VMA-043, VMA-101; tests: 1 | Virtual microscope |
-| VMA-053 | `knownEndpointEntries` | 1081 | VMA-054 | Virtual microscope |
-| VMA-054 | `endpointLabelForTargetId` | 1109 | VMA-069 | Virtual microscope |
-| VMA-055 | `ensureSourceSetting` | 1117 | VMA-043, VMA-073, VMA-076, VMA-085, VMA-088, VMA-106, +1 more | Virtual microscope |
-| VMA-056 | `parseCollectionWindow` | 1135 | VMA-057 | Virtual microscope |
-| VMA-057 | `defaultDetectorCollection` | 1152 | VMA-059 | Virtual microscope |
-| VMA-058 | `detectorSettingKey` | 1168 | VMA-059 | Virtual microscope |
-| VMA-059 | `ensureDetectorSetting` | 1178 | VMA-043, VMA-076, VMA-101, VMA-106 | Virtual microscope |
-| VMA-060 | `mechanismsForRoute` | 1195 | VMA-043, VMA-053, VMA-064, VMA-065, VMA-066, VMA-071, +5 more | Virtual microscope |
-| VMA-061 | `positionsForRoute` | 1200 | VMA-043, VMA-053, VMA-064, VMA-065, VMA-073, VMA-076, +6 more | Virtual microscope |
-| VMA-062 | `normalizeRouteRecord` | 1208 | VMA-063 | Virtual microscope |
-| VMA-063 | `routeRecordForInstrument` | 1224 | VMA-070 | Virtual microscope |
-| VMA-064 | `detectorMechanismsForEndpointIds` | 1247 | VMA-070 | Virtual microscope |
-| VMA-065 | `sourceMechanismsForSourceIds` | 1255 | VMA-070 | Virtual microscope |
-| VMA-066 | `opticalMechanismCatalog` | 1263 | VMA-068 | Virtual microscope |
-| VMA-067 | `authoritativeRouteSteps` | 1276 | VMA-011, VMA-068, VMA-070, VMA-106; tests: 1 | Virtual microscope |
-| VMA-068 | `buildRouteTraversalEntries` | 1283 | VMA-070; tests: 1 | Virtual microscope |
-| VMA-069 | `buildRouteTraversalEntries.buildResolvedTraversal` | 1291 | VMA-068 | Virtual microscope |
-| VMA-070 | `deriveRouteTopology` | 1365 | VMA-027; tests: 1 | Virtual microscope |
-| VMA-071 | `buildDerivedControlGroups` | 1408 | VMA-087; tests: 1 | Virtual microscope |
-| VMA-072 | `activeRouteOrder` | 1495 | VMA-073 | Virtual microscope |
-| VMA-073 | `inferRouteFromSourceSettings` | 1503 | VMA-085, VMA-142 | Virtual microscope |
-| VMA-074 | `normalizeRouteLabel` | 1519 | VMA-081, VMA-088, VMA-138; tests: 1 | Virtual microscope |
-| VMA-075 | `describeSpectraSource` | 1529 | VMA-138, VMA-163, VMA-164 | Virtual microscope |
-| VMA-076 | `seedSettingsFromInstrument` | 1547 | VMA-080 | Virtual microscope |
-| VMA-077 | `populateScopeSelector` | 1560 | VMA-078 | Virtual microscope |
-| VMA-078 | `initInstrumentList` | 1571 | VMA-079 | Virtual microscope |
-| VMA-079 | `init` | 1582 | <top> | Virtual microscope |
-| VMA-080 | `loadInstrument` | 1631 | VMA-078, VMA-079 | Virtual microscope |
-| VMA-081 | `renderRouteSelector` | 1644 | VMA-080 | Virtual microscope |
-| VMA-082 | `snapshotStageSelections` | 1690 | VMA-087 | Virtual microscope |
-| VMA-083 | `restoreStageSelections` | 1699 | VMA-087 | Virtual microscope |
-| VMA-084 | `normalizeSourceRoutes` | 1711 | VMA-050, VMA-085, VMA-088; tests: 2 | Virtual microscope |
-| VMA-085 | `pruneConflictingSources` | 1717 | VMA-088 | Virtual microscope |
-| VMA-086 | `appendTraversalEntries` | 1733 | VMA-071; tests: 1 | Virtual microscope |
-| VMA-087 | `renderGraphFlow` | 1758 | VMA-043, VMA-079, VMA-080, VMA-088, VMA-098, VMA-101 | Virtual microscope |
-| VMA-088 | `createLightSourceControl` | 1827 | VMA-071 | Virtual microscope |
+| VMA-171 | `assumedSourceSpectra` | 275 | VMA-045 | Virtual microscope |
+| VMA-169 | `planStepSummary` | 288 | VMA-014 | Virtual microscope |
+| VMA-170 | `planStepSummary.positionLabel` | 291 | VMA-169 | Virtual microscope |
+| VMA-014 | `renderSequentialAcquisitionPlan` | 311 | VMA-045; tests: 1 | Virtual microscope |
+| VMA-015 | `setInlineStatus` | 348 | VMA-027, VMA-079, VMA-106, VMA-127, VMA-128, VMA-142, +3 more; tests: 1 | Virtual microscope |
+| VMA-016 | `stageDisplayName` | 356 | VMA-017 | Virtual microscope |
+| VMA-017 | `maskIssueSummary` | 363 | VMA-018, VMA-127, VMA-128, VMA-137 | Virtual microscope |
+| VMA-018 | `missingSpectralOpsMessage` | 371 | VMA-020 | Virtual microscope |
+| VMA-019 | `safeComponentMask` | 376 | VMA-123, VMA-135; tests: 1 | Virtual microscope |
+| VMA-020 | `safeComponentMask.warnMissingOps` | 389 | VMA-019; tests: 1 | Virtual microscope |
+| VMA-021 | `formatNumericNm` | 426 | VMA-022 | Virtual microscope |
+| VMA-022 | `formatComponentMetadata` | 432 | VMA-028 | Virtual microscope |
+| VMA-023 | `formatComponentMetadata.renderBandList` | 451 | VMA-022 | Virtual microscope |
+| VMA-024 | `createMetadataBlock` | 497 | VMA-030, VMA-094, VMA-101 | Virtual microscope |
+| VMA-025 | `splitterBranchSelectionKey` | 504 | VMA-043, VMA-051, VMA-052 | Virtual microscope |
+| VMA-026 | `emptyRouteTopology` | 513 | VMA-027 | Virtual microscope |
+| VMA-027 | `safeDeriveRouteTopology` | 528 | VMA-079, VMA-080, VMA-081, VMA-087, VMA-106 | Virtual microscope |
+| VMA-028 | `updateMetadataBlock` | 541 | VMA-030, VMA-096, VMA-102 | Virtual microscope |
+| VMA-029 | `parseJsonValue` | 562 | VMA-096 | Virtual microscope |
+| VMA-030 | `createLinkedStageNote` | 571 | VMA-071, VMA-086 | Virtual microscope |
+| VMA-031 | `createPipelineBadge` | 591 | VMA-087; tests: 1 | Virtual microscope |
+| VMA-032 | `createPipeSegment` | 603 | VMA-087; tests: 1 | Virtual microscope |
+| VMA-033 | `createInspectorPanel` | 615 | VMA-087 | Virtual microscope |
+| VMA-034 | `setInspectorStage` | 633 | VMA-031, VMA-087 | Virtual microscope |
+| VMA-035 | `setPipeSpectrumColor` | 648 | VMA-038; tests: 1 | Virtual microscope |
+| VMA-036 | `emptySpectrumForGrid` | 658 | VMA-038, VMA-039 | Virtual microscope |
+| VMA-037 | `spectrumHasMeaningfulThroughput` | 663 | VMA-038; tests: 1 | Virtual microscope |
+| VMA-038 | `updatePipelineBeamColors` | 668 | VMA-142; tests: 1 | Virtual microscope |
+| VMA-039 | `buildStepSpectra` | 717 | VMA-038; tests: 1 | Virtual microscope |
+| VMA-040 | `buildStepSpectra.componentForStep` | 734 | VMA-041, VMA-042 | Virtual microscope |
+| VMA-041 | `buildStepSpectra.stepHasUnsupportedOptics` | 746 | VMA-039; tests: 1 | Virtual microscope |
+| VMA-042 | `buildStepSpectra.applyStepComponent` | 764 | VMA-039 | Virtual microscope |
+| VMA-043 | `applyOptimizedConfiguration` | 839 | VMA-014, VMA-045; tests: 1 | Virtual microscope |
+| VMA-045 | `runAutoConfigure` | 899 | VMA-079; tests: 1 | Virtual microscope |
+| VMA-046 | `mapToArray` | 990 | VMA-045, VMA-120, VMA-127, VMA-128, VMA-131, VMA-138, +3 more; tests: 1 | Virtual microscope |
+| VMA-047 | `routeSelectionIsExplicit` | 995 | VMA-085, VMA-142 | Virtual microscope |
+| VMA-048 | `strictHardwareTruthMode` | 1000 | VMA-081, VMA-142; tests: 1 | Virtual microscope |
+| VMA-049 | `uniqueTexts` | 1005 | VMA-138, VMA-147, VMA-148, VMA-149, VMA-153 | Virtual microscope |
+| VMA-050 | `sourceSettingKey` | 1013 | VMA-055, VMA-088 | Virtual microscope |
+| VMA-051 | `ensureSplitterBranchSelection` | 1036 | VMA-106; tests: 1 | Virtual microscope |
+| VMA-052 | `autoSelectBranchForDetector` | 1054 | VMA-043, VMA-101; tests: 1 | Virtual microscope |
+| VMA-053 | `knownEndpointEntries` | 1075 | VMA-054 | Virtual microscope |
+| VMA-054 | `endpointLabelForTargetId` | 1103 | VMA-069 | Virtual microscope |
+| VMA-055 | `ensureSourceSetting` | 1111 | VMA-043, VMA-073, VMA-076, VMA-085, VMA-088, VMA-106, +1 more | Virtual microscope |
+| VMA-056 | `parseCollectionWindow` | 1129 | VMA-057 | Virtual microscope |
+| VMA-057 | `defaultDetectorCollection` | 1146 | VMA-059 | Virtual microscope |
+| VMA-058 | `detectorSettingKey` | 1162 | VMA-059 | Virtual microscope |
+| VMA-059 | `ensureDetectorSetting` | 1172 | VMA-043, VMA-076, VMA-101, VMA-106 | Virtual microscope |
+| VMA-060 | `mechanismsForRoute` | 1189 | VMA-043, VMA-053, VMA-064, VMA-065, VMA-066, VMA-071, +5 more | Virtual microscope |
+| VMA-061 | `positionsForRoute` | 1194 | VMA-043, VMA-053, VMA-064, VMA-065, VMA-073, VMA-076, +6 more | Virtual microscope |
+| VMA-062 | `normalizeRouteRecord` | 1202 | VMA-063 | Virtual microscope |
+| VMA-063 | `routeRecordForInstrument` | 1218 | VMA-070 | Virtual microscope |
+| VMA-064 | `detectorMechanismsForEndpointIds` | 1241 | VMA-070 | Virtual microscope |
+| VMA-065 | `sourceMechanismsForSourceIds` | 1249 | VMA-070 | Virtual microscope |
+| VMA-066 | `opticalMechanismCatalog` | 1257 | VMA-068 | Virtual microscope |
+| VMA-067 | `authoritativeRouteSteps` | 1270 | VMA-011, VMA-068, VMA-070, VMA-106; tests: 1 | Virtual microscope |
+| VMA-068 | `buildRouteTraversalEntries` | 1277 | VMA-070; tests: 1 | Virtual microscope |
+| VMA-069 | `buildRouteTraversalEntries.buildResolvedTraversal` | 1285 | VMA-068 | Virtual microscope |
+| VMA-070 | `deriveRouteTopology` | 1359 | VMA-027; tests: 1 | Virtual microscope |
+| VMA-071 | `buildDerivedControlGroups` | 1402 | VMA-087; tests: 1 | Virtual microscope |
+| VMA-072 | `activeRouteOrder` | 1489 | VMA-073 | Virtual microscope |
+| VMA-073 | `inferRouteFromSourceSettings` | 1497 | VMA-085, VMA-142 | Virtual microscope |
+| VMA-074 | `normalizeRouteLabel` | 1513 | VMA-081, VMA-088, VMA-138; tests: 1 | Virtual microscope |
+| VMA-075 | `describeSpectraSource` | 1523 | VMA-138, VMA-163, VMA-164 | Virtual microscope |
+| VMA-076 | `seedSettingsFromInstrument` | 1541 | VMA-080 | Virtual microscope |
+| VMA-077 | `populateScopeSelector` | 1554 | VMA-078 | Virtual microscope |
+| VMA-078 | `initInstrumentList` | 1565 | VMA-079 | Virtual microscope |
+| VMA-079 | `init` | 1576 | <top> | Virtual microscope |
+| VMA-080 | `loadInstrument` | 1625 | VMA-078, VMA-079 | Virtual microscope |
+| VMA-081 | `renderRouteSelector` | 1638 | VMA-080 | Virtual microscope |
+| VMA-082 | `snapshotStageSelections` | 1684 | VMA-087 | Virtual microscope |
+| VMA-083 | `restoreStageSelections` | 1693 | VMA-087 | Virtual microscope |
+| VMA-084 | `normalizeSourceRoutes` | 1705 | VMA-050, VMA-085, VMA-088; tests: 2 | Virtual microscope |
+| VMA-085 | `pruneConflictingSources` | 1711 | VMA-088 | Virtual microscope |
+| VMA-086 | `appendTraversalEntries` | 1727 | VMA-071; tests: 1 | Virtual microscope |
+| VMA-087 | `renderGraphFlow` | 1752 | VMA-043, VMA-079, VMA-080, VMA-088, VMA-098, VMA-101 | Virtual microscope |
+| VMA-088 | `createLightSourceControl` | 1821 | VMA-071 | Virtual microscope |
 | VMA-089 | `createLightSourceControl.syncPowerDisabled` | 1924 | VMA-088 | Virtual microscope |
 | VMA-090 | `spectralMechanismKey` | 1948 | VMA-093 | Virtual microscope |
 | VMA-091 | `spectralArrayBounds` | 1953 | VMA-092, VMA-098 | Virtual microscope |
@@ -1101,73 +1105,73 @@ None.
 | VMA-105 | `expandCubeSelection` | 2457 | VMA-106, VMA-134; tests: 1 | Virtual microscope |
 | VMA-106 | `collectRuntimeSelection` | 2478 | VMA-045, VMA-142; tests: 1 | Virtual microscope |
 | VMA-107 | `collectRuntimeSelection.pushStageComponent` | 2518 | VMA-106 | Virtual microscope |
-| VMA-108 | `buildSelectedConfiguration` | 2635 | VMA-142; tests: 3 | Virtual microscope |
-| VMA-109 | `resolveSelectedExecution` | 2727 | VMA-106; tests: 3 | Virtual microscope |
-| VMA-110 | `resolveSelectedExecution.resolveStep` | 2734 | VMA-109 | Virtual microscope |
-| VMA-111 | `orderedComponentsFromExecution` | 2797 | VMA-106; tests: 3 | Virtual microscope |
-| VMA-112 | `orderedComponentsFromExecution.branchIdentifier` | 2800 | VMA-113 | Virtual microscope |
-| VMA-113 | `orderedComponentsFromExecution.collect` | 2805 | VMA-111; tests: 1 | Virtual microscope |
-| VMA-114 | `initLineChart` | 2885 | VMA-117 | Virtual microscope |
-| VMA-115 | `renderHtmlLegend` | 2909 | VMA-127, VMA-128 | Virtual microscope |
-| VMA-116 | `initBarChart` | 2932 | VMA-117 | Virtual microscope |
-| VMA-117 | `initCharts` | 2952 | VMA-079; tests: 1 | Virtual microscope |
-| VMA-118 | `chartDatasetFromGrid` | 2968 | VMA-125, VMA-127, VMA-128 | Virtual microscope |
-| VMA-119 | `maxWavelengthFromPoints` | 2981 | VMA-120 | Virtual microscope |
-| VMA-120 | `determineChartMax` | 2987 | VMA-038, VMA-127, VMA-128 | Virtual microscope |
-| VMA-121 | `asPercentArray` | 3009 | VMA-125, VMA-127, VMA-128 | Virtual microscope |
-| VMA-122 | `sumSpectra` | 3015 | VMA-038, VMA-039, VMA-130 | Virtual microscope |
-| VMA-123 | `combinedMask` | 3023 | VMA-127, VMA-128; tests: 1 | Virtual microscope |
-| VMA-124 | `baselineMaskDataset` | 3041 | VMA-127, VMA-128 | Virtual microscope |
-| VMA-125 | `sourceReferenceDatasets` | 3060 | VMA-127 | Virtual microscope |
-| VMA-126 | `bestPathEntriesByFluorophore` | 3080 | VMA-128 | Virtual microscope |
-| VMA-127 | `renderReferenceSpectra` | 3097 | VMA-142; tests: 1 | Virtual microscope |
-| VMA-128 | `renderPropagationPanel` | 3141 | VMA-142; tests: 1 | Virtual microscope |
-| VMA-129 | `averageSpectrumCurves` | 3217 | VMA-131 | Virtual microscope |
-| VMA-130 | `currentSourceSpectrum` | 3229 | VMA-038, VMA-137 | Virtual microscope |
-| VMA-131 | `meanFluorophoreCurve` | 3251 | VMA-137 | Virtual microscope |
-| VMA-132 | `integrated` | 3284 | VMA-136 | Virtual microscope |
-| VMA-133 | `multiply` | 3294 | VMA-137; tests: 1 | Virtual microscope |
-| VMA-134 | `optionComponentsForStage` | 3299 | VMA-136, VMA-137 | Virtual microscope |
-| VMA-135 | `applyComponentsToSpectrum` | 3308 | VMA-136, VMA-137; tests: 1 | Virtual microscope |
-| VMA-136 | `scoreStageOption` | 3331 | VMA-137; tests: 1 | Virtual microscope |
-| VMA-137 | `autoRepairBlockedPath` | 3356 | VMA-142; tests: 2 | Virtual microscope |
-| VMA-138 | `renderSummary` | 3429 | VMA-142 | Virtual microscope |
-| VMA-139 | `renderDetectionChart` | 3495 | VMA-142 | Virtual microscope |
-| VMA-140 | `renderScoreboard` | 3518 | VMA-142; tests: 1 | Virtual microscope |
-| VMA-141 | `errorMessage` | 3590 | VMA-019, VMA-027, VMA-045, VMA-142; tests: 2 | Virtual microscope |
-| VMA-142 | `refreshOutputs` | 3597 | VMA-043, VMA-079, VMA-080, VMA-088, VMA-094, VMA-095, +5 more; tests: 1 | Virtual microscope |
-| VMA-143 | `requestJSON` | 3691 | <top>, VMA-144, VMA-151, VMA-152, VMA-157, VMA-159, +1 more | Virtual microscope |
-| VMA-144 | `requestJSONFirst` | 3698 | <top>, VMA-159 | Virtual microscope |
-| VMA-145 | `dedupeFluorophoreResults` | 3711 | VMA-157 | Virtual microscope |
-| VMA-146 | `fpbaseSearchUrls` | 3721 | VMA-157 | Virtual microscope |
-| VMA-147 | `proteinIdentifiers` | 3733 | VMA-148 | Virtual microscope |
-| VMA-148 | `fpbaseDetailUrls` | 3738 | VMA-159 | Virtual microscope |
-| VMA-149 | `fpbaseSpectraUrls` | 3755 | VMA-159 | Virtual microscope |
-| VMA-150 | `normalizedLocalSummary` | 3778 | VMA-151 | Virtual microscope |
-| VMA-151 | `loadLocalFluorophoreIndex` | 3800 | <top>, VMA-079, VMA-155 | Virtual microscope |
-| VMA-152 | `loadLocalFluorophoreById` | 3816 | <top>, VMA-160 | Virtual microscope |
-| VMA-153 | `searchTokens` | 3832 | VMA-155 | Virtual microscope |
-| VMA-154 | `renderSearchResultList` | 3842 | VMA-156, VMA-157 | Virtual microscope |
-| VMA-155 | `searchLocalFluorophores` | 3855 | <top>, VMA-156 | Virtual microscope |
-| VMA-156 | `searchLocalLibrary` | 3871 | <top>, VMA-079 | Virtual microscope |
-| VMA-157 | `searchFPbase` | 3900 | <top>, VMA-079 | Virtual microscope |
-| VMA-158 | `exactMatchFromRows` | 3942 | VMA-159 | Virtual microscope |
-| VMA-159 | `fetchProteinBundle` | 3955 | <top>, VMA-163 | Virtual microscope |
-| VMA-160 | `loadLocalFluorophoreRecord` | 3985 | <top>, VMA-163 | Virtual microscope |
-| VMA-161 | `fluorophoreIdentity` | 3994 | VMA-162, VMA-163 | Virtual microscope |
-| VMA-162 | `hydrateLoadedFluorophore` | 3999 | VMA-163 | Virtual microscope |
-| VMA-163 | `loadProtein` | 4011 | <top>, VMA-156, VMA-157 | Virtual microscope |
-| VMA-164 | `renderActiveDyes` | 4061 | VMA-163 | Virtual microscope |
-| VMA-165 | `debounce` | 4123 | VMA-079 | Virtual microscope |
-| VMA-166 | `debounce.debounced` | 4126 | VMA-165 | Virtual microscope |
+| VMA-108 | `buildSelectedConfiguration` | 2636 | VMA-142; tests: 3 | Virtual microscope |
+| VMA-109 | `resolveSelectedExecution` | 2728 | VMA-106; tests: 3 | Virtual microscope |
+| VMA-110 | `resolveSelectedExecution.resolveStep` | 2735 | VMA-109 | Virtual microscope |
+| VMA-111 | `orderedComponentsFromExecution` | 2798 | VMA-106; tests: 3 | Virtual microscope |
+| VMA-112 | `orderedComponentsFromExecution.branchIdentifier` | 2801 | VMA-113 | Virtual microscope |
+| VMA-113 | `orderedComponentsFromExecution.collect` | 2806 | VMA-111; tests: 1 | Virtual microscope |
+| VMA-114 | `initLineChart` | 2886 | VMA-117 | Virtual microscope |
+| VMA-115 | `renderHtmlLegend` | 2910 | VMA-127, VMA-128 | Virtual microscope |
+| VMA-116 | `initBarChart` | 2933 | VMA-117 | Virtual microscope |
+| VMA-117 | `initCharts` | 2953 | VMA-079; tests: 1 | Virtual microscope |
+| VMA-118 | `chartDatasetFromGrid` | 2969 | VMA-125, VMA-127, VMA-128 | Virtual microscope |
+| VMA-119 | `maxWavelengthFromPoints` | 2982 | VMA-120 | Virtual microscope |
+| VMA-120 | `determineChartMax` | 2988 | VMA-038, VMA-127, VMA-128 | Virtual microscope |
+| VMA-121 | `asPercentArray` | 3010 | VMA-125, VMA-127, VMA-128 | Virtual microscope |
+| VMA-122 | `sumSpectra` | 3016 | VMA-038, VMA-039, VMA-130 | Virtual microscope |
+| VMA-123 | `combinedMask` | 3024 | VMA-127, VMA-128; tests: 1 | Virtual microscope |
+| VMA-124 | `baselineMaskDataset` | 3042 | VMA-127, VMA-128 | Virtual microscope |
+| VMA-125 | `sourceReferenceDatasets` | 3061 | VMA-127 | Virtual microscope |
+| VMA-126 | `bestPathEntriesByFluorophore` | 3081 | VMA-128 | Virtual microscope |
+| VMA-127 | `renderReferenceSpectra` | 3098 | VMA-142; tests: 1 | Virtual microscope |
+| VMA-128 | `renderPropagationPanel` | 3142 | VMA-142; tests: 1 | Virtual microscope |
+| VMA-129 | `averageSpectrumCurves` | 3218 | VMA-131 | Virtual microscope |
+| VMA-130 | `currentSourceSpectrum` | 3230 | VMA-038, VMA-137 | Virtual microscope |
+| VMA-131 | `meanFluorophoreCurve` | 3252 | VMA-137 | Virtual microscope |
+| VMA-132 | `integrated` | 3285 | VMA-136 | Virtual microscope |
+| VMA-133 | `multiply` | 3295 | VMA-137; tests: 1 | Virtual microscope |
+| VMA-134 | `optionComponentsForStage` | 3300 | VMA-136, VMA-137 | Virtual microscope |
+| VMA-135 | `applyComponentsToSpectrum` | 3309 | VMA-136, VMA-137; tests: 1 | Virtual microscope |
+| VMA-136 | `scoreStageOption` | 3332 | VMA-137; tests: 1 | Virtual microscope |
+| VMA-137 | `autoRepairBlockedPath` | 3357 | VMA-142; tests: 2 | Virtual microscope |
+| VMA-138 | `renderSummary` | 3430 | VMA-142 | Virtual microscope |
+| VMA-139 | `renderDetectionChart` | 3496 | VMA-142 | Virtual microscope |
+| VMA-140 | `renderScoreboard` | 3519 | VMA-142; tests: 1 | Virtual microscope |
+| VMA-141 | `errorMessage` | 3591 | VMA-019, VMA-027, VMA-045, VMA-142; tests: 2 | Virtual microscope |
+| VMA-142 | `refreshOutputs` | 3598 | VMA-043, VMA-079, VMA-080, VMA-088, VMA-094, VMA-095, +5 more; tests: 1 | Virtual microscope |
+| VMA-143 | `requestJSON` | 3692 | <top>, VMA-144, VMA-151, VMA-152, VMA-157, VMA-159, +1 more | Virtual microscope |
+| VMA-144 | `requestJSONFirst` | 3699 | <top>, VMA-159 | Virtual microscope |
+| VMA-145 | `dedupeFluorophoreResults` | 3712 | VMA-157 | Virtual microscope |
+| VMA-146 | `fpbaseSearchUrls` | 3722 | VMA-157 | Virtual microscope |
+| VMA-147 | `proteinIdentifiers` | 3734 | VMA-148 | Virtual microscope |
+| VMA-148 | `fpbaseDetailUrls` | 3739 | VMA-159 | Virtual microscope |
+| VMA-149 | `fpbaseSpectraUrls` | 3756 | VMA-159 | Virtual microscope |
+| VMA-150 | `normalizedLocalSummary` | 3779 | VMA-151 | Virtual microscope |
+| VMA-151 | `loadLocalFluorophoreIndex` | 3801 | <top>, VMA-079, VMA-155 | Virtual microscope |
+| VMA-152 | `loadLocalFluorophoreById` | 3817 | <top>, VMA-160 | Virtual microscope |
+| VMA-153 | `searchTokens` | 3833 | VMA-155 | Virtual microscope |
+| VMA-154 | `renderSearchResultList` | 3843 | VMA-156, VMA-157 | Virtual microscope |
+| VMA-155 | `searchLocalFluorophores` | 3856 | <top>, VMA-156 | Virtual microscope |
+| VMA-156 | `searchLocalLibrary` | 3872 | <top>, VMA-079 | Virtual microscope |
+| VMA-157 | `searchFPbase` | 3901 | <top>, VMA-079 | Virtual microscope |
+| VMA-158 | `exactMatchFromRows` | 3943 | VMA-159 | Virtual microscope |
+| VMA-159 | `fetchProteinBundle` | 3956 | <top>, VMA-163 | Virtual microscope |
+| VMA-160 | `loadLocalFluorophoreRecord` | 3986 | <top>, VMA-163 | Virtual microscope |
+| VMA-161 | `fluorophoreIdentity` | 3995 | VMA-162, VMA-163 | Virtual microscope |
+| VMA-162 | `hydrateLoadedFluorophore` | 4000 | VMA-163 | Virtual microscope |
+| VMA-163 | `loadProtein` | 4012 | <top>, VMA-156, VMA-157 | Virtual microscope |
+| VMA-164 | `renderActiveDyes` | 4062 | VMA-163 | Virtual microscope |
+| VMA-165 | `debounce` | 4124 | VMA-079 | Virtual microscope |
+| VMA-166 | `debounce.debounced` | 4127 | VMA-165 | Virtual microscope |
 
 ## scripts/templates/virtual_microscope_runtime.js
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
 | VMR-001 | `clamp` | 19 | VMR-004, VMR-077, VMR-083, VMR-085, VMR-086, VMR-087, +11 more | Methods generator, Virtual microscope |
-| VMR-002 | `cleanString` | 24 | VMR-005, VMR-006, VMR-010, VMR-013, VMR-015, VMR-018, +42 more; tests: 1 | Methods generator, Virtual microscope |
-| VMR-003 | `numberOrNull` | 29 | VMR-004, VMR-013, VMR-018, VMR-042, VMR-049, VMR-051, +21 more | Methods generator, Virtual microscope |
+| VMR-002 | `cleanString` | 24 | VMR-005, VMR-006, VMR-010, VMR-013, VMR-015, VMR-018, +44 more; tests: 1 | Methods generator, Virtual microscope |
+| VMR-003 | `numberOrNull` | 29 | VMR-004, VMR-013, VMR-018, VMR-042, VMR-049, VMR-051, +22 more | Methods generator, Virtual microscope |
 | VMR-004 | `normalizePercent` | 43 | VMR-103, VMR-128 | Virtual microscope |
 | VMR-005 | `normalizeRouteTags` | 51 | VMA-073, VMA-084, VMR-007, VMR-030, VMR-041; tests: 1 | Virtual microscope |
 | VMR-006 | `normalizeRouteCatalog` | 68 | VMR-045 | Virtual microscope |
@@ -1179,7 +1183,7 @@ None.
 | VMR-012 | `positionsToObject` | 127 | VMR-014, VMR-038 | Virtual microscope |
 | VMR-013 | `positionDisplayLabel` | 144 | VMR-014 | Virtual microscope |
 | VMR-014 | `normalizeMechanismList` | 163 | VMR-044; tests: 1 | Virtual microscope |
-| VMR-015 | `normalizeIdentifier` | 215 | VMR-016, VMR-017, VMR-025, VMR-026, VMR-027, VMR-028, +16 more | Virtual microscope |
+| VMR-015 | `normalizeIdentifier` | 215 | VMR-016, VMR-017, VMR-025, VMR-026, VMR-027, VMR-028, +19 more | Virtual microscope |
 | VMR-016 | `normalizeTargetIds` | 220 | VMR-020, VMR-041, VMR-111, VMR-112 | Virtual microscope |
 | VMR-017 | `normalizeEndpointType` | 234 | VMR-018 | Virtual microscope |
 | VMR-018 | `normalizeTerminals` | 243 | VMR-044; tests: 1 | Virtual microscope |
@@ -1239,7 +1243,7 @@ None.
 | VMR-072 | `normalizeFluorophoreDetail` | 1410 | VMA-163; tests: 1 | Virtual microscope |
 | VMR-073 | `setFluorophoreState` | 1449 | VMA-164 | Virtual microscope |
 | VMR-074 | `fluorophoreSpectra` | 1473 | VMA-120, VMA-131, VMR-115, VMR-145 | Virtual microscope |
-| VMR-075 | `wavelengthGrid` | 1486 | VMA-038, VMA-127, VMA-128, VMA-137, VMA-142, VMR-120, +1 more; tests: 2 | Virtual microscope |
+| VMR-075 | `wavelengthGrid` | 1486 | VMA-038, VMA-127, VMA-128, VMA-137, VMA-142, VMR-145, +1 more; tests: 2 | Virtual microscope |
 | VMR-076 | `interpolatePoints` | 1500 | VMR-077 | Virtual microscope |
 | VMR-077 | `normalizeSpectrumForGrid` | 1524 | VMR-115, VMR-145 | Virtual microscope |
 | VMR-078 | `addArrays` | 1538 | VMR-098, VMR-145 | Methods generator, Virtual microscope |
@@ -1257,63 +1261,72 @@ None.
 | VMR-090 | `normalizedBandMasks` | 1685 | VMR-091, VMR-092 | Virtual microscope |
 | VMR-091 | `dichroicTransmitMask` | 1698 | VMR-092 | Virtual microscope |
 | VMR-092 | `executeSingleSpectralOp` | 1722 | VMR-093; tests: 2 | Virtual microscope |
-| VMR-093 | `executeSpectralOps` | 1787 | VMR-094; tests: 3 | Virtual microscope |
-| VMR-094 | `componentMask` | 1798 | VMA-019, VMA-042, VMR-110, VMR-114, VMR-120; tests: 3 | Virtual microscope |
-| VMR-095 | `sourceCenters` | 1833 | VMR-098, VMR-122, VMR-123, VMR-145; tests: 2 | Methods generator, Virtual microscope |
-| VMR-096 | `sourceCenters.pushCandidate` | 1842 | VMR-095 | Methods generator, Virtual microscope |
-| VMR-097 | `broadbandSpectrum` | 1873 | VMR-098 | Methods generator, Virtual microscope |
-| VMR-098 | `sourceSpectrum` | 1889 | MGA-035, MGA-067, VMA-125, VMA-130, VMR-115, VMR-145; tests: 1 | Methods generator, Virtual microscope |
-| VMR-099 | `sourceWeight` | 1938 | VMR-145 | Virtual microscope |
-| VMR-100 | `fluorophoreBrightnessFactor` | 1949 | VMR-145 | Virtual microscope |
-| VMR-101 | `sourceExcitationContribution` | 1966 | VMR-145 | Virtual microscope |
-| VMR-102 | `dominantWavelength` | 1974 | VMR-115 | Virtual microscope |
-| VMR-103 | `detectorResponse` | 1988 | VMR-145; tests: 1 | Virtual microscope |
-| VMR-104 | `detectorCollectionBounds` | 2035 | VMR-103, VMR-105, VMR-128, VMR-139, VMR-145 | Virtual microscope |
-| VMR-105 | `detectorCollectionMask` | 2064 | VMR-128, VMR-145 | Virtual microscope |
-| VMR-106 | `leakageWarningLevel` | 2084 | VMR-107, VMR-145 | Virtual microscope |
-| VMR-107 | `leakagePenalty` | 2092 | VMR-145 | Virtual microscope |
-| VMR-108 | `detectorGatingFactor` | 2101 | VMR-145 | Virtual microscope |
-| VMR-109 | `applyMask` | 2113 | VMR-110, VMR-114, VMR-145 | Virtual microscope |
-| VMR-110 | `applyComponentSeries` | 2118 | VMR-113, VMR-145 | Virtual microscope |
-| VMR-111 | `branchTargetIds` | 2136 | VMR-114, VMR-144 | Virtual microscope |
-| VMR-112 | `selectedBranchIdsForSplitter` | 2141 | VMR-114 | Virtual microscope |
-| VMR-113 | `applyBranchSequenceSpectrum` | 2150 | VMR-114 | Virtual microscope |
-| VMR-114 | `propagateSplitters` | 2180 | VMR-145 | Virtual microscope |
-| VMR-115 | `evaluateStedPair` | 2230 | VMR-145 | Virtual microscope |
-| VMR-116 | `pickPositionValue` | 2290 | VMR-131 | Virtual microscope |
-| VMR-117 | `mechanismOptionsForRoute` | 2296 | VMR-126, VMR-131, VMR-139 | Virtual microscope |
-| VMR-118 | `routeMechanismsForOptimization` | 2309 | VMR-125, VMR-126, VMR-128, VMR-129, VMR-139 | Virtual microscope |
-| VMR-119 | `positionValuesForRoute` | 2314 | VMR-125, VMR-128 | Virtual microscope |
-| VMR-120 | `pointMaskScore` | 2321 | VMR-139; tests: 1 | Virtual microscope |
-| VMR-121 | `pointMaskScore.sampleAt` | 2328 | VMR-120 | Virtual microscope |
-| VMR-122 | `nearestSourceDistance` | 2336 | VMR-125 | Virtual microscope |
-| VMR-123 | `tunedSourceForTarget` | 2351 | VMR-125 | Virtual microscope |
-| VMR-124 | `uniqueByKey` | 2366 | VMR-125 | Virtual microscope |
-| VMR-125 | `sourceCandidateSetsForRoute` | 2377 | VMR-139 | Virtual microscope |
-| VMR-126 | `topMechanismOptions` | 2412 | VMR-139 | Virtual microscope |
-| VMR-127 | `combineMechanismSelections` | 2423 | VMR-139 | Virtual microscope |
-| VMR-128 | `detectorCandidatesForRoute` | 2438 | VMR-139 | Virtual microscope |
-| VMR-129 | `splitterSelectionsForRoute` | 2463 | VMR-139 | Virtual microscope |
-| VMR-130 | `selectedRouteStepsForRecord` | 2494 | VMR-136; tests: 1 | Virtual microscope |
-| VMR-131 | `selectedComponentForMechanism` | 2510 | VMR-132 | Virtual microscope |
-| VMR-132 | `mechanismSelectionsFromSelection` | 2536 | VMR-136 | Virtual microscope |
-| VMR-133 | `resolveTraversalExecution` | 2555 | VMR-136 | Virtual microscope |
-| VMR-134 | `resolveTraversalExecution.resolveStep` | 2562 | VMR-133 | Virtual microscope |
-| VMR-135 | `orderedTraversalComponentsFromExecution` | 2619 | VMR-136 | Virtual microscope |
-| VMR-136 | `materializeTraversalSelection` | 2658 | VMR-139, VMR-145 | Virtual microscope |
-| VMR-137 | `evaluateConfigurationScore` | 2689 | VMR-139; tests: 1 | Virtual microscope |
-| VMR-138 | `computeCrosstalkMatrix` | 2748 | VMR-145; tests: 1 | Virtual microscope |
-| VMR-139 | `optimizeLightPath` | 2781 | VMA-045; tests: 2 | Virtual microscope |
-| VMR-140 | `selectionIsValid` | 2971 | VMA-104, VMR-139, VMR-145 | Virtual microscope |
-| VMR-141 | `knownDetectorCatalog` | 2980 | VMR-143 | Virtual microscope |
-| VMR-142 | `detectorIdentifiers` | 3006 | VMR-141, VMR-143, VMR-144 | Virtual microscope |
-| VMR-143 | `hydrateDetectorSelection` | 3023 | VMR-145 | Virtual microscope |
-| VMR-144 | `branchAcceptsDetector` | 3052 | VMR-145 | Virtual microscope |
-| VMR-145 | `simulateInstrument` | 3061 | VMA-142, VMR-139; tests: 2 | Virtual microscope |
-| VMR-146 | `simulateInstrument.illuminationOrderedCtx` | 3116 | VMR-145 | Virtual microscope |
-| VMR-147 | `simulateInstrument.detectionOrderedCtx` | 3119 | VMR-145 | Virtual microscope |
-| VMR-148 | `simulateInstrument.hardwareId` | 3138 | VMR-145 | Virtual microscope |
-| VMR-149 | `simulateInstrument.pairwiseCrosstalkForTargetRow` | 3388 | VMR-145 | Virtual microscope |
+| VMR-093 | `executeSpectralOps` | 1789 | VMR-094; tests: 3 | Virtual microscope |
+| VMR-094 | `componentMask` | 1800 | VMA-019, VMA-042, VMR-110, VMR-114, VMR-157; tests: 3 | Virtual microscope |
+| VMR-095 | `sourceCenters` | 1835 | VMR-098, VMR-122, VMR-123, VMR-145; tests: 2 | Methods generator, Virtual microscope |
+| VMR-096 | `sourceCenters.pushCandidate` | 1844 | VMR-095 | Methods generator, Virtual microscope |
+| VMR-097 | `broadbandSpectrum` | 1875 | VMR-098 | Methods generator, Virtual microscope |
+| VMR-098 | `sourceSpectrum` | 1891 | MGA-035, MGA-067, VMA-125, VMA-130, VMR-115, VMR-122, +1 more; tests: 1 | Methods generator, Virtual microscope |
+| VMR-099 | `sourceWeight` | 1941 | VMR-145 | Virtual microscope |
+| VMR-100 | `fluorophoreBrightnessFactor` | 1952 | VMR-145 | Virtual microscope |
+| VMR-101 | `sourceExcitationContribution` | 1969 | VMR-145 | Virtual microscope |
+| VMR-102 | `dominantWavelength` | 1977 | VMR-115 | Virtual microscope |
+| VMR-103 | `detectorResponse` | 1991 | VMR-145; tests: 1 | Virtual microscope |
+| VMR-104 | `detectorCollectionBounds` | 2038 | VMR-103, VMR-105, VMR-128, VMR-139, VMR-145, VMR-152 | Virtual microscope |
+| VMR-105 | `detectorCollectionMask` | 2067 | VMR-128, VMR-145 | Virtual microscope |
+| VMR-106 | `leakageWarningLevel` | 2087 | VMR-107, VMR-145 | Virtual microscope |
+| VMR-107 | `leakagePenalty` | 2095 | VMR-145 | Virtual microscope |
+| VMR-108 | `detectorGatingFactor` | 2104 | VMR-145 | Virtual microscope |
+| VMR-109 | `applyMask` | 2116 | VMR-110, VMR-114, VMR-145 | Virtual microscope |
+| VMR-110 | `applyComponentSeries` | 2121 | VMR-113, VMR-145 | Virtual microscope |
+| VMR-111 | `branchTargetIds` | 2139 | VMR-114, VMR-144 | Virtual microscope |
+| VMR-112 | `selectedBranchIdsForSplitter` | 2144 | VMR-114 | Virtual microscope |
+| VMR-113 | `applyBranchSequenceSpectrum` | 2153 | VMR-114 | Virtual microscope |
+| VMR-156 | `recordedSplitterDichroic` | 2185 | VMR-114, VMR-158 | Virtual microscope |
+| VMR-114 | `propagateSplitters` | 2192 | VMR-145 | Virtual microscope |
+| VMR-115 | `evaluateStedPair` | 2240 | VMR-145 | Virtual microscope |
+| VMR-116 | `pickPositionValue` | 2300 | VMR-131 | Virtual microscope |
+| VMR-117 | `mechanismOptionsForRoute` | 2306 | VMR-126, VMR-131, VMR-139, VMR-150 | Virtual microscope |
+| VMR-118 | `routeMechanismsForOptimization` | 2319 | VMR-125, VMR-126, VMR-128, VMR-129, VMR-139, VMR-150 | Virtual microscope |
+| VMR-119 | `positionValuesForRoute` | 2324 | VMR-125, VMR-128 | Virtual microscope |
+| VMR-157 | `pointMaskScore` | 2337 | VMR-139; tests: 1 | Virtual microscope |
+| VMR-121 | `pointMaskScore.sampleAt` | 2346 | VMR-157 | Virtual microscope |
+| VMR-122 | `nearestSourceDistance` | 2357 | VMR-125 | Virtual microscope |
+| VMR-123 | `tunedSourceForTarget` | 2379 | VMR-125 | Virtual microscope |
+| VMR-124 | `uniqueByKey` | 2394 | VMR-125 | Virtual microscope |
+| VMR-125 | `sourceCandidateSetsForRoute` | 2405 | VMR-139 | Virtual microscope |
+| VMR-126 | `topMechanismOptions` | 2440 | VMR-139 | Virtual microscope |
+| VMR-150 | `unsimulatableMechanismNames` | 2454 | VMR-139 | Virtual microscope |
+| VMR-158 | `splitIsUnrecorded` | 2470 | VMR-150 | Virtual microscope |
+| VMR-151 | `optionIsUnsimulatable` | 2475 | VMR-126, VMR-139, VMR-150 | Virtual microscope |
+| VMR-127 | `combineMechanismSelections` | 2480 | VMR-139 | Virtual microscope |
+| VMR-128 | `detectorCandidatesForRoute` | 2495 | VMR-139 | Virtual microscope |
+| VMR-152 | `tunedDetectorSets` | 2524 | VMR-128 | Virtual microscope |
+| VMR-129 | `splitterSelectionsForRoute` | 2545 | VMR-139 | Virtual microscope |
+| VMR-130 | `selectedRouteStepsForRecord` | 2576 | VMR-136; tests: 1 | Virtual microscope |
+| VMR-131 | `selectedComponentForMechanism` | 2592 | VMR-132 | Virtual microscope |
+| VMR-132 | `mechanismSelectionsFromSelection` | 2618 | VMR-136 | Virtual microscope |
+| VMR-133 | `resolveTraversalExecution` | 2637 | VMR-136 | Virtual microscope |
+| VMR-134 | `resolveTraversalExecution.resolveStep` | 2644 | VMR-133 | Virtual microscope |
+| VMR-135 | `orderedTraversalComponentsFromExecution` | 2701 | VMR-136 | Virtual microscope |
+| VMR-136 | `materializeTraversalSelection` | 2740 | VMR-139, VMR-145 | Virtual microscope |
+| VMR-137 | `evaluateConfigurationScore` | 2771 | VMR-139; tests: 1 | Virtual microscope |
+| VMR-138 | `computeCrosstalkMatrix` | 2832 | VMR-145; tests: 1 | Virtual microscope |
+| VMR-139 | `optimizeLightPath` | 2866 | VMA-045; tests: 2 | Virtual microscope |
+| VMR-155 | `optimizeLightPath.noted` | 2887 | VMR-139 | Virtual microscope |
+| VMR-140 | `selectionIsValid` | 3074 | VMA-104, VMR-139, VMR-145 | Virtual microscope |
+| VMR-141 | `knownDetectorCatalog` | 3083 | VMR-143 | Virtual microscope |
+| VMR-142 | `detectorIdentifiers` | 3109 | VMR-141, VMR-143, VMR-144, VMR-159 | Virtual microscope |
+| VMR-143 | `hydrateDetectorSelection` | 3126 | VMR-145 | Virtual microscope |
+| VMR-144 | `branchAcceptsDetector` | 3155 | VMR-145 | Virtual microscope |
+| VMR-159 | `offPathMechanismIds` | 3167 | VMR-145 | Virtual microscope |
+| VMR-160 | `offPathMechanismIds.walk` | 3173 | VMR-159; tests: 3 | Virtual microscope |
+| VMR-161 | `branchEndpointIds` | 3192 | VMR-160 | Virtual microscope |
+| VMR-145 | `simulateInstrument` | 3201 | VMA-142, VMR-139; tests: 2 | Virtual microscope |
+| VMR-146 | `simulateInstrument.illuminationOrderedCtx` | 3256 | VMR-145 | Virtual microscope |
+| VMR-147 | `simulateInstrument.detectionOrderedCtx` | 3259 | VMR-145 | Virtual microscope |
+| VMR-148 | `simulateInstrument.hardwareId` | 3278 | VMR-145 | Virtual microscope |
+| VMR-162 | `simulateInstrument.pairwiseCrosstalkForTargetRow` | 3533 | VMR-145 | Virtual microscope |
 
 ## scripts/validation/events.py
 
@@ -1423,7 +1436,7 @@ None.
 | VOC-011 | `Vocabulary._validate_semantic_references.require` | 252 | VOC-010 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VOC-012 | `Vocabulary.check` | 303 | AY-012, DFM-007, GT-022, LG-012, LM-020, VEV-003, +1 more; tests: 78 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-013 | `Vocabulary.resolve_canonical` | 320 | AY-006, BC-013, FA-009, LD-019, LPM-017, LPM-018, +9 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-014 | `Vocabulary.classify_canonical` | 335 | SO-014; tests: 5 | CI: ledger gaps (through `obj.name`) |
+| VOC-014 | `Vocabulary.classify_canonical` | 335 | SO-014; tests: 5 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-015 | `Vocabulary.requires_canonical_ids` | 348 | VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-016 | `Vocabulary.get_term` | 356 | FA-009, LPM-017, SR-005, SR-006, VI-019, VI-020, +1 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-017 | `build_repository_vocabulary` | 368 | BC-011, FA-010, FA-013, LPM-016, SR-017; tests: 8 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |

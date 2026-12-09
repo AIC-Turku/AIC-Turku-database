@@ -1323,6 +1323,22 @@ sections:
         rationale: Upper tunable wavelength bound for tunable or white-light sources.
         aliases: ["hardware.light_sources[].tunable_max_nm"]
 
+      - path: hardware.sources[].broadband_min_nm
+        title: Source broadband minimum wavelength
+        status: optional
+        type: positive_number
+        used_by: [dashboard]
+        rationale: Lower bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. The virtual microscope simulates the source as broadband light over this range.
+        aliases: ["hardware.light_sources[].broadband_min_nm"]
+
+      - path: hardware.sources[].broadband_max_nm
+        title: Source broadband maximum wavelength
+        status: optional
+        type: positive_number
+        used_by: [dashboard]
+        rationale: Upper bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED.
+        aliases: ["hardware.light_sources[].broadband_max_nm"]
+
       - path: hardware.sources[].simultaneous_lines_max
         title: Source simultaneous line count
         status: optional

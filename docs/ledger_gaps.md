@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**127 open questions across 24 records.**
+**131 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -24,7 +24,7 @@ This is the single request that still appears on an otherwise complete Methods d
 
 One role per source is the answer, even where the same beam serves more than one technique. The Abberior's 775 nm beam depletes by stimulated emission under STED and drives reversible photoswitching under RESOLFT; both are recorded as `depletion`, because the role states what the beam does on the path and the method states the mechanism. The draft says "Depletion was provided by..." and names the technique in its opening sentence, so a single role cannot make a RESOLFT paragraph claim stimulated emission.
 
-53 across 15 records:
+56 across 15 records:
 
 - **Agilent xCELLigence RTCA eSight** — 393 led Agilent High-power LED (Blue); 482 led Agilent High-power LED (Green); 595 led Agilent High-power LED (Red)
 - **EVOS fl** — led Thermo Fisher / AMG Transmitted Light LED; 357 led Thermo Fisher / AMG EVOS DAPI Light Cube LED; 445 led Thermo Fisher / AMG EVOS CFP Light Cube LED; 470 led Thermo Fisher / AMG EVOS GFP Light Cube LED; 531 led Thermo Fisher / AMG EVOS RFP Light Cube LED; 628 led Thermo Fisher / AMG EVOS Cy5 Light Cube LED
@@ -34,7 +34,7 @@ One role per source is the answer, even where the same beam serves more than one
 - **Leica STELLARIS 8 FALCON FLIM** — white_light_laser Leica Microsystems STELLARIS White Light Laser; 405 laser Leica Microsystems Laser 405 DMOD; led Leica Microsystems Leica LED 3
 - **Leica Thunder** — 395 led Leica LED 8; 438 led Leica LED 8; 475 led Leica LED 8; 511 led Leica LED 8; 555 led Leica LED 8; 575 led Leica LED 8; … (+2 more)
 - **MSquared Aurora Airy Beam** — 488 laser Coherent OBIS 488 nm laser; 561 laser Coherent OBIS 561 nm laser; 640 laser Coherent OBIS 640 nm laser (LX)
-- **Nikon Ti2-E Crest V3** — 406 laser Lumencor Celesta 7ch with Despeckler; 444 laser Lumencor Celesta 7ch; 476 laser Lumencor Celesta 7ch; 520 laser Lumencor Celesta 7ch; 545 laser Lumencor Celesta 7ch; 636 laser Lumencor Celesta 7ch; … (+2 more)
+- **Nikon Ti2-E Crest V3** — 406 laser Lumencor Celesta 7ch with Despeckler; 444 laser Lumencor Celesta 7ch; 476 laser Lumencor Celesta 7ch; 520 laser Lumencor Celesta 7ch; 545 laser Lumencor Celesta 7ch; 636 laser Lumencor Celesta 7ch; … (+5 more)
 - **Nikon Ti2-E TIRF/FRAP** — 395 led Lumencor Spectra X LED system; 440 led Lumencor Spectra X LED system; 475 led Lumencor Spectra X LED system; 550 led Lumencor Spectra X LED system; 575 led Lumencor Spectra X LED system; 640 led Lumencor Spectra X LED system; … (+1 more)
 - **ONI Nanoimager** — 405 laser ONI 405 nm violet; 488 laser ONI 488 nm blue; 561 laser ONI 561 nm green; 640 laser ONI 640 nm red
 - **Olympus BX60** — arc_lamp Osram HBO 103W short arc bulb
@@ -48,7 +48,7 @@ What is the emission band (centre and width) of each source, or its spectrum fro
 
 The virtual microscope still simulates these sources so the instrument stays usable, but an LED with only a peak wavelength is treated as a single laser-like line, and a source with no data as flat broadband light. Both make the predicted brightness of a dye an assumption.
 
-23 across 12 records:
+24 across 11 records:
 
 - **3i CSU-W1 Spinning Disk** — led Excelitas X-Cite XLED1 (no spectrum recorded)
 - **3i Marianas CSU-W1 Spinning Disk Med C** — led CoolLED pE-300white (no spectrum recorded); led Zeiss VIS-LED (no spectrum recorded)
@@ -56,11 +56,10 @@ The virtual microscope still simulates these sources so the instrument stays usa
 - **Andor BC43 Benchtop Confocal** — led Andor Transmitted Light Illuminator (no spectrum recorded)
 - **EVOS fl** — led Thermo Fisher / AMG Transmitted Light LED (no spectrum recorded); 357 led Thermo Fisher / AMG EVOS DAPI Light Cube LED (no bandwidth recorded); 445 led Thermo Fisher / AMG EVOS CFP Light Cube LED (no bandwidth recorded); 470 led Thermo Fisher / AMG EVOS GFP Light Cube LED (no bandwidth recorded); 531 led Thermo Fisher / AMG EVOS RFP Light Cube LED (no bandwidth recorded); 628 led Thermo Fisher / AMG EVOS Cy5 Light Cube LED (no bandwidth recorded)
 - **Lambert FLIM** — 406 led Unknown Multi-LED excitation (no bandwidth recorded); 469 led Unknown Multi-LED excitation (no bandwidth recorded); 533 led Unknown Multi-LED excitation (no bandwidth recorded)
-- **Leica STELLARIS 8 FALCON FLIM** — led Leica Microsystems Leica LED 3 (no spectrum recorded)
 - **Leica TCS SP5 Multiphoton** — tunable multiphoton_laser Coherent Compact OPO (no spectrum recorded)
-- **Nikon Ti2-E Crest V3** — led Nikon D-LEDI Fluorescence LED Illumination System (no spectrum recorded); led Nikon T12-D-LHLED LED Lamp House (no spectrum recorded)
+- **Nikon Ti2-E Crest V3** — 385 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); 475 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); 550 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); 621 led Nikon D-LEDI Fluorescence LED Illumination System (no bandwidth recorded); led Nikon T12-D-LHLED LED Lamp House (no spectrum recorded)
 - **Nikon Ti2-E TIRF/FRAP** — led Nikon Ti2 Transmitted Illuminator (no spectrum recorded)
-- **Optics11 Life Pavone Nanoindenter** — led Optics11 Life Pavone transmitted LED (no spectrum recorded); led Optics11 Life Fluorescence module white LED (no spectrum recorded)
+- **Optics11 Life Pavone Nanoindenter** — led Optics11 Life Pavone transmitted LED (no spectrum recorded)
 - **Zeiss AxioZoom.V16** — led Zeiss CL 9000 LED CAN ring light (no spectrum recorded); led VisiLED MC1000 LED base light (no spectrum recorded)
 
 ## Detector identity

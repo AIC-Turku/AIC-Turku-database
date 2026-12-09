@@ -41,6 +41,7 @@ from scripts.lightpath.route_graph import (
     calculate_valid_paths,
 )
 from scripts.lightpath.spectral_ops import (
+    source_spectrum_assumption,
     _candidate_terminals_for_routes,
     _cube_mechanism_payload,
     _infer_default_terminals,
@@ -102,6 +103,14 @@ def _normalize_splitter_runtime_contract(splitter_payload: dict[str, Any]) -> No
         splitter_payload["branch_selection_default_source"] = "runtime_projection_first_targeted_branch"
 
 
+def _with_spectrum_assumptions(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each source, carrying its spectrum assumption when it has one, so pages show it.  (Flow VP-008)"""
+    return [
+        {**source, "spectrum_assumption": assumption} if (assumption := source_spectrum_assumption(source)) else source
+        for source in sources
+    ]
+
+
 def generate_virtual_microscope_payload(
     instrument_dict: dict,
     *,
@@ -152,7 +161,7 @@ def _generate_virtual_microscope_payload_inner(
         else parse_strict_canonical_light_path_model(parser_input)
     )
 
-    sources = canonical["sources"]
+    sources = _with_spectrum_assumptions(canonical["sources"])
     elements = canonical["optical_path_elements"]
     endpoints = canonical["endpoints"]
     raw_light_paths = canonical["light_paths"]

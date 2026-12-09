@@ -324,13 +324,12 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")
 
         run_auto_fn = source.split("function runAutoConfigure()")[1].split("\n  function ")[0]
-        self.assertIn("selection = collectRuntimeSelection();", run_auto_fn)
-        self.assertIn("const unsupportedIssues = unsupportedTraversalIssues(selection);", run_auto_fn)
-        self.assertIn("Auto-configure unavailable: active route contains unsupported parser optics", run_auto_fn)
+        self.assertIn("collectRuntimeSelection();", run_auto_fn)
+        self.assertIn("result.unrecordedOptics", run_auto_fn)
+        self.assertIn("result.notImageable", run_auto_fn)
         self.assertIn("result = VM.optimizeLightPath", run_auto_fn)
         self.assertIn("catch (error)", run_auto_fn)
         self.assertIn("setStatusMessage(`Auto-configure failed: ${errorMessage(error)}`, 'error');", run_auto_fn)
-        self.assertIn("if (result && result.unsupported)", run_auto_fn)
         self.assertIn("applyOptimizedConfiguration(result);", run_auto_fn)
 
     # ── VM-008: deduplicated detector legends ──

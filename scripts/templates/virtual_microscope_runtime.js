@@ -1737,6 +1737,8 @@
       if (!bands.length) {
         throw new Error('[VM] executeSingleSpectralOp: multiband_bandpass op has no valid bands');
       }
+      const longpassCutOn = numberOrNull(op.cut_on_nm);
+      if (longpassCutOn !== null) bands.push(grid.map((wavelength) => smoothStep(wavelength, longpassCutOn, 2)));
       return sumMasks(bands, grid);
     }
     if (kind === 'longpass') {
@@ -1895,7 +1897,10 @@
     const mode = cleanString(source && source.spectral_mode).toLowerCase();
     const kind = cleanString(source && source.kind).toLowerCase();
 
-    if (mode === 'broadband' || kind === 'halogen_lamp' || kind === 'arc_lamp' || kind === 'metal_halide') {
+    const broadbandMin = numberOrNull(source && source.broadband_min_nm);
+    const broadbandMax = numberOrNull(source && source.broadband_max_nm);
+    if (mode === 'broadband' || kind === 'halogen_lamp' || kind === 'arc_lamp' || kind === 'metal_halide'
+      || (broadbandMin !== null && broadbandMax !== null)) {
       return broadbandSpectrum(grid, source);
     }
     if (centers.length > 1 && (mode === 'line' || mode === 'tunable_line' || !mode)) {
@@ -1927,11 +1932,9 @@
         ? bandMask(grid, center - (width / 2), center + (width / 2), 3)
         : gaussianSpectrum(grid, center, 2);
     }
-    if (kind === 'white_light_laser' || kind === 'supercontinuum') {
-      return broadbandSpectrum(grid, source);
-    }
-    console.warn('[VM] sourceSpectrum: source "' + cleanString(source && (source.display_label || source.name || source.id)) + '" has no explicit wavelength data; returning zero spectrum. Add wavelength_nm, spectral_mode, or lines_nm to the YAML source definition.');
-    return grid.map(() => 0);
+    // No spectral data recorded: simulate broadband light so the instrument stays
+    // usable, as the ledger-gap report (source_spectrum) tells staff.
+    return broadbandSpectrum(grid, source);
   }
 
   // Flow VMR-099
@@ -2176,14 +2179,21 @@ function detectorCollectionMask(detector, grid) {
     return applyComponentSeries(inputSpectrum, sequenceComponents, grid, { mode: 'emission' });
   }
 
+  // The splitter's own dichroic: its first position, or the dichroic itself;
+  // null when none is recorded (an empty placeholder has no positions).
+  // Flow VMR-156
+  function recordedSplitterDichroic(splitter) {
+    const dichroic = splitter && splitter.dichroic && typeof splitter.dichroic === 'object' ? splitter.dichroic : null;
+    if (!dichroic) return null;
+    return dichroic.positions ? (dichroic.positions[1] || dichroic.positions['1'] || null) : dichroic;
+  }
+
   // Flow VMR-114
   function propagateSplitters(inputSpectrum, splitters, normalizedInstrument, grid) {
     let branches = [{ id: 'main', label: 'Main Path', spectrum: inputSpectrum.slice(), targetIds: [] }];
     (Array.isArray(splitters) ? splitters : []).forEach((splitter, splitterIndex) => {
       const nextBranches = [];
-      const splitterDichroic = splitter && splitter.dichroic && splitter.dichroic.positions
-        ? splitter.dichroic.positions[1] || splitter.dichroic.positions['1']
-        : (splitter && splitter.dichroic && typeof splitter.dichroic === 'object' ? splitter.dichroic : null);
+      const splitterDichroic = recordedSplitterDichroic(splitter);
       const branchDefs = Array.isArray(splitter && splitter.branches) && splitter.branches.length
         ? splitter.branches
         : [];
@@ -2317,20 +2327,31 @@ function detectorCollectionMask(detector, grid) {
     );
   }
 
+  // Bands around a dye's peaks over which optics are ranked (nm from the peak).
+  const EXCITATION_BAND = [-30, 10];
+  const EMISSION_BAND = [-10, 40];
+
   // Flow VMR-120
-  function pointMaskScore(component, wavelengths, mode) {
+  // The default window (±1 nm) always holds a point of the 2 nm grid.
+  // Flow VMR-157
+  function pointMaskScore(component, wavelengths, mode, window = [-1, 1]) {
     if (!component || !Array.isArray(wavelengths) || !wavelengths.length) return 0;
-    const min = Math.floor(Math.min(...wavelengths) - 20);
-    const max = Math.ceil(Math.max(...wavelengths) + 20);
+    const min = Math.floor(Math.min(...wavelengths) + window[0] - 20);
+    const max = Math.ceil(Math.max(...wavelengths) + window[1] + 20);
     const grid = wavelengthGrid({ min_nm: min, max_nm: max, step_nm: 2 });
     const mask = componentMask(component, grid, { mode });
+    // A dye is excited and collected over a band, not only at its peak (a Cy5 cube
+    // collects 672-712 nm, past Cy5's 666 nm peak), so average over the window.
     // Flow VMR-121
     const sampleAt = (target) => {
-      const idx = grid.reduce((best, wavelength, index) => Math.abs(wavelength - target) < Math.abs(grid[best] - target) ? index : best, 0);
-      return mask[idx] || 0;
+      const idx = grid.map((wavelength, index) => index).filter((index) => grid[index] >= target + window[0] && grid[index] <= target + window[1]);
+      return idx.reduce((sum, index) => sum + mask[index], 0) / idx.length;
     };
     return wavelengths.reduce((sum, target) => sum + sampleAt(target), 0) / wavelengths.length;
   }
+
+
+  const BROADBAND_SEARCH_GRID = Array.from({ length: 401 }, (_, index) => 300 + (index * 2));
 
   // Flow VMR-122
   function nearestSourceDistance(source, target) {
@@ -2344,7 +2365,14 @@ function detectorCollectionMask(detector, grid) {
       if (targetNm >= min && targetNm <= max) return 0;
       return Math.min(Math.abs(targetNm - min), Math.abs(targetNm - max));
     }
-    return Infinity;
+    // A lamp or white LED has no single wavelength: it covers the range its
+    // simulated spectrum lights, so it is as near to a dye as that range is.
+    const spectrum = sourceSpectrum(source, BROADBAND_SEARCH_GRID);
+    const peak = Math.max(...spectrum);
+    const lit = BROADBAND_SEARCH_GRID.filter((nm, index) => peak > 0 && spectrum[index] >= peak * 0.05);
+    if (!lit.length) return Infinity;
+    if (targetNm >= lit[0] && targetNm <= lit[lit.length - 1]) return 0;
+    return Math.min(Math.abs(targetNm - lit[0]), Math.abs(targetNm - lit[lit.length - 1]));
   }
 
   // Flow VMR-123
@@ -2412,11 +2440,40 @@ function detectorCollectionMask(detector, grid) {
   function topMechanismOptions(mechanisms, route, scorer, limit = 3) {
     return routeMechanismsForOptimization(mechanisms, route).map((mechanism) => {
       const scored = mechanismOptionsForRoute(mechanism, route)
+        .filter((option) => !optionIsUnsimulatable(option))
         .map((option) => ({ ...option, score: scorer(option.value, mechanism) }))
         .sort((a, b) => b.score - a.score)
         .slice(0, limit);
       return { mechanism, options: scored.length ? scored : mechanismOptionsForRoute(mechanism, route).slice(0, 1) };
-    });
+    }).filter((group) => group.options.length); // nothing to choose (AOBS, SP module): leave it as is
+  }
+
+  // Mechanisms on the route with no recorded spectrum to simulate: every
+  // position unsupported, or no positions recorded at all (an AOBS).
+  // Flow VMR-150
+  function unsimulatableMechanismNames(normalizedInstrument, route) {
+    return ['cube', 'excitation', 'dichroic', 'emission'].flatMap((stage) => routeMechanismsForOptimization(normalizedInstrument[stage], route)
+      .filter((mechanism) => {
+        const options = mechanismOptionsForRoute(mechanism, route);
+        return !options.length || options.every(optionIsUnsimulatable);
+      })
+      .map((mechanism) => cleanString(mechanism.display_label || mechanism.name || mechanism.id)))
+      .concat(routeMechanismsForOptimization(normalizedInstrument.splitters, route)
+        .filter(splitIsUnrecorded)
+        .map((splitter) => cleanString(splitter.name || splitter.display_label || splitter.id)));
+  }
+
+  // A splitter sending light down several branches at once with no recorded
+  // dichroic: how it divides the light is unknown, so every branch gets all of
+  // it. (An exclusive port selector passing all light to one branch is right.)
+  // Flow VMR-158
+  function splitIsUnrecorded(splitter) {
+    return cleanString(splitter && splitter.selection_mode).toLowerCase() === 'multiple' && !recordedSplitterDichroic(splitter);
+  }
+
+  // Flow VMR-151
+  function optionIsUnsimulatable(option) {
+    return Boolean(option && option.value && (option.value._cube_incomplete || option.value._unsupported_spectral_model));
   }
 
   // Flow VMR-127
@@ -2448,15 +2505,40 @@ function detectorCollectionMask(detector, grid) {
           ? detectorCollectionMask(detector, emTargets).reduce((sum, value) => sum + value, 0) / emTargets.length
           : 0;
         const qe = normalizePercent(detector && detector.qe_peak_pct, 0.5) ?? 0.5;
-        const endpointBoost = detectorClass(detector && (detector.kind || detector.endpoint_type)) === 'eyepiece' ? 0.25 : 0;
-        scored.push({ mechanismId: mechanism.id, slot: detector.slot, detector: { ...detector }, score: (coverage * 10) + response + (qe * 5) + endpointBoost });
+        scored.push({ mechanismId: mechanism.id, slot: detector.slot, detector: { ...detector }, score: (coverage * 10) + response + (qe * 5) });
       });
     });
-    const narrowed = scored.sort((a, b) => b.score - a.score).slice(0, 3);
+    // Suggest an acquisition: the eyepieces only when the route has nothing else.
+    const recording = scored.filter((entry) => detectorClass(entry.detector.kind || entry.detector.endpoint_type) !== 'eyepiece');
+    const pool = recording.length ? recording : scored;
+    const narrowed = pool.sort((a, b) => b.score - a.score).slice(0, 3);
     if (!narrowed.length) return [[]];
     const sets = narrowed.map((entry) => [entry]);
     if (narrowed.length > 1) sets.push(narrowed.slice(0, 2));
-    return sets;
+    return [...sets, ...tunedDetectorSets(pool, emTargets)];
+  }
+
+  // A detector with a recorded adjustable range (a spectral HyD or PMT) is also
+  // tried with its window set around each dye's emission, one detector per dye.
+  // Flow VMR-152
+  function tunedDetectorSets(scored, emTargets) {
+    const bestPerTarget = emTargets.map((emMax) => scored
+      .filter((entry) => numberOrNull(entry.detector.collection_min_nm) !== null && numberOrNull(entry.detector.collection_max_nm) !== null)
+      .map((entry) => {
+        const bounds = detectorCollectionBounds(entry.detector);
+        const min = Math.max(bounds.min, emMax + EMISSION_BAND[0]);
+        const max = Math.min(bounds.max, emMax + EMISSION_BAND[1]);
+        return max - min < 10 ? null : { ...entry, detector: { ...entry.detector, collection_min_nm: min, collection_max_nm: max } };
+      })
+      .filter(Boolean));
+    if (!bestPerTarget.every((entries) => entries.length)) return [];
+    const used = new Set();
+    const combined = bestPerTarget.map((entries) => {
+      const pick = entries.find((entry) => !used.has(entry.mechanismId)) || entries[0];
+      used.add(pick.mechanismId);
+      return pick;
+    });
+    return [...bestPerTarget.map((entries) => [entries[0]]), combined];
   }
 
   // Flow VMR-129
@@ -2737,7 +2819,9 @@ function detectorCollectionMask(detector, grid) {
     );
 
     return {
-      strict,
+      // A channel that collects more light from another dye than from its own
+      // cannot tell them apart, so that shared setup does not count.
+      strict: strict && maxCrosstalk <= 100,
       score: captureScore * crosstalkPenalty,
       maxLeak,
       maxCrosstalk,
@@ -2758,7 +2842,8 @@ function detectorCollectionMask(detector, grid) {
 
     const matrix = {};
     Array.from(bestChannelByFluor.values()).forEach((targetRow) => {
-      const targetSignal = Math.max(targetRow.detectorWeightedIntensity || 0, 1e-12);
+      const targetSignal = targetRow.detectorWeightedIntensity || 0;
+      if (targetSignal <= 1e-6) return; // not collected: no crosstalk figure
       const contributors = rows.filter((row) => row.pathKey === targetRow.pathKey);
 
       contributors.forEach((sourceRow) => {
@@ -2795,28 +2880,34 @@ function detectorCollectionMask(detector, grid) {
     const EPS = 1e-9;
     let bestStrict = null;
     let bestFallback = null;
+    // Recorded optics are preferred; a part with no recorded alternative is
+    // simulated as passing all light and named, so the result can say so.
+    const unrecorded = Array.from(new Set(routes.flatMap((route) => unsimulatableMechanismNames(normalizedInstrument, route))));
+    // Flow VMR-155
+    const noted = (result) => (result && unrecorded.length ? { ...result, unrecordedOptics: unrecorded } : result);
 
     routes.forEach((route) => {
       const sourceSets = sourceCandidateSetsForRoute(normalizedInstrument, fluorList, route);
       const cubeGroups = routeMechanismsForOptimization(normalizedInstrument.cube, route).map((mechanism) => {
-        const options = mechanismOptionsForRoute(mechanism, route)
-          .filter((option) => !(option && option.value && (option.value._cube_incomplete || option.value._unsupported_spectral_model)))
+        const all = mechanismOptionsForRoute(mechanism, route);
+        const recorded = all.filter((option) => !optionIsUnsimulatable(option));
+        const options = (recorded.length ? recorded : all)
           .map((option) => {
             // Score the cube using parser-authoritative composite spectral_ops.
             // componentMask selects the illumination or detection phase ops
             // so this evaluates the full optical effect without reconstructing
             // sub-component optics in JavaScript.
-            const score = pointMaskScore(option.value, exTargets, 'excitation') * 5
-              + pointMaskScore(option.value, emTargets, 'emission') * 7;
+            const score = pointMaskScore(option.value, exTargets, 'excitation', EXCITATION_BAND) * 5
+              + pointMaskScore(option.value, emTargets, 'emission', EMISSION_BAND) * 7;
             return { ...option, score };
           })
           .sort((a, b) => b.score - a.score)
           .slice(0, 3);
         return { mechanism, options };
-      });
-      const excitationGroups = cubeGroups.length ? [] : topMechanismOptions(normalizedInstrument.excitation, route, (value) => pointMaskScore(value, exTargets, 'excitation') * 5, 3);
-      const dichroicGroups = cubeGroups.length ? [] : topMechanismOptions(normalizedInstrument.dichroic, route, (value) => (pointMaskScore(value, exTargets, 'excitation') * 3) + (pointMaskScore(value, emTargets, 'emission') * 4), 3);
-      const emissionGroups = topMechanismOptions(normalizedInstrument.emission, route, (value) => (pointMaskScore(value, emTargets, 'emission') * 5) + ((1 - pointMaskScore(value, exTargets, 'emission')) * 2), 3);
+      }).filter((group) => group.options.length);
+      const excitationGroups = cubeGroups.length ? [] : topMechanismOptions(normalizedInstrument.excitation, route, (value) => pointMaskScore(value, exTargets, 'excitation', EXCITATION_BAND) * 5, 3);
+      const dichroicGroups = cubeGroups.length ? [] : topMechanismOptions(normalizedInstrument.dichroic, route, (value) => (pointMaskScore(value, exTargets, 'excitation', EXCITATION_BAND) * 3) + (pointMaskScore(value, emTargets, 'emission', EMISSION_BAND) * 4), 3);
+      const emissionGroups = topMechanismOptions(normalizedInstrument.emission, route, (value) => (pointMaskScore(value, emTargets, 'emission', EMISSION_BAND) * 5) + ((1 - pointMaskScore(value, exTargets, 'emission')) * 2), 3);
       const detectorSets = detectorCandidatesForRoute(normalizedInstrument, fluorList, route);
 
       const cubeCombos = combineMechanismSelections(cubeGroups);
@@ -2847,21 +2938,21 @@ function detectorCollectionMask(detector, grid) {
                     // Extract sub-components using canonical parser field names
                     // (CUBE_LINK_KEYS: excitation_filter, dichroic, emission_filter).
                     const cube = option.value || {};
-                    if (cube.excitation_filter) selection.excitation.push({ ...cube.excitation_filter });
-                    if (cube.dichroic) selection.dichroic.push({ ...cube.dichroic });
-                    if (cube.emission_filter) selection.emission.push({ ...cube.emission_filter });
+                    if (cube.excitation_filter) selection.excitation.push({ ...cube.excitation_filter, _mechanismId: mechanism.id });
+                    if (cube.dichroic) selection.dichroic.push({ ...cube.dichroic, _mechanismId: mechanism.id });
+                    if (cube.emission_filter) selection.emission.push({ ...cube.emission_filter, _mechanismId: mechanism.id });
                   });
                   exCombo.forEach(({ mechanism, option }) => {
                     selectionMap[mechanism.id] = Number(option.slot || (option.value && option.value.slot));
-                    selection.excitation.push({ ...(option.value || {}) });
+                    selection.excitation.push({ ...(option.value || {}), _mechanismId: mechanism.id });
                   });
                   diCombo.forEach(({ mechanism, option }) => {
                     selectionMap[mechanism.id] = Number(option.slot || (option.value && option.value.slot));
-                    selection.dichroic.push({ ...(option.value || {}) });
+                    selection.dichroic.push({ ...(option.value || {}), _mechanismId: mechanism.id });
                   });
                   emCombo.forEach(({ mechanism, option }) => {
                     selectionMap[mechanism.id] = Number(option.slot || (option.value && option.value.slot));
-                    selection.emission.push({ ...(option.value || {}) });
+                    selection.emission.push({ ...(option.value || {}), _mechanismId: mechanism.id });
                   });
                   if (!selectionIsValid(normalizedInstrument.validPaths, selectionMap)) return;
                   const traversalSelection = materializeTraversalSelection(
@@ -2918,15 +3009,18 @@ function detectorCollectionMask(detector, grid) {
       });
     });
 
-    const sharedResult = bestStrict || bestFallback;
+    const sharedResult = noted(bestStrict || bestFallback);
     if (bestStrict || fluorList.length <= 1) return sharedResult;
 
     // No common configuration satisfies all fluorophores simultaneously.
     // Try optimizing per-fluorophore to detect sequential-acquisition scenarios.
     const perFluorophoreConfigs = [];
+    const notImageable = [];
     fluorList.forEach((fluor) => {
       const single = optimizeLightPath([fluor], instrument, options);
-      if (single && single.strictLeakageSatisfied) {
+      if (!single) notImageable.push(fluor);
+      // A step with leakage still beats no plan; the plan's reason says so.
+      if (single && (single.strictLeakageSatisfied || !sharedResult)) {
         perFluorophoreConfigs.push({
           fluorophoreKey: fluor.key,
           fluorophoreName: fluor.name || fluor.key,
@@ -2934,6 +3028,13 @@ function detectorCollectionMask(detector, grid) {
         });
       }
     });
+
+    // A dye nothing on the route can excite and collect is named, and the rest
+    // are configured, rather than giving up on all of them.
+    if (!sharedResult && notImageable.length && notImageable.length < fluorList.length) {
+      const rest = optimizeLightPath(fluorList.filter((fluor) => !notImageable.includes(fluor)), instrument, options);
+      return rest ? noted({ ...rest, notImageable: notImageable.map((fluor) => fluor.name || fluor.key) }) : null;
+    }
 
     if (perFluorophoreConfigs.length === fluorList.length) {
       const sequentialPlan = perFluorophoreConfigs.map((entry, index) => {
@@ -2956,12 +3057,14 @@ function detectorCollectionMask(detector, grid) {
           configuration: config,
         };
       });
-      return {
+      return noted({
         requiresSequentialAcquisition: true,
-        reason: 'No shared configuration met the signal and excitation-leakage constraints. A complete per-fluorophore acquisition plan is available.',
+        reason: perFluorophoreConfigs.every((entry) => entry.configuration.strictLeakageSatisfied)
+          ? 'No shared configuration met the signal and excitation-leakage constraints. A complete per-fluorophore acquisition plan is available.'
+          : 'No shared configuration excites and collects every fluorophore. A per-fluorophore plan is available; excitation leakage remains in some steps.',
         perFluorophoreConfigs,
         sequentialPlan,
-      };
+      });
     }
 
     return sharedResult;
@@ -3055,6 +3158,43 @@ function detectorCollectionMask(detector, grid) {
     if (!targets.length) return true;
     const ids = detectorIdentifiers(detector);
     return targets.some((target) => ids.has(normalizeIdentifier(target)));
+  }
+
+  // Mechanisms that sit only on splitter branches leading to no selected
+  // detector: light never reaches them, so their source compatibility does not
+  // bear on the setup (the 3i camera-2 wheel when only camera 1 is used).
+  // Flow VMR-159
+  function offPathMechanismIds(resolvedExecution, detectors) {
+    const selected = new Set((Array.isArray(detectors) ? detectors : []).flatMap((detector) => Array.from(detectorIdentifiers(detector))));
+    const onPath = new Set();
+    const offPath = new Set();
+    if (!selected.size) return offPath;
+    // Flow VMR-160
+    const walk = (items, reached) => (Array.isArray(items) ? items : []).forEach((item) => {
+      if (!item || typeof item !== 'object') return;
+      const branches = (item.routing && Array.isArray(item.routing.branches)) ? item.routing.branches : [];
+      if (!branches.length) {
+        const id = normalizeIdentifier(item.component_id);
+        if (id) (reached ? onPath : offPath).add(id);
+        return;
+      }
+      branches.forEach((branch) => {
+        const ends = branchEndpointIds(branch.sequence);
+        walk(branch.sequence, reached && ends.some((id) => selected.has(id)));
+      });
+    });
+    walk(resolvedExecution, true);
+    onPath.forEach((id) => offPath.delete(id));
+    return offPath;
+  }
+
+  // Flow VMR-161
+  function branchEndpointIds(sequence) {
+    return (Array.isArray(sequence) ? sequence : []).flatMap((item) => [
+      normalizeIdentifier(item && item.detector_id),
+      normalizeIdentifier(item && item.endpoint_id),
+      ...(((item && item.routing && item.routing.branches) || []).flatMap((branch) => branchEndpointIds(branch.sequence))),
+    ]).filter(Boolean);
   }
 
   // Flow VMR-145
@@ -3162,9 +3302,11 @@ function detectorCollectionMask(detector, grid) {
       ...illuminationOrderedRaw,
       ...detectionOrderedRaw,
     ];
+    const offPath = offPathMechanismIds(resolvedExecution, explicitDetectorSelections);
     const seenCompatibilityComponents = new Set();
     compatibilityComponents.forEach((component) => {
       if (!(component && typeof component === 'object')) return;
+      if (offPath.has(normalizeIdentifier(component._mechanismId))) return;
       const compatible = Array.isArray(component.compatible_source_ids)
         ? component.compatible_source_ids.map(hardwareId).filter(Boolean)
         : [];
@@ -3385,8 +3527,12 @@ function detectorCollectionMask(detector, grid) {
     });
 
     // Flow VMR-149
+    // Crosstalk is relative to the dye's own signal in its channel; a dye its
+    // channel does not collect has no crosstalk figure (null), not a huge one.
+    // Flow VMR-162
     const pairwiseCrosstalkForTargetRow = (targetRow) => {
-      const targetSignal = Math.max((targetRow && targetRow.detectorWeightedIntensity) || 0, 1e-12);
+      const targetSignal = (targetRow && targetRow.detectorWeightedIntensity) || 0;
+      if (targetSignal <= 1e-6) return null;
       return results.reduce((sum, sourceRow) => {
         if (!sourceRow || sourceRow.fluorophoreKey === targetRow.fluorophoreKey) return sum;
         if (sourceRow.pathKey !== targetRow.pathKey) return sum;
@@ -3398,7 +3544,7 @@ function detectorCollectionMask(detector, grid) {
       const totalPairwise = pairwiseCrosstalkForTargetRow(result);
       result.pairwiseCrosstalkPct = totalPairwise;
       result.crosstalkPct = totalPairwise;
-      result.bleedThrough = ((result.detectorWeightedIntensity || 0) * totalPairwise) / 100;
+      result.bleedThrough = totalPairwise === null ? 0 : ((result.detectorWeightedIntensity || 0) * totalPairwise) / 100;
     });
 
     results.forEach((result) => {

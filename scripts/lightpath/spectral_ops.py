@@ -221,26 +221,18 @@ def _normalize_component_numeric_fields(
 ) -> None:
     """(Flow SO-006)"""
     for key in (
-        "center_nm",
-        "width_nm",
-        "cut_on_nm",
-        "cut_off_nm",
+        "center_nm", "width_nm",
+        "cut_on_nm", "cut_off_nm",
         "wavelength_nm",
-        "tunable_min_nm",
-        "tunable_max_nm",
-        "pulse_width_ps",
-        "repetition_rate_mhz",
-        "qe_peak_pct",
-        "read_noise_e",
-        "default_gating_delay_ns",
-        "default_gate_width_ns",
+        "tunable_min_nm", "tunable_max_nm",
+        "broadband_min_nm", "broadband_max_nm",
+        "pulse_width_ps", "repetition_rate_mhz",
+        "qe_peak_pct", "read_noise_e",
+        "default_gating_delay_ns", "default_gate_width_ns",
         "power_weight",
-        "collection_min_nm",
-        "collection_max_nm",
-        "collection_center_nm",
-        "collection_width_nm",
-        "min_nm",
-        "max_nm",
+        "collection_min_nm", "collection_max_nm",
+        "collection_center_nm", "collection_width_nm",
+        "min_nm", "max_nm",
     ):
         if key not in source:
             continue
@@ -339,6 +331,13 @@ def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
     return "dichroic requires transmission_bands, reflection_bands, or cut_on_nm"
 
 
+def _normalized_bands(bands: list[Any]) -> list[dict[str, Any]]:
+    """Numeric center/width pairs of a filter's recorded bands; bands with no centre are dropped.  (Flow SO-027)"""
+    rows = ({"center_nm": _coerce_number(b.get("center_nm")), "width_nm": _coerce_number(b.get("width_nm"))}
+            for b in bands if isinstance(b, dict))
+    return [row for row in rows if row["center_nm"] is not None]
+
+
 def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Compute parser-authoritative spectral operations keyed by phase.  (Flow SO-009)
 
@@ -386,18 +385,7 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
         else:
             bands = component.get("bands")
             if isinstance(bands, list) and bands:
-                normalized = [
-                    b
-                    for b in (
-                        {
-                            "center_nm": _coerce_number(b.get("center_nm")),
-                            "width_nm": _coerce_number(b.get("width_nm")),
-                        }
-                        for b in bands
-                        if isinstance(b, dict)
-                    )
-                    if b.get("center_nm") is not None
-                ]
+                normalized = _normalized_bands(bands)
                 if normalized:
                     op = {"op": "multiband_bandpass", "bands": normalized}
                 else:
@@ -418,20 +406,14 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
     if ctype == "multiband_bandpass":
         bands = component.get("bands")
         if isinstance(bands, list) and bands:
-            normalized = [
-                b
-                for b in (
-                    {
-                        "center_nm": _coerce_number(b.get("center_nm")),
-                        "width_nm": _coerce_number(b.get("width_nm")),
-                    }
-                    for b in bands
-                    if isinstance(b, dict)
-                )
-                if b.get("center_nm") is not None
-            ]
+            normalized = _normalized_bands(bands)
             if normalized:
                 op = {"op": "multiband_bandpass", "bands": normalized}
+                # A "BP + LP" filter also records the long-pass edge as cut_on_nm.
+                raw_cut_on = component.get("cut_on_nm")
+                cut_on = _coerce_number(raw_cut_on[0] if isinstance(raw_cut_on, list) and raw_cut_on else raw_cut_on)
+                if cut_on is not None:
+                    op["cut_on_nm"] = cut_on
             else:
                 op = {
                     "op": "passthrough",
@@ -686,10 +668,10 @@ def _component_payload(
 
     _normalize_component_numeric_fields(payload, component)
 
-    if component_type == "analyzer":
-        payload["_unsupported_spectral_model"] = True
-
     payload["spectral_ops"] = _spectral_ops_for_component(payload)
+    # Unrecorded spectra pass everything: flag them as cubes are (not bare branches).
+    if component_type == "analyzer" or (component_type != "unknown" and spectral_ops_are_unsupported(payload["spectral_ops"])):
+        payload["_unsupported_spectral_model"] = True
     return payload
 
 
@@ -735,11 +717,9 @@ def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
     says so instead of hiding it.
     """
     behavior_kind = _source_behavior_kind(_clean_string(source.get("kind")).lower())
-    if (
-        _coerce_number(source.get("tunable_min_nm")) is not None
-        and _coerce_number(source.get("tunable_max_nm")) is not None
-    ):
-        return None
+    for low, high in (("tunable_min_nm", "tunable_max_nm"), ("broadband_min_nm", "broadband_max_nm")):
+        if _coerce_number(source.get(low)) is not None and _coerce_number(source.get(high)) is not None:
+            return None
     if behavior_kind in _BROADBAND_SOURCE_KINDS:
         return None
     width = _coerce_number(source.get("width_nm"))

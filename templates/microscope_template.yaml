@@ -173,6 +173,8 @@ hardware:
         - ""
       tunable_min_nm: ""  # Source tunable minimum wavelength: Lower tunable wavelength bound for tunable or white-light sources.
       tunable_max_nm: ""  # Source tunable maximum wavelength: Upper tunable wavelength bound for tunable or white-light sources.
+      broadband_min_nm: ""  # Source broadband minimum wavelength: Lower bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED. The virtual microscope simulates the source as broadband light over this range.
+      broadband_max_nm: ""  # Source broadband maximum wavelength: Upper bound of the emitted spectrum of a broadband source that is not tuned, such as a white LED.
       simultaneous_lines_max: ""  # Source simultaneous line count: Maximum simultaneously active lines for multi-line sources.
       notes: ""  # Source notes: Free-text source notes for operational caveats.
       url: ""  # Source URL: Reference link only.

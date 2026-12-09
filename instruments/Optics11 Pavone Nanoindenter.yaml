@@ -119,6 +119,8 @@ hardware:
     role: excitation
     manufacturer: Optics11 Life
     model: Fluorescence module white LED
+    broadband_min_nm: 400
+    broadband_max_nm: 725
     power: 100 W (electrical)
     notes: High-power white LED, 400-725 nm, CRI 92 (manufacturer specification).
   - id: uv_led
