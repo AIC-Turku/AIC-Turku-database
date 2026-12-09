@@ -1629,6 +1629,29 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         self.assertLessEqual(result["nonzeroMin"], 420, "WLL fallback should start in the visible blue range")
         self.assertGreaterEqual(result["nonzeroMax"], 700, "WLL fallback should extend into red")
 
+    def test_bandpass_plus_longpass_filter_keeps_its_longpass_part(self) -> None:
+        """A "BP 420-480 + LP 605" filter records the long-pass edge as cut_on_nm;
+        it must pass both the band and everything above the edge."""
+        from scripts.lightpath.spectral_ops import _spectral_ops_for_component
+
+        ops = _spectral_ops_for_component({
+            "component_type": "multiband_bandpass",
+            "bands": [{"center_nm": 450, "width_nm": 60}],
+            "cut_on_nm": [605],
+        })
+        self.assertEqual(ops["detection"][0]["cut_on_nm"], 605)
+        result = self.run_node_json(
+            f"""
+            const grid = rt.wavelengthGrid({{ min_nm: 400, max_nm: 800, step_nm: 1 }});
+            const mask = rt.executeSpectralOps({json.dumps(ops["detection"])}, grid);
+            const at = (nm) => mask[grid.indexOf(nm)];
+            return {{ band: at(450), gap: at(540), longpass: at(700) }};
+            """
+        )
+        self.assertGreater(result["band"], 0.9)
+        self.assertLess(result["gap"], 0.05)
+        self.assertGreater(result["longpass"], 0.9)
+
     def test_led_spectrum_follows_recorded_broadband_range_or_falls_back_to_broadband(self) -> None:
         """A white LED with a recorded range is broadband over that range; an LED
         with no spectral data is simulated as broadband, as the ledger says, not

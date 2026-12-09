@@ -761,6 +761,7 @@ digraph dataflow {
     "scripts.lightpath.spectral_ops:_normalize_component_numeric_fields" [label="SO-006"];
     "scripts.lightpath.spectral_ops:_extract_dichroic_spectral_data" [label="SO-007"];
     "scripts.lightpath.spectral_ops:_dichroic_unsupported_reason" [label="SO-008"];
+    "scripts.lightpath.spectral_ops:_normalized_bands" [label="SO-027"];
     "scripts.lightpath.spectral_ops:_spectral_ops_for_component" [label="SO-009"];
     "scripts.lightpath.spectral_ops:spectral_ops_are_unsupported" [label="SO-010"];
     "scripts.lightpath.spectral_ops:_cube_spectral_ops" [label="SO-011"];
@@ -2633,6 +2634,7 @@ digraph dataflow {
   "scripts.lightpath:<module>" -> "scripts.lightpath.spectral_ops:_mechanism_payload";
   "scripts:<module>" -> "scripts.lightpath.spectral_ops:_mechanism_payload";
   "scripts.lightpath.model:_coerce_number" -> "scripts.lightpath.spectral_ops:_normalize_component_numeric_fields";
+  "scripts.lightpath.model:_coerce_number" -> "scripts.lightpath.spectral_ops:_normalized_bands";
   "scripts.lightpath.model:_clean_identifier" -> "scripts.lightpath.spectral_ops:_resolve_target_ids";
   "scripts.lightpath.model:_vocab_context" -> "scripts.lightpath.spectral_ops:_source_behavior_kind";
   "scripts.lightpath.model:_clean_string" -> "scripts.lightpath.spectral_ops:_spectral_ops_for_component";
@@ -2640,6 +2642,7 @@ digraph dataflow {
   "scripts.lightpath.spectral_ops:_cube_spectral_ops" -> "scripts.lightpath.spectral_ops:_spectral_ops_for_component";
   "scripts.lightpath.spectral_ops:_dichroic_unsupported_reason" -> "scripts.lightpath.spectral_ops:_spectral_ops_for_component";
   "scripts.lightpath.spectral_ops:_extract_dichroic_spectral_data" -> "scripts.lightpath.spectral_ops:_spectral_ops_for_component";
+  "scripts.lightpath.spectral_ops:_normalized_bands" -> "scripts.lightpath.spectral_ops:_spectral_ops_for_component";
   "scripts.lightpath.model:_clean_identifier" -> "scripts.lightpath.spectral_ops:_splitter_payload";
   "scripts.lightpath.model:_clean_string" -> "scripts.lightpath.spectral_ops:_splitter_payload";
   "scripts.lightpath.model:_normalize_routes" -> "scripts.lightpath.spectral_ops:_splitter_payload";

@@ -331,6 +331,13 @@ def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
     return "dichroic requires transmission_bands, reflection_bands, or cut_on_nm"
 
 
+def _normalized_bands(bands: list[Any]) -> list[dict[str, Any]]:
+    """Numeric center/width pairs of a filter's recorded bands; bands with no centre are dropped.  (Flow SO-027)"""
+    rows = ({"center_nm": _coerce_number(b.get("center_nm")), "width_nm": _coerce_number(b.get("width_nm"))}
+            for b in bands if isinstance(b, dict))
+    return [row for row in rows if row["center_nm"] is not None]
+
+
 def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Compute parser-authoritative spectral operations keyed by phase.  (Flow SO-009)
 
@@ -378,18 +385,7 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
         else:
             bands = component.get("bands")
             if isinstance(bands, list) and bands:
-                normalized = [
-                    b
-                    for b in (
-                        {
-                            "center_nm": _coerce_number(b.get("center_nm")),
-                            "width_nm": _coerce_number(b.get("width_nm")),
-                        }
-                        for b in bands
-                        if isinstance(b, dict)
-                    )
-                    if b.get("center_nm") is not None
-                ]
+                normalized = _normalized_bands(bands)
                 if normalized:
                     op = {"op": "multiband_bandpass", "bands": normalized}
                 else:
@@ -410,20 +406,14 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
     if ctype == "multiband_bandpass":
         bands = component.get("bands")
         if isinstance(bands, list) and bands:
-            normalized = [
-                b
-                for b in (
-                    {
-                        "center_nm": _coerce_number(b.get("center_nm")),
-                        "width_nm": _coerce_number(b.get("width_nm")),
-                    }
-                    for b in bands
-                    if isinstance(b, dict)
-                )
-                if b.get("center_nm") is not None
-            ]
+            normalized = _normalized_bands(bands)
             if normalized:
                 op = {"op": "multiband_bandpass", "bands": normalized}
+                # A "BP + LP" filter also records the long-pass edge as cut_on_nm.
+                raw_cut_on = component.get("cut_on_nm")
+                cut_on = _coerce_number(raw_cut_on[0] if isinstance(raw_cut_on, list) and raw_cut_on else raw_cut_on)
+                if cut_on is not None:
+                    op["cut_on_nm"] = cut_on
             else:
                 op = {
                     "op": "passthrough",

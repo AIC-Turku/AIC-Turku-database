@@ -1737,6 +1737,8 @@
       if (!bands.length) {
         throw new Error('[VM] executeSingleSpectralOp: multiband_bandpass op has no valid bands');
       }
+      const longpassCutOn = numberOrNull(op.cut_on_nm);
+      if (longpassCutOn !== null) bands.push(grid.map((wavelength) => smoothStep(wavelength, longpassCutOn, 2)));
       return sumMasks(bands, grid);
     }
     if (kind === 'longpass') {
