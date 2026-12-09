@@ -1,6 +1,9 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from scripts.code_gates import compare, findings, lowered
+from scripts.dataflow.graph import JS_ENTRIES
+from scripts.code_gates import compare, dead_end_findings, findings, lowered
 
 _BODY = """
 def {name}(rows):
@@ -31,6 +34,25 @@ class CodeGatesTests(unittest.TestCase):
 
     def test_lowering_never_adds_or_raises(self) -> None:
         self.assertEqual(lowered({"k": 3, "new": 9, "up": 7}, {"k": 5, "gone": 2, "up": 4}), {"k": 3, "up": 4})
+
+
+class DeadEndGateTests(unittest.TestCase):
+    def test_a_function_no_entry_reaches_is_a_finding_and_a_new_one_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("scripts", "tests", "scripts/templates"):
+                (root / folder).mkdir(exist_ok=True)
+            (root / "scripts" / "__init__.py").write_text("")
+            for script in JS_ENTRIES:
+                (root / script).parent.mkdir(parents=True, exist_ok=True)
+                (root / script).write_text("")
+            (root / "scripts" / "validate.py").write_text(
+                "def used():\n    return 1\n\n\ndef forgotten():\n    return 2\n\n\n"
+                "if __name__ == '__main__':\n    used()\n")
+            found = dead_end_findings(root)
+        self.assertEqual(found, {"DF scripts/validate.py::forgotten: dead end": 0})
+        self.assertEqual(compare(found, {}), ["new (0): DF scripts/validate.py::forgotten: dead end"])
+        self.assertEqual(compare(found, found), [])
 
 
 if __name__ == "__main__":

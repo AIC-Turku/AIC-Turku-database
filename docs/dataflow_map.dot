@@ -204,6 +204,7 @@ digraph dataflow {
     "scripts.code_gates:<module>" [label="<module>"];
     "scripts.code_gates:findings" [label="CG-001"];
     "scripts.code_gates:findings.record" [label="CG-002"];
+    "scripts.code_gates:dead_end_findings" [label="CG-007"];
     "scripts.code_gates:compare" [label="CG-003"];
     "scripts.code_gates:lowered" [label="CG-004"];
     "scripts.code_gates:_scanned_sources" [label="CG-005"];
@@ -1665,9 +1666,16 @@ digraph dataflow {
   "scripts.build_local_spectra_index:build_category" -> "scripts.build_local_spectra_index:main";
   "scripts.build_local_spectra_index:build_manifest" -> "scripts.build_local_spectra_index:main";
   "scripts.code_gates:main" -> "scripts.code_gates:<main>";
+  "scripts.dataflow.graph:<module>" -> "scripts.code_gates:dead_end_findings";
+  "scripts.dataflow.graph:dead_ends" -> "scripts.code_gates:dead_end_findings";
+  "scripts.dataflow:<module>" -> "scripts.code_gates:dead_end_findings";
+  "scripts.dataflow_map:<module>" -> "scripts.code_gates:dead_end_findings";
+  "scripts.dataflow_map:build" -> "scripts.code_gates:dead_end_findings";
+  "scripts:<module>" -> "scripts.code_gates:dead_end_findings";
   "scripts.code_gates:findings.record" -> "scripts.code_gates:findings";
   "scripts.code_gates:_scanned_sources" -> "scripts.code_gates:main";
   "scripts.code_gates:compare" -> "scripts.code_gates:main";
+  "scripts.code_gates:dead_end_findings" -> "scripts.code_gates:main";
   "scripts.code_gates:findings" -> "scripts.code_gates:main";
   "scripts.code_gates:lowered" -> "scripts.code_gates:main";
   "scripts.build_context:<module>" -> "scripts.dashboard.instrument_view:<module>";

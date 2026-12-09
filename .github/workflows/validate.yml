@@ -66,7 +66,7 @@ jobs:
       - name: Check generated templates are up to date
         run: python -m scripts.generate_templates --check
 
-      - name: Duplicated and oversized code may only shrink
+      - name: Duplicated, oversized and dead code may only shrink
         run: python -m scripts.code_gates
 
       - name: Data-flow map is current and every function has a Flow ID

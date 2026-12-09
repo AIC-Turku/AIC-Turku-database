@@ -7,6 +7,10 @@ tools/code_gates_baseline.json. The check fails on a new finding, on a larger on
 a baseline entry the code no longer needs (lower it with --lower-baseline), so the list
 can only shrink.
 
+The data-flow map (scripts/dataflow_map.py) adds one finding per dead end: a function,
+method or class whose readers never lead to a command CI or the README runs, or to a
+script a page loads. Code read only by its tests is a dead end too.
+
 Token-run sizes can depend on how the running Python tokenizes f-strings (3.12 changed it);
 today the baseline is the same on 3.10 to 3.13. CI's Python is the one that counts.
 """
@@ -42,6 +46,14 @@ def findings(sources: dict[str, str]) -> dict[str, int]:
         for problem in code_rules.check_source(text, path):
             record(*code_rules.baseline_key(problem))
     return found
+
+
+def dead_end_findings(root: Path = ROOT) -> dict[str, int]:
+    """Return one finding per function no entry or consumer reaches.  (Flow CG-007)"""
+    from scripts.dataflow_map import build
+    from scripts.dataflow.graph import dead_ends
+
+    return {f"DF {node.path}::{node.key.rsplit(':', 1)[1]}: dead end": 0 for node in dead_ends(build(root))}
 
 
 def compare(current: dict[str, int], baseline: dict[str, int]) -> list[str]:
@@ -80,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     action.add_argument("--write-baseline", action="store_true", help="record every current finding (explicit reset)")
     args = parser.parse_args(argv)
 
-    current = findings(_scanned_sources())
+    current = findings(_scanned_sources()) | dead_end_findings()
     if args.write_baseline or args.lower_baseline:
         if args.write_baseline:
             baseline = current

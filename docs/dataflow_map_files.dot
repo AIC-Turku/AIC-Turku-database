@@ -91,6 +91,7 @@ digraph files {
   "scripts/dashboard/site_render.py" -> "scripts/dashboard_builder.py" [label=1, fontsize=8];
   "scripts/dashboard/site_render.py" -> "scripts/generate_audit_pdfs.py" [label=2, fontsize=8];
   "scripts/dashboard/vm_export.py" -> "scripts/dashboard/site_render.py" [label=1, fontsize=8];
+  "scripts/dataflow/graph.py" -> "scripts/code_gates.py" [label=1, fontsize=8];
   "scripts/dataflow/graph.py" -> "scripts/dataflow/report.py" [label=2, fontsize=8];
   "scripts/dataflow/graph.py" -> "scripts/dataflow_map.py" [label=5, fontsize=8];
   "scripts/dataflow/ids.py" -> "scripts/dataflow_map.py" [label=2, fontsize=8];
@@ -99,6 +100,7 @@ digraph files {
   "scripts/dataflow/python_refs.py" -> "scripts/dataflow/js_refs.py" [label=2, fontsize=8];
   "scripts/dataflow/python_refs.py" -> "scripts/dataflow_map.py" [label=1, fontsize=8];
   "scripts/dataflow/report.py" -> "scripts/dataflow_map.py" [label=3, fontsize=8];
+  "scripts/dataflow_map.py" -> "scripts/code_gates.py" [label=1, fontsize=8];
   "scripts/display_labels.py" -> "scripts/dashboard/instrument_view.py" [label=2, fontsize=8];
   "scripts/display_labels.py" -> "scripts/dashboard/methods_export.py" [label=1, fontsize=8];
   "scripts/display_labels.py" -> "scripts/dashboard/optical_path_view.py" [label=5, fontsize=8];

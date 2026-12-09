@@ -81,7 +81,7 @@ not an acceptable committed state.
 ## Duplicated and Oversized Code
 
 `python -m scripts.code_gates` runs MorphoBricks' duplicate-code scanner (G5) and its
-size rules over `scripts/`. The findings that already exist are listed in
+size rules over `scripts/`, plus the dead ends of the data-flow map (below). The findings that already exist are listed in
 `tools/code_gates_baseline.json`, and CI fails when a finding is new or larger:
 
 - remove a duplicate rather than adding it to the baseline;
@@ -104,7 +104,10 @@ first line in Python, `// Flow VMA-012` on the line above it in JavaScript.
 - after adding functions, run `python -m scripts.dataflow_map --assign-ids`, then
   `python -m scripts.dataflow_map`, and commit both; CI runs `--check`;
 - a function listed under *Dead ends* is used by nothing that ships: delete it,
-  or wire it to its consumer; do not keep code only its tests read;
+  or wire it to its consumer; do not keep code only its tests read. The code
+  gates count each dead end as a finding (`DF ...: dead end`) in the same
+  shrink-only baseline, so a new one fails CI and a removed one asks for
+  `--lower-baseline`;
 - a new file needs a Flow ID prefix in `scripts/dataflow/ids.py`, and a new
   command or page script an entry in `scripts/dataflow/graph.py`.
 

@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1119 functions, methods and classes; 28 dead ends.
+1120 functions, methods and classes; 28 dead ends.
 
 ## Entries
 
@@ -281,7 +281,7 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | BC-017 | `_derive_capabilities_from_legacy_modalities` | 474 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | BC-018 | `_normalize_light_paths` | 493 | BC-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | BC-019 | `normalize_instrument_dto` | 510 | LD-016; tests: 13 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| BC-020 | `_discover_image_filename` | 705 | <module>, BC-019 | Audit PDFs, CI: data-flow map, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| BC-020 | `_discover_image_filename` | 705 | <module>, BC-019 | Audit PDFs, CI: code gates, CI: data-flow map, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/build_local_spectra_index.py
 
@@ -300,12 +300,13 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| CG-001 | `findings` | 30 | CG-006; tests: 2 | CI: code gates |
-| CG-002 | `findings.record` | 34 | CG-001 | CI: code gates |
-| CG-003 | `compare` | 47 | CG-006; tests: 2 | CI: code gates |
-| CG-004 | `lowered` | 61 | CG-006; tests: 1 | CI: code gates |
-| CG-005 | `_scanned_sources` | 66 | CG-006 | CI: code gates |
-| CG-006 | `main` | 75 | <main> | CI: code gates |
+| CG-001 | `findings` | 34 | CG-006; tests: 2 | CI: code gates |
+| CG-002 | `findings.record` | 38 | CG-001 | CI: code gates |
+| CG-007 | `dead_end_findings` | 51 | CG-006; tests: 1 | CI: code gates |
+| CG-003 | `compare` | 59 | CG-006; tests: 3 | CI: code gates |
+| CG-004 | `lowered` | 73 | CG-006; tests: 1 | CI: code gates |
+| CG-005 | `_scanned_sources` | 78 | CG-006 | CI: code gates |
+| CG-006 | `main` | 87 | <main> | CI: code gates |
 
 ## scripts/dashboard/instrument_view.py
 
@@ -525,11 +526,11 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFG-001 | `Node` | 48 | DFM-003, DFR-005, DFR-007; tests: 1 | CI: data-flow map |
-| DFG-002 | `roots` | 65 | DFG-004, DFM-004 | CI: data-flow map |
-| DFG-003 | `_spread` | 82 | DFG-004 | CI: data-flow map |
-| DFG-004 | `link` | 97 | DFM-003; tests: 2 | CI: data-flow map |
-| DFG-005 | `dead_ends` | 113 | DFM-004, DFM-007; tests: 2 | CI: data-flow map |
+| DFG-001 | `Node` | 48 | DFM-003, DFR-005, DFR-007; tests: 1 | CI: code gates, CI: data-flow map |
+| DFG-002 | `roots` | 65 | DFG-004, DFM-004 | CI: code gates, CI: data-flow map |
+| DFG-003 | `_spread` | 82 | DFG-004 | CI: code gates, CI: data-flow map |
+| DFG-004 | `link` | 97 | DFM-003; tests: 2 | CI: code gates, CI: data-flow map |
+| DFG-005 | `dead_ends` | 113 | CG-007, DFM-004, DFM-007; tests: 2 | CI: code gates, CI: data-flow map |
 
 ## scripts/dataflow/ids.py
 
@@ -545,73 +546,73 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFJ-001 | `Token` | 31 | DFJ-008, DFJ-021, DFJ-029 | CI: data-flow map, README: full audit |
-| DFJ-002 | `_Function` | 41 | DFJ-018, DFJ-021 | CI: data-flow map |
-| DFJ-003 | `_skip_string` | 54 | DFJ-007 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-004 | `_skip_regex` | 62 | DFJ-011 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-005 | `_Lexer` | 80 | DFJ-012 | CI: data-flow map |
-| DFJ-029 | `_Lexer.__init__` | 83 | DFJ-005 | CI: data-flow map |
-| DFJ-006 | `_Lexer.line` | 89 | DFG-005, DFI-005, DFJ-008, DFJ-018, DFJ-022, DFM-003, +4 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| DFJ-007 | `_Lexer.run` | 93 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-008 | `_Lexer._add` | 115 | DFJ-007, DFJ-009, DFJ-011, DFP-024, DFP-025 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-009 | `_Lexer._template` | 119 | DFJ-007 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-010 | `_Lexer._significant` | 136 | DFJ-011 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-011 | `_Lexer._other` | 140 | DFJ-007 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFJ-012 | `tokenize` | 163 | DFI-005, DFJ-022; tests: 1 | CI: data-flow map |
-| DFJ-031 | `_bracket_walk` | 171 | DFJ-013, DFJ-014 | CI: data-flow map |
-| DFJ-013 | `_match` | 189 | DFJ-015, DFJ-016, DFJ-019 | CI: data-flow map |
-| DFJ-014 | `_expression_end` | 194 | DFJ-015 | CI: data-flow map |
-| DFJ-015 | `_body_end` | 199 | DFJ-018 | CI: data-flow map |
-| DFJ-016 | `_definition` | 216 | DFJ-018 | CI: data-flow map |
-| DFJ-017 | `_flow_id` | 235 | DFJ-018 | CI: data-flow map |
-| DFJ-018 | `_functions` | 241 | DFI-005, DFJ-022 | CI: data-flow map |
-| DFJ-019 | `_export_range` | 264 | DFJ-024, DFJ-025 | CI: data-flow map |
-| DFJ-020 | `_is_key` | 272 | DFJ-024 | CI: data-flow map |
-| DFJ-021 | `_File` | 280 | DFJ-022 | CI: data-flow map |
-| DFJ-022 | `_scan` | 290 | DFJ-026 | CI: data-flow map |
-| DFJ-023 | `_resolve` | 310 | DFJ-024, DFJ-025 | CI: data-flow map |
-| DFJ-024 | `_read` | 324 | DFJ-026 | CI: data-flow map |
-| DFJ-025 | `_exports` | 353 | DFJ-026 | CI: data-flow map |
-| DFJ-028 | `_published` | 366 | DFJ-026 | CI: data-flow map |
-| DFJ-026 | `collect` | 376 | DFM-003; tests: 1 | CI: data-flow map |
-| DFJ-027 | `inline_scripts` | 406 | DFI-005, DFM-003, DFM-006 | CI: data-flow map |
+| DFJ-001 | `Token` | 31 | DFJ-008, DFJ-021, DFJ-029 | CI: code gates, CI: data-flow map, README: full audit |
+| DFJ-002 | `_Function` | 41 | DFJ-018, DFJ-021 | CI: code gates, CI: data-flow map |
+| DFJ-003 | `_skip_string` | 54 | DFJ-007 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-004 | `_skip_regex` | 62 | DFJ-011 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-005 | `_Lexer` | 80 | DFJ-012 | CI: code gates, CI: data-flow map |
+| DFJ-029 | `_Lexer.__init__` | 83 | DFJ-005 | CI: code gates, CI: data-flow map |
+| DFJ-006 | `_Lexer.line` | 89 | DFG-005, DFI-005, DFJ-008, DFJ-018, DFJ-022, DFM-003, +4 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| DFJ-007 | `_Lexer.run` | 93 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-008 | `_Lexer._add` | 115 | DFJ-007, DFJ-009, DFJ-011, DFP-024, DFP-025 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-009 | `_Lexer._template` | 119 | DFJ-007 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-010 | `_Lexer._significant` | 136 | DFJ-011 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-011 | `_Lexer._other` | 140 | DFJ-007 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-012 | `tokenize` | 163 | DFI-005, DFJ-022; tests: 1 | CI: code gates, CI: data-flow map |
+| DFJ-031 | `_bracket_walk` | 171 | DFJ-013, DFJ-014 | CI: code gates, CI: data-flow map |
+| DFJ-013 | `_match` | 189 | DFJ-015, DFJ-016, DFJ-019 | CI: code gates, CI: data-flow map |
+| DFJ-014 | `_expression_end` | 194 | DFJ-015 | CI: code gates, CI: data-flow map |
+| DFJ-015 | `_body_end` | 199 | DFJ-018 | CI: code gates, CI: data-flow map |
+| DFJ-016 | `_definition` | 216 | DFJ-018 | CI: code gates, CI: data-flow map |
+| DFJ-017 | `_flow_id` | 235 | DFJ-018 | CI: code gates, CI: data-flow map |
+| DFJ-018 | `_functions` | 241 | DFI-005, DFJ-022 | CI: code gates, CI: data-flow map |
+| DFJ-019 | `_export_range` | 264 | DFJ-024, DFJ-025 | CI: code gates, CI: data-flow map |
+| DFJ-020 | `_is_key` | 272 | DFJ-024 | CI: code gates, CI: data-flow map |
+| DFJ-021 | `_File` | 280 | DFJ-022 | CI: code gates, CI: data-flow map |
+| DFJ-022 | `_scan` | 290 | DFJ-026 | CI: code gates, CI: data-flow map |
+| DFJ-023 | `_resolve` | 310 | DFJ-024, DFJ-025 | CI: code gates, CI: data-flow map |
+| DFJ-024 | `_read` | 324 | DFJ-026 | CI: code gates, CI: data-flow map |
+| DFJ-025 | `_exports` | 353 | DFJ-026 | CI: code gates, CI: data-flow map |
+| DFJ-028 | `_published` | 366 | DFJ-026 | CI: code gates, CI: data-flow map |
+| DFJ-026 | `collect` | 376 | DFM-003; tests: 1 | CI: code gates, CI: data-flow map |
+| DFJ-027 | `inline_scripts` | 406 | DFI-005, DFM-003, DFM-006 | CI: code gates, CI: data-flow map |
 
 ## scripts/dataflow/python_refs.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFP-001 | `Scope` | 23 | DFJ-022, DFJ-026, DFP-022, DFP-029 | CI: data-flow map, README: full audit |
-| DFP-002 | `Scope.flow_id` | 37 | DFI-005, DFJ-022, DFM-003, DFM-005, DFR-001, DFR-002, +2 more; tests: 1 | CI: data-flow map (through `obj.name`) |
-| DFP-003 | `_Module` | 44 | DFP-008 | CI: data-flow map |
-| DFP-004 | `module_name` | 56 | DFP-008 | CI: data-flow map |
-| DFP-005 | `_import_target` | 64 | DFP-006, DFP-025 | CI: data-flow map, README: full audit |
-| DFP-006 | `_collect_aliases` | 72 | DFP-008 | CI: data-flow map |
-| DFP-007 | `_collect_exports` | 89 | DFP-008 | CI: data-flow map |
-| DFP-008 | `parse_modules` | 105 | DFP-029 | CI: data-flow map |
-| DFP-009 | `_Resolver` | 123 | DFP-029 | CI: data-flow map |
-| DFP-031 | `_Resolver.__init__` | 126 | DFP-009 | CI: data-flow map |
-| DFP-010 | `_Resolver.member` | 130 | DFP-010, DFP-011, DFP-012, DFP-015 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-011 | `_Resolver.alias` | 146 | DFP-010, DFP-012, DFP-026 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-012 | `_Resolver.chain` | 155 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-013 | `_Resolver._method` | 177 | DFP-012, DFP-015 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-014 | `_Resolver._def` | 186 | DFP-012 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-015 | `_Resolver.dotted` | 192 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-016 | `_is_main_block` | 209 | DFP-021 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-017 | `_outer_parts` | 220 | DFP-018 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-018 | `_own_nodes` | 228 | DFP-023, DFP-024, DFP-026 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-019 | `_dotted_parts` | 240 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-030 | `_getattr_name` | 252 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-020 | `_Walker` | 261 | DFP-029 | CI: data-flow map |
-| DFP-032 | `_Walker.__init__` | 264 | DFP-020 | CI: data-flow map |
-| DFP-021 | `_Walker.run` | 270 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-022 | `_Walker._scope` | 283 | DFP-021, DFP-023 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-023 | `_Walker._definitions` | 290 | DFP-021, DFP-023 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-024 | `_Walker._read` | 308 | DFP-021, DFP-023 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-025 | `_Walker._imports` | 327 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-026 | `_Walker._name` | 342 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-027 | `_Walker._self_method` | 357 | DFP-024 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-028 | `_Walker._add` | 365 | DFJ-007, DFJ-009, DFJ-011, DFP-024, DFP-025 | CI: data-flow map, README: full audit (through `obj.name`) |
-| DFP-029 | `collect` | 371 | DFM-003; tests: 1 | CI: data-flow map |
+| DFP-001 | `Scope` | 23 | DFJ-022, DFJ-026, DFP-022, DFP-029 | CI: code gates, CI: data-flow map, README: full audit |
+| DFP-002 | `Scope.flow_id` | 37 | DFI-005, DFJ-022, DFM-003, DFM-005, DFR-001, DFR-002, +2 more; tests: 1 | CI: code gates, CI: data-flow map (through `obj.name`) |
+| DFP-003 | `_Module` | 44 | DFP-008 | CI: code gates, CI: data-flow map |
+| DFP-004 | `module_name` | 56 | DFP-008 | CI: code gates, CI: data-flow map |
+| DFP-005 | `_import_target` | 64 | DFP-006, DFP-025 | CI: code gates, CI: data-flow map, README: full audit |
+| DFP-006 | `_collect_aliases` | 72 | DFP-008 | CI: code gates, CI: data-flow map |
+| DFP-007 | `_collect_exports` | 89 | DFP-008 | CI: code gates, CI: data-flow map |
+| DFP-008 | `parse_modules` | 105 | DFP-029 | CI: code gates, CI: data-flow map |
+| DFP-009 | `_Resolver` | 123 | DFP-029 | CI: code gates, CI: data-flow map |
+| DFP-031 | `_Resolver.__init__` | 126 | DFP-009 | CI: code gates, CI: data-flow map |
+| DFP-010 | `_Resolver.member` | 130 | DFP-010, DFP-011, DFP-012, DFP-015 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-011 | `_Resolver.alias` | 146 | DFP-010, DFP-012, DFP-026 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-012 | `_Resolver.chain` | 155 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-013 | `_Resolver._method` | 177 | DFP-012, DFP-015 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-014 | `_Resolver._def` | 186 | DFP-012 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-015 | `_Resolver.dotted` | 192 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-016 | `_is_main_block` | 209 | DFP-021 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-017 | `_outer_parts` | 220 | DFP-018 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-018 | `_own_nodes` | 228 | DFP-023, DFP-024, DFP-026 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-019 | `_dotted_parts` | 240 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-030 | `_getattr_name` | 252 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-020 | `_Walker` | 261 | DFP-029 | CI: code gates, CI: data-flow map |
+| DFP-032 | `_Walker.__init__` | 264 | DFP-020 | CI: code gates, CI: data-flow map |
+| DFP-021 | `_Walker.run` | 270 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-022 | `_Walker._scope` | 283 | DFP-021, DFP-023 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-023 | `_Walker._definitions` | 290 | DFP-021, DFP-023 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-024 | `_Walker._read` | 308 | DFP-021, DFP-023 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-025 | `_Walker._imports` | 327 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-026 | `_Walker._name` | 342 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-027 | `_Walker._self_method` | 357 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-028 | `_Walker._add` | 365 | DFJ-007, DFJ-009, DFJ-011, DFP-024, DFP-025 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-029 | `collect` | 371 | DFM-003; tests: 1 | CI: code gates, CI: data-flow map |
 
 ## scripts/dataflow/report.py
 
@@ -631,9 +632,9 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFM-001 | `_python_files` | 29 | DFM-003, DFM-006 | CI: data-flow map |
-| DFM-002 | `_templates` | 34 | DFM-003, DFM-006 | CI: data-flow map |
-| DFM-003 | `build` | 39 | DFM-007 | CI: data-flow map |
+| DFM-001 | `_python_files` | 29 | DFM-003, DFM-006 | CI: code gates, CI: data-flow map |
+| DFM-002 | `_templates` | 34 | DFM-003, DFM-006 | CI: code gates, CI: data-flow map |
+| DFM-003 | `build` | 39 | CG-007, DFM-007 | CI: code gates, CI: data-flow map |
 | DFM-004 | `render` | 62 | DFM-007 | CI: data-flow map |
 | DFM-005 | `id_problems` | 72 | DFM-007 | CI: data-flow map |
 | DFM-006 | `assign_ids` | 88 | DFM-007 | CI: data-flow map |
@@ -643,7 +644,7 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DL-001 | `VocabLookup` | 21 | scripts/lightpath/model.py <module> | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| DL-001 | `VocabLookup` | 21 | scripts/lightpath/model.py <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-002 | `resolve_display_label` | 34 | DL-003, DL-004, DL-005, DL-006, DL-007, DL-008, +1 more; tests: 5 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-003 | `resolve_vocab_label` | 64 | IV-001, ME-009; tests: 3 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
 | DL-004 | `resolve_route_label` | 79 | LPM-003; tests: 2 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
@@ -801,8 +802,8 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| LP-001 | `__getattr__` | 35 | <module> | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LP-002 | `__dir__` | 46 | <module> | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-001 | `__getattr__` | 35 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-002 | `__dir__` | 46 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/legacy_import.py
 
@@ -1417,16 +1418,16 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | VIO-001 | `_is_non_empty_string` | 8 | VEV-002, VEV-003, VI-021, VPO-017 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VIO-002 | `_is_number` | 13 | VEV-002, VI-003, VI-005, VI-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VIO-003 | `_iter_yaml_files` | 18 | AY-014, VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-004 | `_load_yaml` | 25 | AY-011, VEV-003, VI-021, VOC-006, VOC-017, VPO-001 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-005 | `_load_yaml.UniqueKeyLoader` | 45 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-006 | `_load_yaml.construct_unique_mapping` | 49 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-004 | `_load_yaml` | 25 | AY-011, VEV-003, VI-021, VOC-006, VOC-017, VPO-001 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-005 | `_load_yaml.UniqueKeyLoader` | 45 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-006 | `_load_yaml.construct_unique_mapping` | 49 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/validation/model.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
 | VMD-001 | `ValidationIssue` | 9 | VEV-003, VI-012, VI-016, VI-018, VI-019, VI-020, +3 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VMD-002 | `VocabularyTerm` | 17 | VOC-004, VOC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-002 | `VocabularyTerm` | 17 | VOC-004, VOC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VMD-003 | `VocabularyTerm.tags` | 25 | VMD-004 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VMD-004 | `VocabularyTerm.tag_value` | 32 | FA-009, IV-012, LPM-017, OP-005, OP-006; tests: 2 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VMD-005 | `PolicyRule` | 38 | AY-003, VMD-007, VPO-002; tests: 2 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
@@ -1471,17 +1472,17 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VOC-001 | `VocabularyDefinitionError` | 10 | VEV-003, VOC-002, VOC-006, VOC-008, VOC-009, VOC-010, +2 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-001 | `VocabularyDefinitionError` | 10 | VEV-003, VOC-002, VOC-006, VOC-008, VOC-009, VOC-010, +2 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VOC-002 | `merge_vocab_registries` | 16 | VEV-003, VOC-017; tests: 1 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-003 | `Vocabulary` | 49 | AY-001, AY-005, LD-006, VEV-003, VI-007, VI-021, +2 more; tests: 31 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-004 | `Vocabulary.__init__` | 52 | VOC-003 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-003 | `Vocabulary` | 49 | AY-001, AY-005, LD-006, VEV-003, VI-007, VI-021, +2 more; tests: 31 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-004 | `Vocabulary.__init__` | 52 | VOC-003 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VOC-005 | `Vocabulary._normalize` | 69 | VOC-012, VOC-013, VOC-014 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-006 | `Vocabulary._load_vocab_file` | 74 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-007 | `Vocabulary._resolve_vocab_path` | 85 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-008 | `Vocabulary._register_terms` | 92 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-009 | `Vocabulary._load_all` | 206 | VOC-004 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-010 | `Vocabulary._validate_semantic_references` | 250 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-011 | `Vocabulary._validate_semantic_references.require` | 252 | VOC-010 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-006 | `Vocabulary._load_vocab_file` | 74 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-007 | `Vocabulary._resolve_vocab_path` | 85 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-008 | `Vocabulary._register_terms` | 92 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-009 | `Vocabulary._load_all` | 206 | VOC-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-010 | `Vocabulary._validate_semantic_references` | 250 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-011 | `Vocabulary._validate_semantic_references.require` | 252 | VOC-010 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VOC-012 | `Vocabulary.check` | 303 | AY-012, DFM-007, GT-022, LG-012, LM-020, VEV-003, +1 more; tests: 78 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-013 | `Vocabulary.resolve_canonical` | 320 | AY-006, BC-013, FA-009, LD-019, LPM-017, LPM-018, +9 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-014 | `Vocabulary.classify_canonical` | 335 | SO-014; tests: 5 | CI: ledger gaps (through `obj.name`) |

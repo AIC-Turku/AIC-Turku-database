@@ -354,7 +354,7 @@ def _exports(parsed: _File) -> dict[str, str]:
     """Return the runtime's exported names and the functions they are.  (Flow DFJ-025)"""
     start, end = _export_range(parsed.tokens)
     out = {}
-    for i in range(start, end + 1):
+    for i in range(max(start, 0), end + 1):
         token = parsed.tokens[i]
         if token.kind == "id":
             key = _resolve(parsed, token.value, i)
