@@ -270,6 +270,43 @@
     }
   }
 
+  // Sources a suggestion uses whose simulated spectrum is an assumption.
+  // Flow VMA-171
+  function assumedSourceSpectra(configs) {
+    const instrument = state.activeInstrument || {};
+    const notes = configs.flatMap((config) => (config.sources || []).map((entry) => {
+      const mechanism = (instrument.lightSources || []).find((row) => row.id === entry.mechanismId);
+      const source = mechanism && mechanism.positions ? Object.values(mechanism.positions).find((row) => Number(row.slot) === Number(entry.slot)) : null;
+      const assumption = cleanString(source && source.spectrum_assumption);
+      return assumption ? `${cleanString(source.model || source.display_label || mechanism.display_label)}: ${assumption}` : '';
+    }));
+    return Array.from(new Set(notes.filter(Boolean)));
+  }
+
+  // A plan step in the names the page shows: sources, chosen positions, detectors.
+  // Flow VMA-169
+  function planStepSummary(config) {
+    const instrument = state.activeInstrument || {};
+    // Flow VMA-170
+    const positionLabel = (rows, mechanismId, slot) => {
+      const mechanism = (Array.isArray(rows) ? rows : []).find((row) => row.id === mechanismId);
+      const position = mechanism && mechanism.positions ? Object.values(mechanism.positions).find((entry) => Number(entry.slot) === Number(slot)) : null;
+      const own = cleanString(position && (position.display_label || position.name));
+      return own && !/^Slot \d+$/.test(own) ? own : (cleanString(position && position.model) || cleanString(mechanism && (mechanism.display_label || mechanism.name)) || own);
+    };
+    const sources = (config.sources || []).map((entry) => {
+      const label = positionLabel(instrument.lightSources, entry.mechanismId, entry.slot);
+      return numberOrNull(entry.selected_wavelength_nm) !== null && !label.includes(String(entry.selected_wavelength_nm)) ? `${label} @ ${entry.selected_wavelength_nm} nm` : label;
+    });
+    const optics = Object.entries(config.selectionMap || {}).map(([mechanismId, slot]) => ['cube', 'excitation', 'dichroic', 'emission']
+      .map((stage) => positionLabel(instrument[stage], mechanismId, slot)).find(Boolean));
+    const detectors = (config.detectors || []).map((entry) => {
+      const label = positionLabel(instrument.detectors, entry.mechanismId, entry.slot);
+      return numberOrNull(entry.collection_min_nm) !== null ? `${label} (${Math.round(entry.collection_min_nm)}-${Math.round(entry.collection_max_nm)} nm)` : label;
+    });
+    return [sources, optics, detectors].map((labels) => Array.from(new Set(labels.filter(Boolean))).join(', ')).filter(Boolean).join(' → ');
+  }
+
   // Flow VMA-014
   function renderSequentialAcquisitionPlan(steps, activeStepIndex = null) {
     if (!DOM.autoConfigStatus) return;
@@ -288,14 +325,7 @@
     const list = document.createElement('ol');
     planSteps.forEach((entry, index) => {
       const item = document.createElement('li');
-      const route = cleanString(entry && entry.route) || 'Current route';
-      const detectorSlots = (Array.isArray(entry && entry.detectors) ? entry.detectors : [])
-        .map((detector) => `${cleanString(detector.mechanismId)}@${detector.slot}`)
-        .filter(Boolean);
-      const splitterBranches = (Array.isArray(entry && entry.splitters) ? entry.splitters : [])
-        .map((splitter) => `${cleanString(splitter.mechanismId)}=[${(Array.isArray(splitter.selected_branch_ids) ? splitter.selected_branch_ids : []).join(',')}]`)
-        .filter(Boolean);
-      const summary = `Step ${entry.step || (index + 1)} ${cleanString(entry.fluorophoreName) || 'Fluorophore'} (route: ${route}${detectorSlots.length ? `, detectors: ${detectorSlots.join('; ')}` : ''}${splitterBranches.length ? `, splitters: ${splitterBranches.join('; ')}` : ''})`;
+      const summary = `Step ${entry.step || (index + 1)} ${cleanString(entry.fluorophoreName) || 'Fluorophore'}: ${planStepSummary(entry.configuration)}`;
       const summaryText = document.createElement('span');
       summaryText.textContent = summary + ' ';
       item.appendChild(summaryText);
@@ -865,65 +895,17 @@
     return true;
   }
 
-  // Flow VMA-044
-  function unsupportedTraversalIssues(selection) {
-    const resolvedExecution = Array.isArray(selection && selection.resolvedExecution) ? selection.resolvedExecution : [];
-    return resolvedExecution.reduce((issues, step) => {
-      if (!(step && typeof step === 'object') || step.kind !== 'optical_component') return issues;
-      const component = step._resolved_component || {
-        id: step.component_id,
-        display_label: step.display_label,
-        component_type: step.component_type,
-        type: step.component_type,
-        spectral_ops: step.spectral_ops,
-        position_key: step.position_key || step.selected_position_key,
-        _unsupported_spectral_model: step.unsupported_reason === 'unsupported_spectral_model' || undefined,
-        _cube_incomplete: step.unsupported_reason === 'filter_cube_incomplete_reconstruction' || undefined,
-      };
-      const stageRole = cleanString(step.stage_role || (component && component.stage_role)).toLowerCase();
-      const componentType = cleanString((component && (component.component_type || component.type)) || step.component_type || step.type).toLowerCase();
-      if (
-        stageRole === 'splitter'
-        || componentType === 'splitter'
-        || stageRole === 'port_selector'
-        || componentType === 'port_selector'
-        || stageRole === 'route_control'
-        || componentType === 'route_control'
-      ) return issues;
-      if (
-        step.unsupported_reason
-        || step._cube_incomplete
-        || step._unsupported_spectral_model
-        || (component && (component._cube_incomplete || component._unsupported_spectral_model))
-        || !(component && component.spectral_ops && typeof component.spectral_ops === 'object')
-      ) {
-        issues.push({
-          stage: stageRole || componentType || step.phase,
-          mechanismName: cleanString(step.display_label || (component && component.display_label) || (component && component.label)),
-          componentLabel: componentLabel(component, 'Optical component'),
-        });
-      }
-      return issues;
-    }, []);
-  }
-
   // Flow VMA-045
   function runAutoConfigure() {
     if (!state.activeInstrumentRaw || !state.loadedProteins.size) {
       setStatusMessage('Load at least one fluorophore before auto-configuring.', 'warning');
       return;
     }
-    let selection = state.lastSelection;
     try {
-      selection = collectRuntimeSelection();
+      collectRuntimeSelection();
     } catch (error) {
       console.error('Auto-configure failed while reading the active route', error);
       setStatusMessage(`Auto-configure failed: ${errorMessage(error)}`, 'error');
-      return;
-    }
-    const unsupportedIssues = unsupportedTraversalIssues(selection);
-    if (unsupportedIssues.length) {
-      setStatusMessage(`Auto-configure unavailable: active route contains unsupported parser optics (${uniqueTexts(unsupportedIssues.map((issue) => maskIssueSummary(issue))).join('; ')}).`, 'warning');
       return;
     }
     let result;
@@ -937,14 +919,19 @@
       setStatusMessage(`Auto-configure failed: ${errorMessage(error)}`, 'error');
       return;
     }
-    if (result && result.unsupported) {
-      setStatusMessage(`Auto-configure unavailable: ${cleanString(result.reason) || 'active route contains unsupported parser optics.'}`, 'warning');
-      return;
-    }
     if (!result) {
-      setStatusMessage('No compatible zero-leakage configuration was found for the current fluorophores.', 'warning');
+      setStatusMessage('No configuration on this route both excites and collects the loaded fluorophores.', 'warning');
       return;
     }
+    const configs = result.requiresSequentialAcquisition
+      ? (result.sequentialPlan || []).map((entry) => entry.configuration || {})
+      : [result];
+    const assumed = assumedSourceSpectra(configs);
+    const skipped = (assumed.length ? ` ${assumed.join('; ')}.` : '') + (Array.isArray(result.notImageable) && result.notImageable.length
+      ? ` ${result.notImageable.join(', ')}: nothing on this route both excites and collects it, so it was left out.`
+      : '') + (Array.isArray(result.unrecordedOptics) && result.unrecordedOptics.length
+      ? ` ${result.unrecordedOptics.join(', ')}: spectrum not recorded, simulated as passing all light.`
+      : '');
     if (result.requiresSequentialAcquisition) {
       const steps = Array.isArray(result.sequentialPlan) && result.sequentialPlan.length
         ? result.sequentialPlan
@@ -982,13 +969,20 @@
       };
       applyOptimizedConfiguration(steps[0].configuration);
       renderSequentialAcquisitionPlan(steps, 0);
+      const leaky = steps.some((entry) => entry.configuration && entry.configuration.strictLeakageSatisfied === false);
+      const note = `${leaky ? 'Excitation leakage remains in some steps.' : ''}${skipped}`.trim();
+      if (note && DOM.autoConfigStatus) {
+        const extra = document.createElement('div');
+        extra.textContent = note;
+        DOM.autoConfigStatus.appendChild(extra);
+      }
       return;
     }
     state.lastAcquisitionPlan = null;
     applyOptimizedConfiguration(result);
     setStatusMessage(
-      result.strictLeakageSatisfied === false ? 'Suggested the highest-scoring available configuration; excitation leakage remains.' : 'Suggested the highest-scoring available configuration.',
-      result.strictLeakageSatisfied === false ? 'warning' : 'success'
+      `${result.strictLeakageSatisfied === false ? 'Suggested the highest-scoring available configuration; excitation leakage remains.' : 'Suggested the highest-scoring available configuration.'}${skipped}`,
+      result.strictLeakageSatisfied === false || skipped ? 'warning' : 'success'
     );
   }
 
@@ -1905,6 +1899,12 @@
         fixed.textContent = `λ = ${source.wavelength_nm} nm`;
         card.appendChild(fixed);
       }
+      if (cleanString(source.spectrum_assumption)) {
+        const assumed = document.createElement('div');
+        assumed.className = 'vm-mini';
+        assumed.textContent = `⚠ Spectrum: ${cleanString(source.spectrum_assumption)}.`;
+        card.appendChild(assumed);
+      }
 
       const powerReadout = document.createElement('div');
       powerReadout.className = 'tunable-range-label';
@@ -2515,10 +2515,11 @@
     });
 
     // Flow VMA-107
-    const pushStageComponent = (stage, name, component) => {
+    const pushStageComponent = (stage, name, component, mechanismId) => {
       if (!component || typeof component !== 'object') return;
       const enriched = {
         ...component,
+        _mechanismId: mechanismId,
         label: component.label || component.display_label || name,
         display_label: component.display_label || component.label || name,
         _maskStage: stage,
@@ -2545,9 +2546,9 @@
       if (stage === 'cube') {
         selection.debugSelections.push({ stage: 'cube', name: mechanismName, component: value });
         if (mechanismId) selection.selectedComponentByMechanism[mechanismId] = value;
-        expandCubeSelection(value, mechanismName).forEach((entry) => pushStageComponent(entry.stage, entry.name, entry.component));
+        expandCubeSelection(value, mechanismName).forEach((entry) => pushStageComponent(entry.stage, entry.name, entry.component, mechanismId));
       } else if (stage !== 'detectors' && stage !== 'splitters') {
-        pushStageComponent(stage, mechanismName, value);
+        pushStageComponent(stage, mechanismName, value, mechanismId);
         if (mechanismId) selection.selectedComponentByMechanism[mechanismId] = value;
       }
     });
@@ -2560,15 +2561,15 @@ if (block.dataset.mechanismType === 'spectral_array') {
   if (!bands.length) return;
 
   const component = buildSpectralArrayComponent(mechanismName, bands);
-  pushStageComponent(stage, mechanismName, component);
-
   const mechanismId = cleanString(block.dataset.mechanismId).toLowerCase();
+  pushStageComponent(stage, mechanismName, component, mechanismId);
+
   if (mechanismId) selection.selectedComponentByMechanism[mechanismId] = component;
 } else if (block.dataset.value) {
         try {
           const component = JSON.parse(block.dataset.value);
-          pushStageComponent(stage, mechanismName, component);
           const mechanismId = cleanString(block.dataset.mechanismId).toLowerCase();
+          pushStageComponent(stage, mechanismName, component, mechanismId);
           if (mechanismId) selection.selectedComponentByMechanism[mechanismId] = component;
         } catch (error) {
           // ignore invalid tunable payloads
@@ -3574,7 +3575,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
             <div class="vm-info-row"><span>Theoretical benchmark</span><strong>${Number(result.theoreticalBenchmarkPct || 0).toFixed(1)}%</strong></div>
             <div class="vm-info-row"><span>Generated → detector</span><strong>${((result.emissionPathThroughput || 0) * 100).toFixed(1)}%</strong></div>
             <div class="vm-info-row"><span>Excitation</span><strong>${((result.excitationStrength || 0) * 100).toFixed(1)}%</strong></div>
-            <div class="vm-info-row"><span>Crosstalk</span><strong>${Number(result.pairwiseCrosstalkPct || result.crosstalkPct || 0).toFixed(1)}%</strong></div>
+            <div class="vm-info-row"><span>Crosstalk</span><strong>${result.pairwiseCrosstalkPct === null ? 'n/a (not collected)' : `${Number(result.pairwiseCrosstalkPct || 0).toFixed(1)}%`}</strong></div>
             <div class="vm-info-row"><span>Leakage</span><strong>${leakPct}%</strong></div>
             <div class="vm-info-row"><span>Depletion overlap</span><strong>${depletionText}</strong></div>
             <div class="vm-info-row"><span>Score</span><strong>${Number(result.correctnessScore || 0).toFixed(1)}</strong></div>

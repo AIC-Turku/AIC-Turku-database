@@ -1204,6 +1204,98 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         self.assertEqual(result["splitters"][0]["selected_branch_ids"], ["green", "red"])
         self.assertGreaterEqual(len(result["detectors"]), 1)
 
+    def optimize_real(self, instrument_name: str, route: str, dyes: list[str]) -> dict:
+        payload = self.parser_payload_for_instrument(instrument_name)
+        return self.run_node_json(
+            f"""
+            const g = (c, w) => Array.from({{ length: 141 }}, (_, i) => [c - 120 + 2 * i, 100 * Math.exp(-(((2 * i - 120) / w) ** 2) / 2)]);
+            const dye = (key, ex, em) => ({{ key, name: key, exMax: ex, emMax: em, spectra: {{ ex1p: g(ex, 18), ex2p: [], em: g(em, 20) }} }});
+            const all = {{ AF488: dye('AF488', 495, 519), Cy5: dye('Cy5', 649, 666) }};
+            const r = rt.optimizeLightPath({json.dumps(dyes)}.map((k) => all[k]), {json.dumps(payload)}, {{ currentRoute: {json.dumps(route)} }});
+            return r ? {{ ...r, sequentialPlan: undefined, perFluorophoreConfigs: undefined }} : null;
+            """
+        )
+
+    def test_optimizer_handles_the_fleet_cases_found_by_the_screenshot_sweep(self) -> None:
+        """Each case once made auto-configure give up or pick nonsense."""
+        # A broadband arc lamp covers any dye in its range; Cy5 has no cube there,
+        # so AF488 is configured and Cy5 is named rather than giving up on both.
+        irbe = self.optimize_real("Leica DM IRBE.yaml", "widefield_fluorescence", ["AF488", "Cy5"])
+        self.assertTrue(irbe["sources"], irbe)
+        self.assertEqual(irbe["notImageable"], ["Cy5"])
+        # The EVOS Cy5 cube collects 672-712 nm, past Cy5's 666 nm peak.
+        self.assertTrue(self.optimize_real("EVOS fl.yaml", "widefield_fluorescence", ["Cy5"])["strictLeakageSatisfied"])
+        # A mechanism with nothing to choose (the BC43 internal optics) is left as is.
+        self.assertIsNotNone(self.optimize_real("Andor BC43 Benchtop Confocal.yaml", "confocal_spinning_disk", ["AF488"]))
+        # Spectral detectors get a window around the dye, away from the laser line.
+        stellaris = self.optimize_real("Leica STELLARIS 8 FALCON FLIM.yaml", "confocal_point", ["AF488"])
+        self.assertTrue(stellaris["strictLeakageSatisfied"], stellaris)
+        self.assertLess(stellaris["detectors"][0]["collection_max_nm"], 600)
+        # The 3i wheel-2 filter recorded for the 730 nm laser only sits on the
+        # camera-2 branch; it does not block a 488 nm setup that uses camera 1.
+        self.assertTrue(self.optimize_real("3i CSU-W1 Spinning Disk.yaml", "confocal_spinning_disk", ["AF488"])["strictLeakageSatisfied"])
+        # A splitter feeding several branches with no recorded dichroic is named.
+        self.assertIn("Internal Emission Splitter", self.optimize_real("ONI Nanoimager.yaml", "widefield_fluorescence", ["AF488"])["unrecordedOptics"])
+        # Optics with no recorded spectrum are named, not a reason to refuse.
+        pavone = self.optimize_real("Optics11 Pavone Nanoindenter.yaml", "widefield_fluorescence", ["AF488", "Cy5"])
+        self.assertTrue(pavone["requiresSequentialAcquisition"])
+        self.assertIn("Fluorescence Dichroic", pavone["unrecordedOptics"])
+        # Two dyes on one camera cannot be told apart: a sequential plan, not a shared setup.
+        self.assertTrue(self.optimize_real("Abberior STED.yaml", "confocal_point", ["AF488", "Cy5"])["requiresSequentialAcquisition"])
+
+    def test_source_compatibility_is_judged_only_on_the_light_path(self) -> None:
+        """The 3i wheel-2 Alexa 750 filter is for the 730 nm laser. With 488 nm it
+        rejects the camera-2 path it sits on, not a camera-1 setup."""
+        payload = self.parser_payload_for_instrument("3i CSU-W1 Spinning Disk.yaml")
+        result = self.run_node_json(
+            f"""
+            const inst = {json.dumps(payload)};
+            const n = rt.normalizeInstrumentPayload(inst);
+            const g = (c, w) => Array.from({{ length: 141 }}, (_, i) => [c - 120 + 2 * i, 100 * Math.exp(-(((2 * i - 120) / w) ** 2) / 2)]);
+            const dye = {{ key: 'A', name: 'A', exMax: 495, emMax: 519, spectra: {{ ex1p: g(495, 18), ex2p: [], em: g(519, 20) }} }};
+            const first = (rows, id) => Object.values(rows.find((m) => m.id === id).positions)[0];
+            const wheel = (id, slot) => ({{ ...n.emission.find((m) => m.id === id).options.find((o) => o.slot === slot).value, _mechanismId: id }});
+            const run = (detectorId) => rt.simulateInstrument(inst, {{
+              sources: [{{ ...first(n.lightSources, 'laserstack_v4_2') }}], excitation: [], dichroic: [],
+              emission: [wheel('csu_w1_emission_wheel', 3), wheel('csu_w1_emission_wheel_2', 6)],
+              splitters: [{{ ...n.splitters.find((s) => s.id === 'csu_w1_camera_switcher'), selected_branch_ids: ['to_camera_1', 'to_camera_2'] }}],
+              detectors: [{{ ...first(n.detectors, detectorId) }}],
+              selectionMap: {{ csu_w1_emission_wheel: 3, csu_w1_emission_wheel_2: 6 }},
+            }}, [dye], {{ currentRoute: 'confocal_spinning_disk' }});
+            const one = run('terminal_mechanism_detector_1');
+            const two = run('terminal_mechanism_detector_2');
+            return {{ one: one.validSelection, two: two.validSelection, why: two.routeViolationDetails }};
+            """
+        )
+        self.assertTrue(result["one"], result)
+        self.assertFalse(result["two"], result)
+        self.assertIn("Alexa 750", " ".join(result["why"]))
+
+    def test_crosstalk_is_undefined_for_a_dye_its_channel_does_not_collect(self) -> None:
+        result = self.run_node_json(
+            """
+            const g = (c, w) => Array.from({ length: 141 }, (_, i) => [c - 120 + 2 * i, 100 * Math.exp(-(((2 * i - 120) / w) ** 2) / 2)]);
+            const dye = (key, ex, em) => ({ key, name: key, exMax: ex, emMax: em, spectra: { ex1p: g(ex, 18), ex2p: [], em: g(em, 20) } });
+            const step = { phase: 'detection', kind: 'detector', detector_id: 'cam', endpoint_id: 'cam', component_id: 'cam' };
+            const inst = {
+              metadata: { simulation_mode: 'strict' }, simulation: { default_route: 'epi', wavelength_grid: { min_nm: 400, max_nm: 800, step_nm: 2 } },
+              sources: [{ id: 'l488', kind: 'laser', role: 'excitation', wavelength_nm: 488 }],
+              optical_path_elements: [], endpoints: [{ id: 'cam', endpoint_type: 'camera' }],
+              light_paths: [{ id: 'epi', illumination_sequence: [{ source_id: 'l488' }], detection_sequence: [{ endpoint_id: 'cam' }],
+                selected_execution: { contract_version: 'selected_execution.v2', selected_route_steps: [
+                  { step_id: 's', phase: 'illumination', kind: 'source', source_id: 'l488', component_id: 'l488' }, step] } }],
+            };
+            const n = rt.normalizeInstrumentPayload(inst);
+            const sim = rt.simulateInstrument(inst, {
+              sources: [{ ...Object.values(n.lightSources[0].positions)[0] }], excitation: [], dichroic: [], emission: [], splitters: [],
+              detectors: [{ ...Object.values(n.detectors[0].positions)[0] }], selectionMap: {},
+            }, [dye('green', 495, 519), dye('far', 649, 666)], { currentRoute: 'epi' });
+            return Object.fromEntries(sim.results.map((row) => [row.fluorophoreKey, row.pairwiseCrosstalkPct]));
+            """
+        )
+        self.assertIsNone(result["far"])
+        self.assertIsNotNone(result["green"])
+
     def test_normalize_terminals_preserves_undefined_default_enabled(self) -> None:
         result = self.run_node_json(
             """
@@ -1411,8 +1503,8 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         # expandCubeSelectionForOptimization must be deleted — Python owns optical meaning.
         self.assertNotIn("expandCubeSelectionForOptimization", source)
         # Cube scoring uses pointMaskScore directly on the cube composite.
-        self.assertIn("pointMaskScore(option.value, exTargets, 'excitation')", source)
-        self.assertIn("pointMaskScore(option.value, emTargets, 'emission')", source)
+        self.assertIn("pointMaskScore(option.value, exTargets, 'excitation', EXCITATION_BAND)", source)
+        self.assertIn("pointMaskScore(option.value, emTargets, 'emission', EMISSION_BAND)", source)
         # Selection building uses canonical parser field names (CUBE_LINK_KEYS).
         self.assertIn("cube.excitation_filter", source)
         self.assertIn("cube.dichroic", source)

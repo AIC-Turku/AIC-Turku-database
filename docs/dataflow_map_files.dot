@@ -132,7 +132,7 @@ digraph files {
   "scripts/lightpath/spectral_ops.py" -> "scripts/ledger_gaps.py" [label=2, fontsize=8];
   "scripts/lightpath/spectral_ops.py" -> "scripts/lightpath/route_graph.py" [label=5, fontsize=8];
   "scripts/lightpath/spectral_ops.py" -> "scripts/lightpath/validate_contract.py" [label=1, fontsize=8];
-  "scripts/lightpath/spectral_ops.py" -> "scripts/lightpath/vm_payload.py" [label=7, fontsize=8];
+  "scripts/lightpath/spectral_ops.py" -> "scripts/lightpath/vm_payload.py" [label=8, fontsize=8];
   "scripts/lightpath/validate_contract.py" -> "scripts/validation/instrument.py" [label=3, fontsize=8];
   "scripts/lightpath/vm_payload.py" -> "scripts/build_context.py" [label=1, fontsize=8];
   "scripts/lightpath/vm_payload.py" -> "scripts/full_audit.py" [label=1, fontsize=8];

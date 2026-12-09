@@ -49,8 +49,10 @@ assert.equal(rt.optimizeLightPath([green], instrument({ blocked: true }), { curr
 const sequential = rt.optimizeLightPath([green, red], instrument(), { currentRoute: 'epi' });
 assert.ok(sequential && sequential.requiresSequentialAcquisition);
 assert.equal(sequential.sequentialPlan.length, 2);
-assert.equal(rt.optimizeLightPath([green, red, unavailable], instrument(), { currentRoute: 'epi' }), null,
-  'Two working dyes must not be advertised as a complete three-dye plan');
+const partial = rt.optimizeLightPath([green, red, unavailable], instrument(), { currentRoute: 'epi' });
+assert.deepEqual(partial && partial.notImageable, ['unavailable'],
+  'Two working dyes must not be advertised as a complete three-dye plan: the third is named as left out');
+assert.equal(partial.sequentialPlan.length, 2);
 const pass = { spectral_ops: { illumination: [{ op: 'passthrough' }], detection: [{ op: 'passthrough' }] } };
 const raw = instrument();
 const simulation = rt.simulateInstrument(raw, {
