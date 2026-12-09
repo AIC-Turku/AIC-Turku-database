@@ -38,7 +38,7 @@ action_details: >-
   Can29_E1 VM800 communication error was also observed when ZEN started.
   During the same visit, the field engineer repaired the correction collar on the
   LD LCI Plan APOCHROMAT 40x/1.2 Imm Korr DIC (UV)VIS-IR objective (product code
-  420862-9970, serial 4932000043) and verified objective operation. The repair was
+  420862-9970) and verified objective operation. The repair was
   confirmed on 2026-05-14.
 
 microscope_status_before: limited
