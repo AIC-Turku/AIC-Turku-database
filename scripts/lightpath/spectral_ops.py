@@ -668,10 +668,10 @@ def _component_payload(
 
     _normalize_component_numeric_fields(payload, component)
 
-    if component_type == "analyzer":
-        payload["_unsupported_spectral_model"] = True
-
     payload["spectral_ops"] = _spectral_ops_for_component(payload)
+    # Unrecorded spectra pass everything: flag them as cubes are (not bare branches).
+    if component_type == "analyzer" or (component_type != "unknown" and spectral_ops_are_unsupported(payload["spectral_ops"])):
+        payload["_unsupported_spectral_model"] = True
     return payload
 
 

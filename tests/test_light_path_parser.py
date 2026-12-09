@@ -1957,6 +1957,37 @@ class LightPathParserTests(unittest.TestCase):
 
     # ── VM-006: analyzer flagged _unsupported_spectral_model ────────────
 
+    def test_filter_without_recorded_spectrum_is_flagged_unsupported(self) -> None:
+        """An unrecorded dichroic would pass every wavelength; flag it as cubes are.
+        A recorded bandpass and a bare routing branch are not flagged."""
+        from scripts.lightpath.spectral_ops import _component_payload
+
+        self.assertTrue(_component_payload({"component_type": "dichroic"}).get("_unsupported_spectral_model"))
+        recorded = _component_payload({"component_type": "bandpass", "center_nm": 525, "width_nm": 40})
+        self.assertNotIn("_unsupported_spectral_model", recorded)
+        self.assertNotIn("_unsupported_spectral_model", _component_payload({}))
+
+    def test_assumed_source_spectra_are_named_on_the_source(self) -> None:
+        """A source simulated from an assumption says so; a recorded one does not."""
+        payload = generate_virtual_microscope_payload(
+            {
+                "hardware": {
+                    "sources": [
+                        {"id": "led", "kind": "led", "wavelength_nm": 470},
+                        {"id": "laser", "kind": "laser", "wavelength_nm": 488},
+                    ],
+                    "endpoints": [{"id": "cam", "endpoint_type": "camera"}],
+                },
+                "light_paths": [
+                    {"id": "epi", "illumination_sequence": [{"source_id": "led"}, {"source_id": "laser"}],
+                     "detection_sequence": [{"endpoint_id": "cam"}]},
+                ],
+            }
+        )
+        by_id = {source["id"]: source for source in payload["sources"]}
+        self.assertIn("single line", by_id["led"]["spectrum_assumption"])
+        self.assertNotIn("spectrum_assumption", by_id["laser"])
+
     def test_analyzer_component_payload_flagged_unsupported_spectral_model(self) -> None:
         """Analyzer positions should carry _unsupported_spectral_model flag."""
         payload = generate_virtual_microscope_payload(
