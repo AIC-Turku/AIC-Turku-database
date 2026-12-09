@@ -2268,8 +2268,8 @@ class LightPathParserTests(unittest.TestCase):
             }
         )
         route = payload["light_paths"][0]
-        self.assertIn("route_steps", route)
-        steps = route["route_steps"]
+        self.assertNotIn("route_steps", route)
+        steps = route["selected_execution"]["selected_route_steps"]
         self.assertIsInstance(steps, list)
         self.assertTrue(len(steps) >= 3, "route_steps should have at least source + sample + detector")
 
@@ -2290,7 +2290,7 @@ class LightPathParserTests(unittest.TestCase):
                 ],
             }
         )
-        steps = payload["light_paths"][0]["route_steps"]
+        steps = payload["light_paths"][0]["selected_execution"]["selected_route_steps"]
         phases = [s["phase"] for s in steps]
         # Illumination steps come before sample, which comes before detection
         sample_idx = phases.index("sample")
@@ -2313,7 +2313,7 @@ class LightPathParserTests(unittest.TestCase):
                 ],
             }
         )
-        steps = payload["light_paths"][0]["route_steps"]
+        steps = payload["light_paths"][0]["selected_execution"]["selected_route_steps"]
         source_steps = [s for s in steps if s["kind"] == "source"]
         self.assertTrue(len(source_steps) > 0)
         meta = source_steps[0]["metadata"]
@@ -2352,7 +2352,7 @@ class LightPathParserTests(unittest.TestCase):
         )
 
         route = payload["light_paths"][0]
-        exc_step = next(step for step in route["route_steps"] if step.get("component_id") == "exc_filter")
+        exc_step = next(step for step in route["selected_execution"]["selected_route_steps"] if step.get("component_id") == "exc_filter")
         self.assertEqual(exc_step["position_id"], "Pos_2")
         self.assertEqual(exc_step["position_key"], "Pos_2")
         self.assertEqual(exc_step["position_label"], "BP 640/30")
@@ -2426,10 +2426,8 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(exc_step["mechanism_id"], "exc_filter")
         self.assertEqual(exc_step["route_id"], "epi")
 
-        # route_steps topology should still have the defaulted first position
-        topology_step = next(step for step in route["route_steps"] if step.get("component_id") == "exc_filter")
-        self.assertEqual(topology_step["position_key"], "Pos_1")
-        self.assertIsNotNone(topology_step["spectral_ops"])
+        # No second step list carries a silently defaulted first position.
+        self.assertNotIn("route_steps", route)
 
     def test_partial_multi_slot_mechanism_with_one_documented_position_stays_unresolved(self) -> None:
         """One documented slot on a multi-slot wheel is incomplete inventory, not a fixed optic."""
@@ -2634,7 +2632,7 @@ class LightPathParserTests(unittest.TestCase):
             }
         )
 
-        route_steps = payload["light_paths"][0]["route_steps"]
+        route_steps = payload["light_paths"][0]["selected_execution"]["selected_route_steps"]
         routing_step = next(step for step in route_steps if step.get("kind") == "routing_component")
         branches = routing_step["routing"]["branches"]
         self.assertEqual(len(branches), 2)
@@ -2692,13 +2690,13 @@ class LightPathParserTests(unittest.TestCase):
         rfp = by_id["rfp_route"]
         wf = by_id["widefield_detection_only"]
 
-        self.assertEqual([step["component_id"] for step in gfp["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], ["src_488"])
-        self.assertEqual([step["component_id"] for step in rfp["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], ["src_561"])
-        self.assertEqual([step["component_id"] for step in wf["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], [])
+        self.assertEqual([step["component_id"] for step in gfp["selected_execution"]["selected_route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], ["src_488"])
+        self.assertEqual([step["component_id"] for step in rfp["selected_execution"]["selected_route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], ["src_561"])
+        self.assertEqual([step["component_id"] for step in wf["selected_execution"]["selected_route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"], [])
 
-        self.assertEqual([step["component_id"] for step in gfp["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_gfp"])
-        self.assertEqual([step["component_id"] for step in rfp["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_rfp"])
-        self.assertEqual([step["component_id"] for step in wf["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_wf"])
+        self.assertEqual([step["component_id"] for step in gfp["selected_execution"]["selected_route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_gfp"])
+        self.assertEqual([step["component_id"] for step in rfp["selected_execution"]["selected_route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_rfp"])
+        self.assertEqual([step["component_id"] for step in wf["selected_execution"]["selected_route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"], ["cam_wf"])
 
         gfp_selected = gfp["selected_execution"]["selected_route_steps"]
         rfp_selected = rfp["selected_execution"]["selected_route_steps"]
@@ -2729,22 +2727,22 @@ class LightPathParserTests(unittest.TestCase):
 
         by_id = {route["id"]: route for route in payload["light_paths"]}
         self.assertEqual(
-            [step["component_id"] for step in by_id["confocal_spinning_disk"]["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"],
+            [step["component_id"] for step in by_id["confocal_spinning_disk"]["selected_execution"]["selected_route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"],
             ["borealis_illumination", "borealis_illumination_2", "borealis_illumination_3", "borealis_illumination_4"],
         )
         self.assertEqual(
-            [step["component_id"] for step in by_id["transmitted_light"]["route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"],
+            [step["component_id"] for step in by_id["transmitted_light"]["selected_execution"]["selected_route_steps"] if step.get("phase") == "illumination" and step.get("kind") == "source"],
             ["transmitted_light_illuminator"],
         )
         self.assertEqual(
-            [step["component_id"] for step in by_id["transmitted_light"]["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"],
+            [step["component_id"] for step in by_id["transmitted_light"]["selected_execution"]["selected_route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"],
             ["detector_1"],
         )
         self.assertNotIn("bc43_internal_emission_filters", json.dumps(by_id["transmitted_light"]))
         self.assertNotIn("bc43_internal_dichroic", json.dumps(by_id["transmitted_light"]))
         self.assertIn("differential_phase_contrast", instrument["light_paths"][2]["contrast_methods"])
         self.assertEqual(
-            [step["component_id"] for step in by_id["widefield_fluorescence"]["route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"],
+            [step["component_id"] for step in by_id["widefield_fluorescence"]["selected_execution"]["selected_route_steps"] if step.get("phase") == "detection" and step.get("kind") == "detector"],
             ["detector_1"],
         )
 
@@ -2835,25 +2833,14 @@ class LightPathParserTests(unittest.TestCase):
         payload = generate_virtual_microscope_payload(instrument)
         route = payload["light_paths"][0]
 
-        # route_step must NOT silently resolve to the first position.
-        exc_step = next(
-            s for s in route["route_steps"] if s.get("component_id") == "exc_filter"
-        )
-        self.assertIsNone(
-            exc_step.get("position_id"),
-            "route_step must not silently use first position when authored position_id is invalid",
-        )
-        self.assertEqual(exc_step.get("_authored_position_id"), "DOES_NOT_EXIST")
-        self.assertIsNone(exc_step.get("component_type"))
-        self.assertIsNone(exc_step.get("spectral_ops"))
-
-        # selected_execution must not mark the step as resolved.
+        # The step must not silently resolve to the first position.
         sel_step = next(
             s for s in route["selected_execution"]["selected_route_steps"]
             if s.get("component_id") == "exc_filter"
         )
         self.assertEqual(sel_step.get("selection_state"), "unresolved")
         self.assertIsNone(sel_step.get("position_id"))
+        self.assertIsNone(sel_step.get("component_type"))
         self.assertIsNone(sel_step.get("spectral_ops"))
         self.assertIsInstance(sel_step.get("available_positions"), list)
         self.assertEqual(len(sel_step["available_positions"]), 2)

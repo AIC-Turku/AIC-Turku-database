@@ -361,11 +361,8 @@
       && Array.isArray(payload.light_paths)
       && payload.light_paths.every((route) =>
         route && typeof route === 'object'
-        && (
-          Array.isArray(route.route_steps)
-          || (route.selected_execution && typeof route.selected_execution === 'object'
-              && Array.isArray(route.selected_execution.selected_route_steps))
-        )
+        && route.selected_execution && typeof route.selected_execution === 'object'
+        && Array.isArray(route.selected_execution.selected_route_steps)
       );
   }
 
@@ -919,7 +916,7 @@
   function normalizeInstrumentPayload(rawPayload, options) {
     const inputPayload = rawPayload && typeof rawPayload === 'object' ? rawPayload : {};
     if (!hasCanonicalDtoContract(inputPayload)) {
-      throw new Error('[VM] normalizeInstrumentPayload: missing canonical DTO contract (sources/optical_path_elements/endpoints/light_paths with route_steps).');
+      throw new Error('[VM] normalizeInstrumentPayload: missing canonical DTO contract (sources/optical_path_elements/endpoints/light_paths with selected_execution).');
     }
     const payload = inputPayload;
     const projections = payload.projections && typeof payload.projections === 'object' ? payload.projections : {};
