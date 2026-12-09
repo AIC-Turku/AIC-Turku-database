@@ -16,15 +16,16 @@ from ruamel.yaml import YAML
 
 
 class ObjectivePoolError(ValueError):
-    """Invalid inventory; safe to display as a build diagnostic."""
+    """Invalid inventory; safe to display as a build diagnostic.  (Flow OBP-001)"""
 
 
 def pool_schema(repo_root: Path) -> dict:
+    """(Flow OBP-002)"""
     return json.loads((repo_root / "schema/objective_pool.schema.json").read_text(encoding="utf-8"))
 
 
 def validate_pool(data: object, schema: dict) -> None:
-    """Reject contradictory state; missing local facts must be explicit nulls."""
+    """Reject contradictory state; missing local facts must be explicit nulls.  (Flow OBP-003)"""
     Draft202012Validator.check_schema(schema)
     errors = sorted(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data),
                     key=lambda error: str(list(error.absolute_path)))
@@ -34,6 +35,7 @@ def validate_pool(data: object, schema: dict) -> None:
     assert isinstance(data, dict)
 
     def check_strings(node):
+        """(Flow OBP-004)"""
         if isinstance(node, str) and not node.strip():
             raise ObjectivePoolError("Blank strings are not known facts; use null for missing values.")
         if isinstance(node, dict):
@@ -66,7 +68,7 @@ def validate_pool(data: object, schema: dict) -> None:
 
 
 def load_objective_pool(repo_root: Path) -> dict:
-    """Load canonical records, rejecting duplicate YAML keys and malformed data."""
+    """Load canonical records, rejecting duplicate YAML keys and malformed data.  (Flow OBP-005)"""
     path = repo_root / "inventory/objective_pool.yaml"
     try:
         loader = YAML(typ="safe")
@@ -82,11 +84,12 @@ def load_objective_pool(repo_root: Path) -> dict:
 
 
 def _labels(schema: dict, name: str) -> dict[str, str]:
+    """(Flow OBP-006)"""
     return {row["const"]: row["title"] for row in schema["$defs"][name]["oneOf"]}
 
 
 def staff_contact_url(facility: dict) -> str | None:
-    """A config value is not permission to embed arbitrary script URLs."""
+    """A config value is not permission to embed arbitrary script URLs.  (Flow OBP-007)"""
     value = facility.get("contact_url")
     if not isinstance(value, str):
         return None
@@ -99,7 +102,7 @@ def staff_contact_url(facility: dict) -> str | None:
 
 
 def build_objective_pool_view(pool: dict, schema: dict, facility: dict | None = None) -> dict:
-    """Pure projection: formatted fields and enquiry text, no compatibility guesses."""
+    """Pure projection: formatted fields and enquiry text, no compatibility guesses.  (Flow OBP-008)"""
     validate_pool(pool, schema)
     labels = {key: _labels(schema, key) for key in ("kind", "immersion", "condition", "availability")}
     facility_cfg = facility or {}

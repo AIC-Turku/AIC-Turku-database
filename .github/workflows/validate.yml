@@ -69,6 +69,9 @@ jobs:
       - name: Duplicated and oversized code may only shrink
         run: python -m scripts.code_gates
 
+      - name: Data-flow map is current and every function has a Flow ID
+        run: python -m scripts.dataflow_map --check
+
       - name: Validate YAML/schema/cross-references/naming
         run: python -m scripts.validate
 

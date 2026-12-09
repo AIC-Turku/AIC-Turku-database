@@ -44,7 +44,7 @@ from scripts.build_context import (
 
 
 def load_facility_config(repo_root: Path) -> dict[str, Any]:
-    """Load repository-level facility branding and copy settings."""
+    """Load repository-level facility branding and copy settings.  (Flow LD-001)"""
     default_config: dict[str, Any] = {
         "facility": {
             "short_name": "Core Imaging Facility",
@@ -73,6 +73,7 @@ def load_facility_config(repo_root: Path) -> dict[str, Any]:
         return default_config
 
     def merged_dict(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+        """(Flow LD-002)"""
         merged = dict(base)
         for key, value in override.items():
             if isinstance(value, dict) and isinstance(merged.get(key), dict):
@@ -104,7 +105,7 @@ DEFAULT_FACILITY_SHORT_NAME = "Core Imaging Facility"
 
 
 def facility_short_name(facility: dict[str, Any]) -> str:
-    """The facility's own name as it appears in page copy addressed to visitors.
+    """The facility's own name as it appears in page copy addressed to visitors.  (Flow LD-003)
 
     Public pages tell readers who to ask about access, training, and missing
     metadata. That name is facility identity, so it is authored in
@@ -120,14 +121,14 @@ def facility_short_name(facility: dict[str, Any]) -> str:
 
 
 class NonPublicInstrumentConfigError(ValueError):
-    """`facility.non_public_instrument_ids` cannot be applied faithfully."""
+    """`facility.non_public_instrument_ids` cannot be applied faithfully.  (Flow LD-004)"""
 
 
 def non_public_instrument_ids(
     facility: dict[str, Any],
     known_ids: set[str],
 ) -> set[str]:
-    """Instrument IDs the facility has excluded from the public site.
+    """Instrument IDs the facility has excluded from the public site.  (Flow LD-005)
 
     These are explicit presentation exclusions for records that exist in the
     ledger but are not facility instruments a visitor should be offered, such
@@ -155,7 +156,7 @@ def non_public_instrument_ids(
 
 
 def load_vocabularies(vocab_dir: Path) -> dict[str, dict[str, Any]]:
-    """Load vocabulary JSON export through the same strict vocabulary reader."""
+    """Load vocabulary JSON export through the same strict vocabulary reader.  (Flow LD-006)"""
     vocabulary = Vocabulary(vocab_dir)
     exported: dict[str, dict[str, Any]] = {}
     for vocab_name, terms in vocabulary.terms_by_vocab.items():
@@ -173,7 +174,7 @@ def load_vocabularies(vocab_dir: Path) -> dict[str, dict[str, Any]]:
 
 
 def _iter_yaml_files(base_dir: Path) -> Iterable[Path]:
-    """Yield YAML/YML files below a directory in deterministic order."""
+    """Yield YAML/YML files below a directory in deterministic order.  (Flow LD-007)"""
     if not base_dir.exists() or not base_dir.is_dir():
         return []
 
@@ -186,6 +187,7 @@ def _iter_yaml_files(base_dir: Path) -> Iterable[Path]:
 
 @dataclass
 class YamlLoadError:
+    """(Flow LD-008)"""
     path: str
     message: str
 
@@ -194,7 +196,7 @@ def _load_yaml_file(
     path: Path,
     load_errors: list[YamlLoadError] | None = None,
 ) -> dict[str, Any] | None:
-    """Load a YAML file as a top-level mapping."""
+    """Load a YAML file as a top-level mapping.  (Flow LD-009)"""
     try:
         raw = path.read_text(encoding="utf-8")
         parsed = yaml.safe_load(raw)
@@ -207,7 +209,7 @@ def _load_yaml_file(
 
 
 def _print_yaml_error_report(load_errors: list[YamlLoadError]) -> None:
-    """Print a compact, de-duplicated YAML load error report."""
+    """Print a compact, de-duplicated YAML load error report.  (Flow LD-010)"""
     if not load_errors:
         return
 
@@ -234,7 +236,7 @@ def _print_agent_fix_prompt(
     load_errors: list[YamlLoadError],
     validation_issues: list[Any],
 ) -> None:
-    """Print an agent-ready remediation prompt when build validation fails."""
+    """Print an agent-ready remediation prompt when build validation fails.  (Flow LD-011)"""
     if not load_errors and not validation_issues:
         return
 
@@ -269,7 +271,7 @@ def _print_agent_fix_prompt(
 
 
 def _parse_iso_datetime(raw_value: Any) -> datetime | None:
-    """Parse an ISO datetime and normalize it to UTC."""
+    """Parse an ISO datetime and normalize it to UTC.  (Flow LD-012)"""
     if not isinstance(raw_value, str) or not raw_value.strip():
         return None
 
@@ -291,7 +293,7 @@ def _parse_iso_datetime(raw_value: Any) -> datetime | None:
 
 
 def _timestamp_from_filename(path: Path) -> datetime | None:
-    """Extract a best-effort UTC timestamp from a dated event filename."""
+    """Extract a best-effort UTC timestamp from a dated event filename.  (Flow LD-013)"""
     stem = path.stem
     first_chunk = stem.split("_", 1)[0]
 
@@ -317,7 +319,7 @@ def _timestamp_from_filename(path: Path) -> datetime | None:
 
 
 def _extract_log_date(log_entry: dict[str, Any] | None) -> str:
-    """Extract YYYY-MM-DD from a QC/maintenance event payload."""
+    """Extract YYYY-MM-DD from a QC/maintenance event payload.  (Flow LD-014)"""
     if not isinstance(log_entry, dict):
         return ""
 
@@ -332,7 +334,7 @@ def _extract_log_date(log_entry: dict[str, Any] | None) -> str:
 def validated_instrument_selection(
     instruments_dir: str | Path = "instruments",
 ) -> tuple[set[str], list[Any], list[Any]]:
-    """Resolve authoritative instrument IDs from validator output.
+    """Resolve authoritative instrument IDs from validator output.  (Flow LD-015)
 
     Only instruments accepted by strict validation should enter downstream
     canonicalization and DTO/export production.
@@ -346,7 +348,7 @@ def load_instruments(
     include_retired: bool = False,
     allowed_instrument_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Load instrument YAML files into canonical instrument records.
+    """Load instrument YAML files into canonical instrument records.  (Flow LD-016)
 
     `allowed_instrument_ids` is the validation gate. When provided, only IDs
     accepted by strict validation are loaded.
@@ -397,7 +399,7 @@ def get_all_instrument_logs(
     load_errors: list[YamlLoadError] | None = None,
     preindexed_logs: dict[str, list[dict[str, Any]]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Return all event logs for one instrument."""
+    """Return all event logs for one instrument.  (Flow LD-017)"""
     if not instrument_id or not instrument_id.strip():
         return []
 
@@ -418,7 +420,7 @@ def index_instrument_logs(
     log_base_dir: str,
     load_errors: list[YamlLoadError] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Load and index event logs in a single pass grouped by instrument ID."""
+    """Load and index event logs in a single pass grouped by instrument ID.  (Flow LD-018)"""
     base_path = Path(log_base_dir)
     grouped_candidates: dict[str, list[tuple[datetime, Path, dict[str, Any]]]] = {}
 
@@ -470,7 +472,7 @@ def evaluate_instrument_status(
     latest_maint: dict[str, Any] | None,
     vocabulary: Any | None = None,
 ) -> dict[str, str]:
-    """Evaluate dashboard status from latest QC and maintenance event payloads."""
+    """Evaluate dashboard status from latest QC and maintenance event payloads.  (Flow LD-019)"""
     last_qc_date = _extract_log_date(latest_qc)
     last_maint_date = _extract_log_date(latest_maint)
 
@@ -558,7 +560,7 @@ def evaluate_instrument_status(
 
 
 def _allowed_record_types_from_arg(raw: str | None) -> tuple[str, ...]:
-    """Parse CLI allowed record types."""
+    """Parse CLI allowed record types.  (Flow LD-020)"""
     if not raw:
         return DEFAULT_ALLOWED_RECORD_TYPES
 
@@ -567,7 +569,7 @@ def _allowed_record_types_from_arg(raw: str | None) -> tuple[str, ...]:
 
 
 def _event_output_instrument(payload: dict[str, Any], fallback_instrument: str) -> str:
-    """Return the instrument namespace to use for event doc output/links."""
+    """Return the instrument namespace to use for event doc output/links.  (Flow LD-021)"""
     microscope = payload.get("microscope")
     if isinstance(microscope, str) and microscope.strip():
         return microscope.strip()

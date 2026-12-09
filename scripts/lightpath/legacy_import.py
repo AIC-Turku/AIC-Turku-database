@@ -36,7 +36,7 @@ from scripts.lightpath.parse_canonical import (
 
 
 def has_legacy_light_path_input(instrument_dict: dict[str, Any]) -> bool:
-    """Return True when legacy-only topology structures are present."""
+    """Return True when legacy-only topology structures are present.  (Flow LI-001)"""
     hardware = (
         instrument_dict.get("hardware")
         if isinstance(instrument_dict.get("hardware"), dict)
@@ -55,7 +55,7 @@ _LEGACY_ROUTES_KEY = "_legacy_routes"
 
 
 def _stash_legacy_route_tags(node: Any) -> Any:
-    """Copy ``node``, moving each row's legacy route tags into ``_legacy_routes``.
+    """Copy ``node``, moving each row's legacy route tags into ``_legacy_routes``.  (Flow LI-002)
 
     The canonical normalizers drop authored route tags (route membership comes
     from ``light_paths``), but a legacy record has no ``light_paths``: its tags
@@ -77,11 +77,12 @@ def _stash_legacy_route_tags(node: Any) -> Any:
 
 
 def _legacy_routes(row: dict[str, Any]) -> list[str]:
+    """(Flow LI-003)"""
     return _normalize_routes(row.get(_LEGACY_ROUTES_KEY))
 
 
 def _import_legacy_source_rows(hardware: dict[str, Any]) -> list[dict[str, Any]]:
-    """Import legacy hardware.light_sources[] as canonical hardware.sources[]."""
+    """Import legacy hardware.light_sources[] as canonical hardware.sources[].  (Flow LI-004)"""
     raw_sources = hardware.get("light_sources")
     if not isinstance(raw_sources, list):
         return []
@@ -100,7 +101,7 @@ def _import_legacy_endpoint_rows(
     hardware: dict[str, Any],
     legacy_light_path: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Import endpoint-capable legacy rows into canonical endpoint rows."""
+    """Import endpoint-capable legacy rows into canonical endpoint rows.  (Flow LI-005)"""
     rows, _ = _normalized_endpoint_inventory(hardware, legacy_light_path)
     return rows
 
@@ -109,7 +110,7 @@ def _import_legacy_optical_path_elements(
     hardware: dict[str, Any],
     legacy_light_path: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Import legacy mechanism collections into canonical optical_path_elements[]."""
+    """Import legacy mechanism collections into canonical optical_path_elements[].  (Flow LI-006)"""
     raw_elements: list[dict[str, Any]] = []
 
     stage_sources = [
@@ -144,7 +145,7 @@ def _import_legacy_light_paths(
     elements: list[dict[str, Any]],
     endpoints: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Synthesize canonical light_paths[] from legacy route/path tags."""
+    """Synthesize canonical light_paths[] from legacy route/path tags.  (Flow LI-007)"""
     route_ids: set[str] = set()
 
     for collection in (sources, elements, endpoints):
@@ -232,7 +233,7 @@ def _import_legacy_light_paths(
 
 
 def import_legacy_light_path_model(instrument_dict: dict[str, Any]) -> dict[str, Any]:
-    """Import legacy light-path topology into the canonical v2 shape.
+    """Import legacy light-path topology into the canonical v2 shape.  (Flow LI-008)
 
     This adapter is the only place where legacy `hardware.light_path` and
     `hardware.light_sources` structures are converted into canonical v2 data.
@@ -264,7 +265,7 @@ def import_legacy_light_path_model(instrument_dict: dict[str, Any]) -> dict[str,
 
 
 def migrate_instrument_to_light_path_v2(instrument_dict: dict[str, Any]) -> dict[str, Any]:
-    """Return a copy of an instrument payload migrated to canonical light-path v2.
+    """Return a copy of an instrument payload migrated to canonical light-path v2.  (Flow LI-009)
 
     This is a migration helper. It may use the legacy adapter when the input is
     legacy-only, then writes the canonicalized fields back into a copied payload.

@@ -18,7 +18,7 @@ from scripts.build_context import InstrumentBuildContext, clean_text
 
 @dataclass(frozen=True)
 class StaffValidationRowDTO:
-    """One flattened staff-validation row with DTO provenance."""
+    """One flattened staff-validation row with DTO provenance.  (Flow AP-001)"""
 
     section: str
     label: str
@@ -32,7 +32,7 @@ class StaffValidationRowDTO:
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
-        """Return a serializable DTO row dictionary."""
+        """Return a serializable DTO row dictionary.  (Flow AP-002)"""
         return {
             "section": self.section,
             "label": self.label,
@@ -47,7 +47,7 @@ class StaffValidationRowDTO:
         }
 
     def as_template_entry(self) -> dict[str, Any]:
-        """Return the row shape consumed by the audit PDF Jinja template."""
+        """Return the row shape consumed by the audit PDF Jinja template.  (Flow AP-003)"""
         row = self.as_dict()
         row.pop("section", None)
         return row
@@ -55,7 +55,7 @@ class StaffValidationRowDTO:
 
 @dataclass(frozen=True)
 class StaffValidationPacketDTO:
-    """Audit-only derived DTO for manual staff validation."""
+    """Audit-only derived DTO for manual staff validation.  (Flow AP-004)"""
 
     instrument_id: str
     display_name: str
@@ -65,7 +65,7 @@ class StaffValidationPacketDTO:
     schema_errors: list[dict[str, Any]]
 
     def as_dict(self) -> dict[str, Any]:
-        """Return the full packet as a serializable derived DTO."""
+        """Return the full packet as a serializable derived DTO.  (Flow AP-005)"""
         return {
             "instrument_id": self.instrument_id,
             "display_name": self.display_name,
@@ -76,14 +76,14 @@ class StaffValidationPacketDTO:
         }
 
     def section_entries(self) -> dict[str, list[dict[str, Any]]]:
-        """Group flattened rows by PDF section key."""
+        """Group flattened rows by PDF section key.  (Flow AP-006)"""
         grouped: dict[str, list[dict[str, Any]]] = {}
         for row in self.rows:
             grouped.setdefault(row.section, []).append(row.as_template_entry())
         return grouped
 
     def as_template_context(self) -> dict[str, Any]:
-        """Return a dictionary compatible with the existing audit PDF template."""
+        """Return a dictionary compatible with the existing audit PDF template.  (Flow AP-007)"""
         grouped = self.section_entries()
         grouped["schema_errors"] = copy.deepcopy(self.schema_errors)
         grouped["packet_diagnostics"] = copy.deepcopy(self.diagnostics)
@@ -137,6 +137,7 @@ def _top_level_coverage_rows(
     label_prefix: str,
     diagnostics: list[dict[str, Any]],
 ) -> list[StaffValidationRowDTO]:
+    """(Flow AP-008)"""
     rows: list[StaffValidationRowDTO] = []
     for key in sorted(payload):
         value = payload.get(key)
@@ -173,14 +174,17 @@ def _top_level_coverage_rows(
 
 
 def _humanize_key(value: str) -> str:
+    """(Flow AP-009)"""
     return str(value).replace("_", " ").replace("-", " ").title()
 
 
 def _is_scalar(value: Any) -> bool:
+    """(Flow AP-010)"""
     return value is None or isinstance(value, (str, int, float, bool))
 
 
 def _is_missing(value: Any) -> bool:
+    """(Flow AP-011)"""
     if value is None:
         return True
     if isinstance(value, str):
@@ -191,6 +195,7 @@ def _is_missing(value: Any) -> bool:
 
 
 def _coerce_display_value(value: Any) -> Any:
+    """(Flow AP-012)"""
     if value is None:
         return ""
     if _is_scalar(value):
@@ -199,6 +204,7 @@ def _coerce_display_value(value: Any) -> Any:
 
 
 def _get_path(payload: Any, dotted_path: str) -> Any:
+    """(Flow AP-013)"""
     current = payload
     if not dotted_path:
         return current
@@ -210,7 +216,7 @@ def _get_path(payload: Any, dotted_path: str) -> Any:
 
 
 def _summarize_large_value(value: Any) -> Any:
-    """Keep staff PDF rows useful when canonical DTO branches are large."""
+    """Keep staff PDF rows useful when canonical DTO branches are large.  (Flow AP-014)"""
     if isinstance(value, list):
         identifiers = [
             item.get("id")
@@ -257,6 +263,7 @@ def _summarize_large_value(value: Any) -> Any:
 
 
 def _policy_summary(policy: Any) -> dict[str, Any]:
+    """(Flow AP-015)"""
     if not isinstance(policy, dict):
         return {}
 
@@ -306,11 +313,13 @@ def _policy_summary(policy: Any) -> dict[str, Any]:
 
 
 def _dto_payload(context: InstrumentBuildContext, source_dto: str) -> dict[str, Any]:
+    """(Flow AP-016)"""
     payload = getattr(context, source_dto, {})
     return payload if isinstance(payload, dict) else {}
 
 
 def _diagnostic_matches_path(diagnostic: dict[str, Any], source_path: str) -> bool:
+    """(Flow AP-017)"""
     diag_path = clean_text(diagnostic.get("path"))
     if not diag_path:
         return False
@@ -335,6 +344,7 @@ def _row_diagnostics(
     diagnostics: list[dict[str, Any]],
     source_path: str,
 ) -> list[dict[str, Any]]:
+    """(Flow AP-018)"""
     return [
         copy.deepcopy(item)
         for item in diagnostics
@@ -353,10 +363,12 @@ def _flatten_rows(
     is_optional: bool,
     compact_keys: set[str] | None = None,
 ) -> list[StaffValidationRowDTO]:
+    """(Flow AP-019)"""
     rows: list[StaffValidationRowDTO] = []
     compact_keys = compact_keys or set()
 
     def add_row(current_label: str, current_value: Any, current_path: str) -> None:
+        """(Flow AP-020)"""
         row_diagnostics = _row_diagnostics(diagnostics, current_path)
         is_warning = any(
             str(item.get("severity", "")).lower() == "warning"
@@ -383,6 +395,7 @@ def _flatten_rows(
         )
 
     def walk(current_label: str, current_value: Any, current_path: str) -> None:
+        """(Flow AP-021)"""
         path_key = current_path.rsplit(".", 1)[-1]
         if "[" in path_key:
             path_key = path_key.rsplit("]", 1)[-1].lstrip(".") or path_key
@@ -432,6 +445,7 @@ def _flatten_rows(
 
 
 def _packet_diagnostics(context: InstrumentBuildContext) -> list[dict[str, Any]]:
+    """(Flow AP-022)"""
     diagnostics: list[dict[str, Any]] = []
     for item in [*context.validation_diagnostics, *context.diagnostics]:
         if isinstance(item, dict):
@@ -440,6 +454,7 @@ def _packet_diagnostics(context: InstrumentBuildContext) -> list[dict[str, Any]]
 
 
 def _schema_errors(context: InstrumentBuildContext) -> list[dict[str, Any]]:
+    """(Flow AP-023)"""
     errors: list[dict[str, Any]] = []
     for item in context.validation_diagnostics:
         if not isinstance(item, dict):
@@ -463,7 +478,7 @@ def build_staff_validation_packet(
     *,
     section_sources: dict[str, tuple[str, str, str]] | None = None,
 ) -> StaffValidationPacketDTO:
-    """Build the staff validation packet from a canonical build context."""
+    """Build the staff validation packet from a canonical build context.  (Flow AP-024)"""
     source_map = section_sources or SECTION_SOURCES
     diagnostics = _packet_diagnostics(context)
     rows: list[StaffValidationRowDTO] = []

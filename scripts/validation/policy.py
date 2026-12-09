@@ -10,6 +10,7 @@ from scripts.validation.vocabulary import Vocabulary
 
 
 def load_policy(policy_path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    """(Flow VPO-001)"""
     payload, load_error = _load_yaml(policy_path, reject_duplicate_keys=True)
     if load_error is not None or payload is None:
         return None, f"Failed loading policy '{policy_path.as_posix()}': {load_error or 'unknown YAML load error'}"
@@ -19,6 +20,7 @@ def load_policy(policy_path: Path) -> tuple[dict[str, Any] | None, str | None]:
 def _load_instrument_policy(
     policy_path: Path = Path('instrument_metadata_policy.yaml'),
 ) -> tuple[InstrumentPolicy | None, str | None]:
+    """(Flow VPO-002)"""
     candidate_paths = [policy_path, Path('schema/instrument_policy.yaml')]
     selected: Path | None = None
     payload: dict[str, Any] | None = None
@@ -95,6 +97,7 @@ def _load_instrument_policy(
 
 
 def _resolve_path_nodes(payload: dict[str, Any], dotted_path: str) -> list[ResolvedNode]:
+    """(Flow VPO-003)"""
     segments = dotted_path.split('.') if dotted_path else []
     nodes: list[ResolvedNode] = [ResolvedNode(value=payload, path='', context_item=None)]
     for segment in segments:
@@ -132,6 +135,7 @@ def _resolve_path_nodes(payload: dict[str, Any], dotted_path: str) -> list[Resol
 
 
 def _resolve_rule_nodes(payload: dict[str, Any], dotted_path: str) -> list[ResolvedNode]:
+    """(Flow VPO-004)"""
     if not dotted_path:
         return [ResolvedNode(value=payload, path='', context_item=None)]
     segments = dotted_path.split('.')
@@ -186,10 +190,12 @@ def _resolve_rule_nodes(payload: dict[str, Any], dotted_path: str) -> list[Resol
 
 
 def _nodes_have_present_value(nodes: list[ResolvedNode]) -> bool:
+    """(Flow VPO-005)"""
     return any(node.value not in (None, '') for node in nodes)
 
 
 def _context_item_alias_present(rule: PolicyRule, context_item: Any) -> bool:
+    """(Flow VPO-006)"""
     if not isinstance(context_item, dict) or not rule.aliases:
         return False
     for alias in rule.aliases:
@@ -204,11 +210,8 @@ def _context_item_alias_present(rule: PolicyRule, context_item: Any) -> bool:
     return False
 
 
-def _parent_path_from_list_path(path: str) -> str:
-    return path.replace('[]', '')
-
-
 def _list_context_path(path: str) -> str | None:
+    """(Flow VPO-007)"""
     parts = [part for part in path.split('.') if part]
     for idx in range(len(parts) - 1, -1, -1):
         if parts[idx].endswith('[]') or parts[idx].endswith('{}'):
@@ -217,6 +220,7 @@ def _list_context_path(path: str) -> str | None:
 
 
 def _build_item_field_vocab_index(rules: list[PolicyRule]) -> dict[str, dict[str, str]]:
+    """(Flow VPO-008)"""
     index: dict[str, dict[str, str]] = {}
     for rule in rules:
         if not isinstance(rule.vocab, str):
@@ -232,6 +236,7 @@ def _build_item_field_vocab_index(rules: list[PolicyRule]) -> dict[str, dict[str
 
 
 def _build_path_vocab_index(rules: list[PolicyRule]) -> dict[str, str]:
+    """(Flow VPO-009)"""
     return {
         rule.path: rule.vocab
         for rule in rules
@@ -240,6 +245,7 @@ def _build_path_vocab_index(rules: list[PolicyRule]) -> dict[str, str]:
 
 
 def _get_software_roles(payload: dict[str, Any]) -> set[str]:
+    """(Flow VPO-010)"""
     software_nodes = _resolve_path_nodes(payload, 'software')
     roles: set[str] = set()
     for node in software_nodes:
@@ -252,21 +258,27 @@ def _get_software_roles(payload: dict[str, Any]) -> set[str]:
 
 
 def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any], item_context: dict[str, Any] | None, vocabulary: Vocabulary, item_field_vocabs: dict[str, str] | None = None, path_vocabs: dict[str, str] | None = None) -> bool:
+    """(Flow VPO-011)"""
     item_field_vocabs = item_field_vocabs or {}
     path_vocabs = path_vocabs or {}
     def _normalize_scalar(value: Any) -> str | None:
+        """(Flow VPO-012)"""
         if isinstance(value, (str, int, float, bool)):
             return str(value).strip().casefold()
         return None
     def _canon(field_vocab: Any, value: Any) -> Any:
+        """(Flow VPO-013)"""
         if isinstance(value, str) and isinstance(field_vocab, str):
             return vocabulary.resolve_canonical(field_vocab, value) or value
         return value
     def _allowed(values: list[Any], field_vocab: Any) -> set[str | None]:
+        """(Flow VPO-014)"""
         return {_normalize_scalar(_canon(field_vocab, v)) for v in values if isinstance(v, (str, int, float, bool))}
     def _field_vocab(list_path: str, field_name: str) -> Any:
+        """(Flow VPO-015)"""
         return path_vocabs.get(f"{list_path}.{field_name}") or path_vocabs.get(f"{list_path}[].{field_name}") or item_field_vocabs.get(field_name)
     def _evaluate_simple_conditions(condition_spec: dict[str, Any]) -> bool:
+        """(Flow VPO-016)"""
         conditions: list[bool] = []
         parent_present = condition_spec.get('parent_present')
         if isinstance(parent_present, str):
@@ -407,8 +419,10 @@ def _evaluate_required_if(required_if: dict[str, Any], *, payload: dict[str, Any
 
 
 def _evaluate_event_required_if(required_if: dict[str, Any], *, payload: dict[str, Any], item_context: dict[str, Any] | None, vocabulary: Vocabulary | None = None, path_vocabs: dict[str, str] | None = None) -> tuple[bool | None, str | None]:
+    """(Flow VPO-017)"""
     path_vocabs = path_vocabs or {}
     def _canonical(path: str, value: Any) -> Any:
+        """(Flow VPO-018)"""
         vocab_name = path_vocabs.get(path)
         if vocabulary is not None and isinstance(vocab_name, str) and isinstance(value, str):
             return vocabulary.resolve_canonical(vocab_name, value) or value
@@ -465,6 +479,7 @@ def _evaluate_event_required_if(required_if: dict[str, Any], *, payload: dict[st
 
 
 def _load_event_policy(policy_path: Path) -> tuple[EventPolicy | None, str | None]:
+    """(Flow VPO-019)"""
     payload, load_error = load_policy(policy_path)
     if load_error is not None or payload is None:
         return None, load_error

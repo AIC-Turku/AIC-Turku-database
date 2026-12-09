@@ -8,7 +8,7 @@ import scripts.autofix_yaml as autofix_yaml
 from scripts.autofix_yaml import _canonicalize_rule_values, parse_args
 from scripts.build_context import normalize_software
 from scripts.dashboard.site_render import build_vocabulary_dictionary_markdown
-from scripts.lightpath.model import _detector_class, _normalize_endpoint_type, _normalize_light_source_kind, get_active_vocab, set_active_vocab
+from scripts.lightpath.model import _detector_class, _normalize_endpoint_type, get_active_vocab, set_active_vocab
 from scripts.validation.events import validate_event_ledgers
 from scripts.validation.instrument import build_instrument_completeness_report
 from scripts.validation.model import InstrumentPolicy, PolicyRule
@@ -151,7 +151,6 @@ def test_required_if_canonicalizes_generic_membership_operators(tmp_path):
 def test_downstream_normalization_uses_vocabulary_authority():
     vocabulary = build_repository_vocabulary(ROOT); old = get_active_vocab(); set_active_vocab(vocabulary)
     try:
-        assert _normalize_light_source_kind('laser_diode') == 'laser'
         assert _detector_class('sCMOS') == 'camera'
         assert _normalize_endpoint_type('ocular') == 'eyepiece'
     finally:

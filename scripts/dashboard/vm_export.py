@@ -20,7 +20,7 @@ _UNREAD_ROUTE_KEYS = ("graph_nodes", "graph_edges", "route_identity", "route_war
 
 
 def vm_page_payload(vm_payload: dict[str, Any], display_name: Any) -> dict[str, Any]:
-    """Return a copy of an instrument's VM payload as the page embeds it."""
+    """Return a copy of an instrument's VM payload as the page embeds it.  (Flow VE-001)"""
     payload = copy.deepcopy(vm_payload)
     payload["display_name"] = display_name
     for key in _UNREAD_KEYS:

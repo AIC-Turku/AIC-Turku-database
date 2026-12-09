@@ -37,12 +37,14 @@ CATEGORIES = {
 
 @dataclass
 class CategorySummary:
+    """(Flow SI-001)"""
     count: int
     files: list[str]
 
 
 
 def stable_slug(value: str) -> str:
+    """(Flow SI-002)"""
     token = ''.join(ch.lower() if ch.isalnum() else '-' for ch in value.strip())
     token = '-'.join(part for part in token.split('-') if part)
     return token or 'item'
@@ -50,6 +52,7 @@ def stable_slug(value: str) -> str:
 
 
 def read_json(path: Path) -> dict[str, Any]:
+    """(Flow SI-003)"""
     with path.open('r', encoding='utf-8') as handle:
         data = json.load(handle)
     if not isinstance(data, dict):
@@ -59,6 +62,7 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def write_json(path: Path, payload: Any) -> None:
+    """(Flow SI-004)"""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8') as handle:
         json.dump(payload, handle, indent=2, ensure_ascii=False)
@@ -67,6 +71,7 @@ def write_json(path: Path, payload: Any) -> None:
 
 
 def item_files(category_dir: Path) -> list[Path]:
+    """(Flow SI-005)"""
     return sorted(
         path for path in category_dir.glob('*.json')
         if path.name not in {'index.json', 'by_id.json'}
@@ -75,6 +80,7 @@ def item_files(category_dir: Path) -> list[Path]:
 
 
 def build_category(root: Path, category_name: str, config: dict[str, Any]) -> CategorySummary:
+    """(Flow SI-006)"""
     category_dir = root / category_name
     category_dir.mkdir(parents=True, exist_ok=True)
 
@@ -120,6 +126,7 @@ def build_category(root: Path, category_name: str, config: dict[str, Any]) -> Ca
 
 
 def build_manifest(root: Path, summaries: dict[str, CategorySummary]) -> None:
+    """(Flow SI-007)"""
     manifest = {
         'generated_at': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
         'generator': 'scripts/build_local_spectra_index.py',
@@ -136,6 +143,7 @@ def build_manifest(root: Path, summaries: dict[str, CategorySummary]) -> None:
 
 
 def main() -> int:
+    """(Flow SI-008)"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', default='assets/data/spectra', help='Spectra root directory to index')
     args = parser.parse_args()

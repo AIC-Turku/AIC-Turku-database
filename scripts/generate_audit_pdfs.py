@@ -61,7 +61,7 @@ SECTION_DEFINITIONS = {
 
 
 def _selected_sections() -> list[dict[str, str]]:
-    """Resolve which report sections to include via AUDIT_PDF_SECTIONS.
+    """Resolve which report sections to include via AUDIT_PDF_SECTIONS.  (Flow GA-001)
 
     By default the staff audit includes every currently implemented section.
     Set AUDIT_PDF_SECTIONS to a comma-separated subset, or to ``all``, to
@@ -100,13 +100,14 @@ CSV_FIELDNAMES = [
 
 
 def _json_default(value: object) -> object:
-    """JSON serializer for paths and other simple non-JSON objects."""
+    """JSON serializer for paths and other simple non-JSON objects.  (Flow GA-002)"""
     if isinstance(value, Path):
         return value.as_posix()
     return str(value)
 
 
 def _write_json(path: Path, payload: dict[str, object]) -> None:
+    """(Flow GA-003)"""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
@@ -121,6 +122,7 @@ def _write_json(path: Path, payload: dict[str, object]) -> None:
 
 
 def _csv_value(value: object) -> str:
+    """(Flow GA-004)"""
     if isinstance(value, str):
         return value
     if value is None:
@@ -129,6 +131,7 @@ def _csv_value(value: object) -> str:
 
 
 def _packet_csv_rows(packet: StaffValidationPacketDTO) -> list[dict[str, str]]:
+    """(Flow GA-005)"""
     rows: list[dict[str, str]] = []
     for row in packet.rows:
         diagnostics = row.diagnostics if isinstance(row.diagnostics, list) else []
@@ -163,6 +166,7 @@ def _packet_csv_rows(packet: StaffValidationPacketDTO) -> list[dict[str, str]]:
 
 
 def _write_csv(path: Path, rows: list[dict[str, str]]) -> None:
+    """(Flow GA-006)"""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=CSV_FIELDNAMES)
@@ -174,7 +178,7 @@ def _traceability_payload(
     context: InstrumentBuildContext,
     packet: StaffValidationPacketDTO,
 ) -> dict[str, object]:
-    """Collect full DTO traceability payloads for one instrument."""
+    """Collect full DTO traceability payloads for one instrument.  (Flow GA-007)"""
     return {
         "instrument_id": context.instrument_id,
         "source_path": context.source_path,
@@ -191,7 +195,7 @@ def _traceability_payload(
 
 
 def _prepare_output_dirs(output_dir: Path) -> tuple[Path, Path, Path]:
-    """Create a clean audit artifact directory tree."""
+    """Create a clean audit artifact directory tree.  (Flow GA-008)"""
     if output_dir.exists():
         shutil.rmtree(output_dir)
     pdf_dir = output_dir / "pdf"
@@ -215,7 +219,7 @@ def _write_instrument_artifacts(
     build_context: InstrumentBuildContext,
     staff_validation_packet: StaffValidationPacketDTO,
 ) -> dict[str, object]:
-    """Write one instrument's PDF, CSV, and JSON audit artifacts."""
+    """Write one instrument's PDF, CSV, and JSON audit artifacts.  (Flow GA-009)"""
     pdf_path = pdf_dir / f"{instrument_id}_audit.pdf"
     HTML(string=rendered_html, base_url=str(repo_root)).write_pdf(
         pdf_path,
@@ -241,7 +245,7 @@ def _write_instrument_artifacts(
 
 
 def main() -> None:
-    """Render audit reports and export them as PDF files."""
+    """Render audit reports and export them as PDF files.  (Flow GA-010)"""
     template_dir = Path(__file__).parent / "templates"
     repo_root = Path(__file__).resolve().parent.parent
     output_dir = repo_root / "audit_reports"

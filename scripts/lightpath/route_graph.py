@@ -36,6 +36,7 @@ from scripts.lightpath.spectral_ops import (
 )
 
 def _route_tags(selection: dict[str, Any]) -> set[str]:
+    """(Flow RG-001)"""
     tags: set[str] = set()
     routes = selection.get("routes")
     if isinstance(routes, list):
@@ -52,11 +53,13 @@ def _route_tags(selection: dict[str, Any]) -> set[str]:
 
 
 def _routes_compatible(route_tags: set[str]) -> bool:
+    """(Flow RG-002)"""
     constrained = {tag for tag in route_tags if isinstance(tag, str) and tag.strip()}
     return len(constrained) <= 1
 
 
 def _choice_positions(mechanism: dict[str, Any]) -> list[dict[str, Any]]:
+    """(Flow RG-003)"""
     positions = mechanism.get("positions", [])
     if isinstance(positions, list):
         return [pos for pos in positions if isinstance(pos, dict) and isinstance(pos.get("slot"), int)]
@@ -71,6 +74,7 @@ def _choice_positions(mechanism: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _endpoint_ids_in_sequence(sequence: list[dict[str, Any]]) -> list[str]:
+    """(Flow RG-004)"""
     endpoint_ids: list[str] = []
     for item in sequence:
         if not isinstance(item, dict):
@@ -89,6 +93,7 @@ def _endpoint_ids_in_sequence(sequence: list[dict[str, Any]]) -> list[str]:
 
 
 def _iter_element_positions(element: dict[str, Any]) -> list[tuple[str, int | None, dict[str, Any]]]:
+    """(Flow RG-005)"""
     positions = element.get("positions")
     candidates: list[tuple[str, int | None, dict[str, Any]]] = []
     if isinstance(positions, dict):
@@ -115,6 +120,7 @@ def _component_payload_from_element_reference(
     element_id: str,
     optical_path_elements: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
+    """(Flow RG-006)"""
     element = optical_path_elements.get(element_id) or {}
     if isinstance(element.get("component"), dict):
         return _component_payload(element.get("component"), default_name=element.get("name") or element_id)
@@ -139,7 +145,7 @@ def _resolve_position_candidate_payload(
     fallback_key: str | None = None,
     fallback_slot: int | None = None,
 ) -> tuple[dict[str, Any], str | None, str | None, str | None]:
-    """Resolve one authored position object into a parser-authoritative payload."""
+    """Resolve one authored position object into a parser-authoritative payload.  (Flow RG-007)"""
     if not isinstance(position, dict):
         return {}, None, None, None
 
@@ -223,7 +229,7 @@ def _resolve_position_candidate_payload(
 
 
 def _position_id_matches_element(element: dict[str, Any], position_id: Any) -> bool:
-    """Return True if *position_id* matches an authored position on *element*."""
+    """Return True if *position_id* matches an authored position on *element*.  (Flow RG-008)"""
     requested = _clean_string(position_id)
     if not requested:
         return False
@@ -261,6 +267,7 @@ def _resolve_positioned_component_from_element(
     *,
     position_id: str = "",
 ) -> tuple[dict[str, Any], str | None, str | None, str | None]:
+    """(Flow RG-009)"""
     position_candidates = _iter_element_positions(element)
     requested = _clean_string(position_id)
     requested_identifier = _clean_identifier(position_id)
@@ -326,11 +333,13 @@ def _collect_route_owned_splitters(
     elements: list[dict[str, Any]],
     endpoints: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
+    """(Flow RG-010)"""
     element_lookup = {entry.get("id"): entry for entry in elements if isinstance(entry, dict) and entry.get("id")}
     endpoint_lookup = {entry.get("id"): entry for entry in endpoints if isinstance(entry, dict) and entry.get("id")}
     splitters: dict[str, dict[str, Any]] = {}
 
     def ensure_splitter(element_id: str, selection_mode: str, route_id: str) -> dict[str, Any]:
+        """(Flow RG-011)"""
         element = element_lookup.get(element_id) or {}
         splitter = splitters.setdefault(
             element_id,
@@ -353,6 +362,7 @@ def _collect_route_owned_splitters(
         return splitter
 
     def attach_sequence(sequence: list[dict[str, Any]], route_id: str) -> None:
+        """(Flow RG-012)"""
         last_element_id = ""
         for item in sequence:
             if not isinstance(item, dict):
@@ -432,7 +442,7 @@ def _collect_route_owned_splitters(
 
 
 def calculate_valid_paths(payload: dict) -> list[dict[str, int]]:
-    """Calculate mechanically valid stage combinations for single-choice selectors.
+    """Calculate mechanically valid stage combinations for single-choice selectors.  (Flow RG-013)
 
     Light sources and detectors are multi-select in the browser runtime, so `valid_paths`
     focuses on route-compatible stage selectors. The browser still uses route tags to
@@ -480,10 +490,12 @@ def calculate_valid_paths(payload: dict) -> list[dict[str, int]]:
 
 
 def _component_inventory_key(component_type: str, component_id: str) -> str:
+    """(Flow RG-014)"""
     return f"{component_type}:{component_id}"
 
 
 def _component_inventory_class(component_type: str, row: dict[str, Any]) -> str:
+    """(Flow RG-015)"""
     if component_type == "source":
         return "light_source"
     if component_type == "endpoint":
@@ -500,6 +512,7 @@ def _component_inventory_class(component_type: str, row: dict[str, Any]) -> str:
 
 
 def _component_display_label(component_type: str, row: dict[str, Any]) -> str:
+    """(Flow RG-016)"""
     if component_type == "source":
         wavelength = row.get("wavelength_nm")
         parts = []
@@ -527,6 +540,7 @@ def _component_display_label(component_type: str, row: dict[str, Any]) -> str:
 
 
 def _inventory_metadata(component_type: str, row: dict[str, Any]) -> dict[str, Any]:
+    """(Flow RG-017)"""
     metadata: dict[str, Any] = {}
     if component_type == "source":
         source_meta = {
@@ -598,6 +612,7 @@ def _build_hardware_inventory(
     elements: list[dict[str, Any]],
     endpoints: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """(Flow RG-018)"""
     inventory: list[dict[str, Any]] = []
     by_inventory_id: dict[str, int] = {}
     by_ref: dict[str, str] = {}
@@ -654,6 +669,7 @@ def _resolve_graph_component(
     endpoint_lookup: dict[str, dict[str, Any]],
     inventory_lookup: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
+    """(Flow RG-019)"""
     component_type = "source" if ref_key == "source_id" else "endpoint" if ref_key == "endpoint_id" else "optical_path_element"
     if component_type == "source":
         row = source_lookup.get(ref_id) or {}
@@ -692,7 +708,7 @@ def _build_route_steps(
     endpoint_lookup: dict[str, dict[str, Any]],
     inventory_lookup: dict[str, dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Build the authoritative ordered route-step contract.
+    """Build the authoritative ordered route-step contract.  (Flow RG-020)
 
     Combines illumination traversal, a sample step, and detection traversal
     into a single ordered list.  Each step carries its phase, kind, component
@@ -707,6 +723,7 @@ def _build_route_steps(
     order = 0
 
     def _step_kind(entry: dict[str, Any]) -> str:
+        """(Flow RG-021)"""
         kind = entry.get("kind", "")
         if kind == "source":
             return "source"
@@ -718,6 +735,7 @@ def _build_route_steps(
         return "optical_component"
 
     def _component_metadata(row: dict[str, Any]) -> dict[str, Any]:
+        """(Flow RG-022)"""
         return {
             "manufacturer": _clean_string(row.get("manufacturer")) or None,
             "model": _clean_string(row.get("model")) or None,
@@ -725,6 +743,7 @@ def _build_route_steps(
         }
 
     def _lookup_row(entry: dict[str, Any]) -> dict[str, Any]:
+        """(Flow RG-023)"""
         ref_id = entry.get("id", "")
         kind = entry.get("kind", "")
         if kind == "source":
@@ -734,6 +753,7 @@ def _build_route_steps(
         return element_lookup.get(ref_id, {})
 
     def _resolved_step_payload(entry: dict[str, Any]) -> tuple[dict[str, Any], str | None, str | None, str | None]:
+        """(Flow RG-024)"""
         entry_kind = entry.get("kind", "")
         row = _lookup_row(entry)
         if entry_kind in {"source", "endpoint"}:
@@ -758,8 +778,10 @@ def _build_route_steps(
         return component_payload, position_id, position_key, position_label
 
     def _process_entries(entries: list[dict[str, Any]], phase: str) -> None:
+        """(Flow RG-025)"""
         nonlocal order
         def _routing_branch_sequence(sequence: Any) -> list[dict[str, Any]]:
+            """(Flow RG-026)"""
             normalized: list[dict[str, Any]] = []
             for seq_step in sequence or []:
                 if not isinstance(seq_step, dict):
@@ -912,6 +934,7 @@ def _build_route_sequences_and_graph(
     endpoint_lookup: dict[str, dict[str, Any]],
     inventory_lookup: dict[str, dict[str, Any]],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(Flow RG-027)"""
     graph_nodes: list[dict[str, Any]] = []
     graph_edges: list[dict[str, Any]] = []
     usage = {
@@ -930,6 +953,7 @@ def _build_route_sequences_and_graph(
     branch_counter = 0
 
     def _dedupe_ids(values: list[str]) -> list[str]:
+        """(Flow RG-028)"""
         seen: set[str] = set()
         ordered: list[str] = []
         for value in values:
@@ -940,6 +964,7 @@ def _build_route_sequences_and_graph(
         return ordered
 
     def register_usage(inventory_id: str, phase: str) -> None:
+        """(Flow RG-029)"""
         if not inventory_id:
             return
         if inventory_id not in usage_seen:
@@ -953,6 +978,7 @@ def _build_route_sequences_and_graph(
             endpoint_seen.add(inventory_id)
 
     def add_graph_node(resolved: dict[str, Any], *, phase: str, column: int, lane: int) -> str:
+        """(Flow RG-030)"""
         nonlocal node_counter
         node_counter += 1
         node_id = f"{route['id']}_{phase}_{node_counter}"
@@ -985,6 +1011,7 @@ def _build_route_sequences_and_graph(
         return node_id
 
     def add_graph_edge(source_id: str, target_id: str, *, branch_id: str = "", label: str = "") -> None:
+        """(Flow RG-031)"""
         nonlocal edge_counter
         edge_counter += 1
         graph_edges.append(
@@ -999,6 +1026,7 @@ def _build_route_sequences_and_graph(
         )
 
     def resolve_step(step: dict[str, Any]) -> dict[str, Any]:
+        """(Flow RG-032)"""
         if step.get("source_id"):
             return _resolve_graph_component(
                 "source_id",
@@ -1034,6 +1062,7 @@ def _build_route_sequences_and_graph(
         column: int,
         lane: int,
     ) -> tuple[list[dict[str, Any]], list[str], int]:
+        """(Flow RG-033)"""
         nonlocal branch_counter
         resolved_steps: list[dict[str, Any]] = []
         current_prev_ids = _dedupe_ids(list(prev_node_ids))
@@ -1264,7 +1293,7 @@ def resolve_routes(
     endpoints: list[dict[str, Any]],
     raw_light_paths: list[Any],
 ) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
-    """Number the hardware, resolve every route and record which routes use each item.
+    """Number the hardware, resolve every route and record which routes use each item.  (Flow RG-034)
 
     Returns the hardware inventory, its index map, the resolved light paths and
     each route's hardware usage.

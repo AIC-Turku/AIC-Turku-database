@@ -19,7 +19,6 @@ from typing import Any
 from scripts.display_labels import (
     VocabLookup,
     resolve_component_type_label,
-    resolve_light_source_kind_label,
     resolve_route_label,
 )
 
@@ -45,7 +44,6 @@ CUBE_LINK_KEYS = (
     "dichroic",
     "emission_filter",
 )
-POWER_VALUE_RE = re.compile(r"(\d+(?:\.\d+)?)")
 CANONICAL_ENDPOINT_COLLECTION_KEYS = (
     "endpoints",
     "terminals",
@@ -69,7 +67,7 @@ _active_vocab: VocabLookup | None = None
 
 
 def set_active_vocab(vocab: VocabLookup | None) -> None:
-    """Set module-level vocabulary context for label resolution.
+    """Set module-level vocabulary context for label resolution.  (Flow LPM-001)
 
     This preserves the monolith behavior where nested helpers can resolve labels
     through a shared active vocabulary context.
@@ -79,12 +77,12 @@ def set_active_vocab(vocab: VocabLookup | None) -> None:
 
 
 def get_active_vocab() -> VocabLookup | None:
-    """Return the active vocabulary context."""
+    """Return the active vocabulary context.  (Flow LPM-002)"""
     return _active_vocab
 
 
 def _resolve_route_label(route_id: str, explicit_name: str | None = None) -> str:
-    """Resolve a display label for a route id using explicit DTO name/vocab/ID."""
+    """Resolve a display label for a route id using explicit DTO name/vocab/ID.  (Flow LPM-003)"""
     if explicit_name:
         return explicit_name
     if _active_vocab is not None:
@@ -93,17 +91,10 @@ def _resolve_route_label(route_id: str, explicit_name: str | None = None) -> str
 
 
 def _resolve_component_type_label(component_type: str) -> str:
-    """Resolve a display label for a component type via vocab or fallback."""
+    """Resolve a display label for a component type via vocab or fallback.  (Flow LPM-004)"""
     if _active_vocab is not None:
         return resolve_component_type_label(component_type, _active_vocab)
     return component_type.replace("_", " ").title()
-
-
-def _resolve_light_source_kind(kind: str) -> str:
-    """Resolve a display label for a light source kind via vocab or fallback."""
-    if _active_vocab is not None:
-        return resolve_light_source_kind_label(kind, _active_vocab)
-    return kind.replace("_", " ")
 
 
 _CUBE_LINK_LABELS = {
@@ -114,12 +105,12 @@ _CUBE_LINK_LABELS = {
 
 
 def _resolve_cube_link_label(link_key: str) -> str:
-    """Resolve a display label for a filter cube link key."""
+    """Resolve a display label for a filter cube link key.  (Flow LPM-005)"""
     return _CUBE_LINK_LABELS.get(link_key, link_key.replace("_", " ").title())
 
 
 def _is_positive_number(value: Any) -> bool:
-    """Return True for positive int/float values, excluding bool."""
+    """Return True for positive int/float values, excluding bool.  (Flow LPM-006)"""
     return (
         isinstance(value, (int, float))
         and not isinstance(value, bool)
@@ -128,7 +119,7 @@ def _is_positive_number(value: Any) -> bool:
 
 
 def _coerce_number(value: Any) -> float | None:
-    """Coerce int/float/numeric-string values to float."""
+    """Coerce int/float/numeric-string values to float.  (Flow LPM-007)"""
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return float(value)
 
@@ -146,7 +137,7 @@ def _coerce_number(value: Any) -> float | None:
 
 
 def _format_numeric(value: Any) -> str:
-    """Format numeric values without trailing .0 when integral."""
+    """Format numeric values without trailing .0 when integral.  (Flow LPM-008)"""
     numeric = _coerce_number(value)
     if numeric is None:
         return str(value)
@@ -155,7 +146,7 @@ def _format_numeric(value: Any) -> str:
 
 
 def _clean_string(value: Any) -> str:
-    """Normalize strings and safely stringify numeric values.
+    """Normalize strings and safely stringify numeric values.  (Flow LPM-009)
 
     YAML integer IDs should not be erased; numeric non-bool values are converted
     to strings before trimming.
@@ -167,7 +158,7 @@ def _clean_string(value: Any) -> str:
 
 
 def _clean_identifier(value: Any) -> str:
-    """Normalize arbitrary values into lowercase underscore identifiers."""
+    """Normalize arbitrary values into lowercase underscore identifiers.  (Flow LPM-010)"""
     cleaned = _clean_string(value).lower()
     if not cleaned:
         return ""
@@ -176,7 +167,7 @@ def _clean_identifier(value: Any) -> str:
 
 
 def _coerce_slot_key(value: Any) -> int | None:
-    """Normalize mechanism/cube position keys from legacy YAML spellings.
+    """Normalize mechanism/cube position keys from legacy YAML spellings.  (Flow LPM-011)
 
     Existing ledgers use both integer keys and labels such as ``Pos_1``. The
     parser/runtime should preserve mechanical slot order rather than drop these
@@ -204,7 +195,7 @@ def _coerce_slot_key(value: Any) -> int | None:
 
 
 def _normalize_routes(value: Any) -> list[str]:
-    """Normalize route/path values into stable lowercase unique strings."""
+    """Normalize route/path values into stable lowercase unique strings.  (Flow LPM-012)"""
     candidates = value if isinstance(value, list) else [value]
     routes: list[str] = []
 
@@ -217,7 +208,7 @@ def _normalize_routes(value: Any) -> list[str]:
 
 
 def _routes_overlap(left: list[str], right: list[str]) -> bool:
-    """Return True when two route/modality lists share at least one tag."""
+    """Return True when two route/modality lists share at least one tag.  (Flow LPM-013)"""
     left_set = {tag for tag in left if isinstance(tag, str) and tag.strip()}
     right_set = {tag for tag in right if isinstance(tag, str) and tag.strip()}
 
@@ -228,22 +219,12 @@ def _routes_overlap(left: list[str], right: list[str]) -> bool:
 
 
 def _modality_match(modalities: list[str], route_id: str) -> bool:
-    """Return True when a row with modalities is compatible with a route."""
+    """Return True when a row with modalities is compatible with a route.  (Flow LPM-014)"""
     return not modalities or route_id in modalities
 
 
-def _identifier_slug(*parts: Any, fallback: str = "item") -> str:
-    """Build a stable underscore identifier from multiple parts."""
-    joined = "_".join(
-        _clean_identifier(part)
-        for part in parts
-        if _clean_identifier(part)
-    )
-    return joined or fallback
-
-
 def _as_list(value: Any) -> list[Any]:
-    """Return value as a list, treating None and empty string as empty."""
+    """Return value as a list, treating None and empty string as empty.  (Flow LPM-015)"""
     if isinstance(value, list):
         return value
 
@@ -253,33 +234,11 @@ def _as_list(value: Any) -> list[Any]:
     return [value]
 
 
-def _copy_mapping(value: Any) -> dict[str, Any]:
-    """Return a shallow dict copy when value is a mapping-like dict."""
-    return dict(value) if isinstance(value, dict) else {}
-
-
-def _normalize_power_weight(raw_power: Any) -> float | None:
-    """Extract a numeric power weight from a number or string like '10 mW'."""
-    if isinstance(raw_power, (int, float)) and not isinstance(raw_power, bool):
-        return float(raw_power)
-
-    if not isinstance(raw_power, str):
-        return None
-
-    match = POWER_VALUE_RE.search(raw_power)
-    if not match:
-        return None
-
-    try:
-        return float(match.group(1))
-    except ValueError:
-        return None
-
-
 _fallback_vocab: Any | None = None
 
 
 def _vocab_context() -> VocabLookup | Any | None:
+    """(Flow LPM-016)"""
     global _fallback_vocab
     if _active_vocab is not None:
         return _active_vocab
@@ -290,17 +249,8 @@ def _vocab_context() -> VocabLookup | Any | None:
     return _fallback_vocab
 
 
-def _normalize_light_source_kind(value: Any) -> str:
-    raw = _clean_string(value)
-    token = _clean_identifier(raw) or "light_source"
-    vocabulary = _vocab_context()
-    resolver = getattr(vocabulary, "resolve_canonical", None)
-    if callable(resolver):
-        return resolver("light_source_kinds", raw) or resolver("light_source_kinds", token) or token
-    return token
-
-
 def _detector_class(kind: str) -> str:
+    """(Flow LPM-017)"""
     vocabulary = _vocab_context()
     resolver = getattr(vocabulary, "resolve_canonical", None)
     get_term = getattr(vocabulary, "get_term", None)
@@ -315,6 +265,7 @@ def _detector_class(kind: str) -> str:
 
 
 def _normalize_endpoint_type(value: Any) -> str:
+    """(Flow LPM-018)"""
     raw = _clean_string(value)
     token = _clean_identifier(raw)
     if not raw and not token:
@@ -336,7 +287,6 @@ __all__ = [
     "NO_WAVELENGTH_TYPES",
     "CUBE_FILTER_COMPONENT_TYPES",
     "CUBE_LINK_KEYS",
-    "POWER_VALUE_RE",
     "CANONICAL_ENDPOINT_COLLECTION_KEYS",
     "ENDPOINT_CAPABLE_INVENTORY_KEYS",
     "SEQUENCE_TOPOLOGY_KEYS",
@@ -348,7 +298,6 @@ __all__ = [
     # Label helpers
     "_resolve_route_label",
     "_resolve_component_type_label",
-    "_resolve_light_source_kind",
     "_resolve_cube_link_label",
 
     # Primitive helpers
@@ -361,11 +310,7 @@ __all__ = [
     "_normalize_routes",
     "_routes_overlap",
     "_modality_match",
-    "_identifier_slug",
     "_as_list",
-    "_copy_mapping",
-    "_normalize_power_weight",
-    "_normalize_light_source_kind",
     "_detector_class",
     "_normalize_endpoint_type",
 ]

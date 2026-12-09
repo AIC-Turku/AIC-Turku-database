@@ -27,7 +27,6 @@ from scripts.lightpath.model import (
     _as_list,
     _clean_identifier,
     _clean_string,
-    _copy_mapping,
     _modality_match,
     _normalize_endpoint_type,
     _normalize_routes,
@@ -39,7 +38,7 @@ def _collect_splitters(
     hardware: dict[str, Any],
     light_path: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Collect legacy splitter declarations from nested and top-level locations.
+    """Collect legacy splitter declarations from nested and top-level locations.  (Flow PC-001)
 
     This helper is shared with the legacy importer while legacy support remains.
     """
@@ -58,37 +57,12 @@ def _collect_splitters(
     return splitters
 
 
-def _collect_endpoint_rows(
-    hardware: dict[str, Any],
-    light_path: dict[str, Any],
-) -> list[dict[str, Any]]:
-    """Collect explicit endpoint rows from canonical and legacy locations."""
-    endpoints: list[dict[str, Any]] = []
-
-    for collection in (
-        light_path.get("endpoints", []),
-        light_path.get("terminals", []),
-        light_path.get("detection_endpoints", []),
-        hardware.get("endpoints", []),
-        hardware.get("terminals", []),
-        hardware.get("detection_endpoints", []),
-    ):
-        if not isinstance(collection, list):
-            continue
-
-        for entry in collection:
-            if isinstance(entry, dict):
-                endpoints.append(entry)
-
-    return endpoints
-
-
 def _endpoint_capable_row_id(
     entry: dict[str, Any],
     source_section: str,
     index: int,
 ) -> str:
-    """Build a stable endpoint row id from authored identity fields."""
+    """Build a stable endpoint row id from authored identity fields.  (Flow PC-002)"""
     return (
         _clean_identifier(
             entry.get("id")
@@ -108,7 +82,7 @@ def _normalize_endpoint_capable_row(
     source_section: str,
     index: int,
 ) -> dict[str, Any]:
-    """Normalize explicit endpoints and endpoint-capable inventory rows."""
+    """Normalize explicit endpoints and endpoint-capable inventory rows.  (Flow PC-003)"""
     entry = dict(endpoint)
     entry_id = _endpoint_capable_row_id(entry, source_section, index)
 
@@ -150,7 +124,7 @@ def _normalized_endpoint_inventory(
     hardware: dict[str, Any],
     legacy_light_path: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Normalize canonical endpoint rows and endpoint-capable inventory rows.
+    """Normalize canonical endpoint rows and endpoint-capable inventory rows.  (Flow PC-004)
 
     Returns:
         rows: normalized endpoint records.
@@ -219,7 +193,7 @@ def _normalized_endpoint_inventory(
 
 
 def _normalize_canonical_source_rows(raw_sources: Any) -> list[dict[str, Any]]:
-    """Normalize canonical hardware.sources[] rows."""
+    """Normalize canonical hardware.sources[] rows.  (Flow PC-005)"""
     rows: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
 
@@ -251,7 +225,7 @@ def _normalize_canonical_source_rows(raw_sources: Any) -> list[dict[str, Any]]:
 
 
 def _parse_canonical_source_rows(hardware: dict[str, Any]) -> list[dict[str, Any]]:
-    """Parse canonical hardware.sources[]."""
+    """Parse canonical hardware.sources[].  (Flow PC-006)"""
     raw_sources = hardware.get("sources")
     if not isinstance(raw_sources, list):
         return []
@@ -260,64 +234,16 @@ def _parse_canonical_source_rows(hardware: dict[str, Any]) -> list[dict[str, Any
 
 
 def _parse_canonical_endpoint_rows(hardware: dict[str, Any]) -> list[dict[str, Any]]:
-    """Parse canonical endpoint rows from explicit and endpoint-capable sections."""
+    """Parse canonical endpoint rows from explicit and endpoint-capable sections.  (Flow PC-007)"""
     rows, _ = _normalized_endpoint_inventory(hardware)
     return rows
-
-
-def _normalize_splitter_branch(
-    branch: dict[str, Any],
-    *,
-    fallback_id: str,
-) -> dict[str, Any]:
-    """Normalize a branch payload on splitter-like elements.
-
-    This helper preserves legacy/canonical branch spellings for migration and
-    validation consumers.
-    """
-    entry = dict(branch)
-    entry["id"] = (
-        _clean_identifier(entry.get("id") or entry.get("label") or entry.get("name"))
-        or fallback_id
-    )
-
-    target_ids = (
-        entry.get("target_ids")
-        or entry.get("targets")
-        or entry.get("terminal_ids")
-        or entry.get("endpoint_ids")
-        or entry.get("endpoint_id")
-        or entry.get("target")
-        or entry.get("endpoint")
-    )
-    entry["target_ids"] = [
-        item
-        for item in (_clean_identifier(value) for value in _as_list(target_ids))
-        if item
-    ]
-
-    component = (
-        entry.get("component")
-        if isinstance(entry.get("component"), dict)
-        else entry.get("emission_filter")
-    )
-    if isinstance(component, dict):
-        entry["component"] = dict(component)
-    elif isinstance(entry.get("components"), list):
-        entry["components"] = [
-            dict(item)
-            for item in entry.get("components")
-            if isinstance(item, dict)
-        ]
-
-    return entry
 
 
 _AUTHORED_ROUTE_TAG_KEYS = ("modalities", "path", "paths", "route", "routes")
 
 
 def _drop_authored_route_tags(entry: dict[str, Any]) -> None:
-    """Route membership comes from light_paths alone.
+    """Route membership comes from light_paths alone.  (Flow PC-008)
 
     Older records also tagged sources, elements and endpoints with the routes
     they belong to, under five spellings. Those tags can disagree with the
@@ -329,7 +255,7 @@ def _drop_authored_route_tags(entry: dict[str, Any]) -> None:
 
 
 def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
-    """Infer an optical path element stage role from authored fields."""
+    """Infer an optical path element stage role from authored fields.  (Flow PC-009)"""
     stage_role = _clean_string(entry.get("stage_role")).lower()
     if stage_role:
         return stage_role
@@ -360,7 +286,7 @@ def _stage_role_from_element(entry: dict[str, Any]) -> str | None:
 
 
 def _normalize_canonical_optical_path_elements(raw_elements: Any) -> list[dict[str, Any]]:
-    """Normalize canonical hardware.optical_path_elements[] rows."""
+    """Normalize canonical hardware.optical_path_elements[] rows.  (Flow PC-010)"""
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
 
@@ -402,7 +328,7 @@ def _normalize_canonical_optical_path_elements(raw_elements: Any) -> list[dict[s
 def _parse_canonical_optical_path_elements(
     hardware: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Parse canonical hardware.optical_path_elements[]."""
+    """Parse canonical hardware.optical_path_elements[].  (Flow PC-011)"""
     raw_elements = hardware.get("optical_path_elements")
     if not isinstance(raw_elements, list):
         return []
@@ -419,7 +345,7 @@ def _canonicalize_sequence_item(
     sequence_key: str,
     allow_branches: bool = True,
 ) -> dict[str, Any] | None:
-    """Canonicalize one route sequence item.
+    """Canonicalize one route sequence item.  (Flow PC-012)
 
     Sequence items must declare exactly one topology reference:
     - source_id
@@ -543,7 +469,7 @@ def _canonicalize_sequence_item(
 
 
 def _objective_summaries(hardware: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Index hardware.objectives[] by their authored id (kept exactly as written)."""
+    """Index hardware.objectives[] by their authored id (kept exactly as written).  (Flow PC-013)"""
     summaries: dict[str, dict[str, Any]] = {}
     for objective in _as_list(hardware.get("objectives")):
         if not isinstance(objective, dict):
@@ -558,7 +484,7 @@ def _parse_route_sample(
     raw_sample: Any,
     objectives: dict[str, dict[str, Any]],
 ) -> dict[str, Any] | None:
-    """Parse light_paths[].sample: the sample and the objectives the light passes.
+    """Parse light_paths[].sample: the sample and the objectives the light passes.  (Flow PC-014)
 
     The sample sits between illumination_sequence and detection_sequence. The
     block lists no objectives: a route with a sample block passes every installed
@@ -582,7 +508,7 @@ def _parse_canonical_light_paths(
     endpoints: list[dict[str, Any]],
     objectives: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Parse explicit canonical light_paths[]."""
+    """Parse explicit canonical light_paths[].  (Flow PC-015)"""
     routes: list[dict[str, Any]] = []
     seen_route_ids: set[str] = set()
 
@@ -688,12 +614,13 @@ def _apply_route_modalities_from_sequences(
     endpoints: list[dict[str, Any]],
     light_paths: list[dict[str, Any]],
 ) -> None:
-    """Back-fill row modalities from explicit light-path sequence membership."""
+    """Back-fill row modalities from explicit light-path sequence membership.  (Flow PC-016)"""
     source_by_id = {entry.get("id"): entry for entry in sources}
     element_by_id = {entry.get("id"): entry for entry in elements}
     endpoint_by_id = {entry.get("id"): entry for entry in endpoints}
 
     def apply_to_ref(ref_key: str, ref_id: str, route_id: str) -> None:
+        """(Flow PC-017)"""
         if ref_key == "source_id":
             row = source_by_id.get(ref_id)
         elif ref_key == "optical_path_element_id":
@@ -709,6 +636,7 @@ def _apply_route_modalities_from_sequences(
             row["routes"] = routes + [route_id]
 
     def walk_sequence(sequence: list[dict[str, Any]], route_id: str) -> None:
+        """(Flow PC-018)"""
         for item in sequence:
             if not isinstance(item, dict):
                 continue
@@ -739,7 +667,7 @@ def _canonical_light_path_model(
     endpoints: list[dict[str, Any]],
     light_paths: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Build the canonical v2 light-path model."""
+    """Build the canonical v2 light-path model.  (Flow PC-019)"""
     _apply_route_modalities_from_sequences(
         sources=sources,
         elements=optical_path_elements,
@@ -756,7 +684,7 @@ def _canonical_light_path_model(
 
 
 def _has_canonical_light_path_input(instrument_dict: dict[str, Any]) -> bool:
-    """Return True when canonical v2 authoring is present enough to trust.
+    """Return True when canonical v2 authoring is present enough to trust.  (Flow PC-020)
 
     Canonical hardware-only payloads, for example stage fixtures without authored
     light_paths yet, should still parse canonically instead of falling back to
@@ -803,7 +731,7 @@ def _has_canonical_light_path_input(instrument_dict: dict[str, Any]) -> bool:
 def parse_canonical_light_path_model(
     instrument_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    """Parse the explicit canonical v2 authoring contract only.
+    """Parse the explicit canonical v2 authoring contract only.  (Flow PC-021)
 
     This parser consumes:
     - hardware.sources[]
@@ -859,7 +787,7 @@ def parse_canonical_light_path_model(
 def canonicalize_light_path_model(
     instrument_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    """Return canonical v2 light-path data for downstream consumers.
+    """Return canonical v2 light-path data for downstream consumers.  (Flow PC-022)
 
     Canonical v2 input is structurally primary. Legacy support is retained only
     via the explicit import adapter and is imported lazily to avoid circular
@@ -878,7 +806,7 @@ def canonicalize_light_path_model(
 def canonicalize_light_path_model_strict(
     instrument_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    """Production strict canonicalizer.
+    """Production strict canonicalizer.  (Flow PC-023)
 
     Only explicit canonical v2 topology is accepted. Legacy topology is for
     migration/audit compatibility tooling only.
@@ -894,7 +822,7 @@ def canonicalize_light_path_model_strict(
 def parse_strict_canonical_light_path_model(
     instrument_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    """Strict production parser entry point.
+    """Strict production parser entry point.  (Flow PC-024)
 
     This is the authoritative parser for production DTO/export flows. It rejects
     legacy-only topology and does not invoke legacy import adapters.
@@ -909,14 +837,12 @@ __all__ = [
 
     # Endpoint/canonical normalization helpers used by legacy adapter and tests.
     "_collect_splitters",
-    "_collect_endpoint_rows",
     "_endpoint_capable_row_id",
     "_normalize_endpoint_capable_row",
     "_normalized_endpoint_inventory",
     "_normalize_canonical_source_rows",
     "_parse_canonical_source_rows",
     "_parse_canonical_endpoint_rows",
-    "_normalize_splitter_branch",
     "_stage_role_from_element",
     "_normalize_canonical_optical_path_elements",
     "_parse_canonical_optical_path_elements",

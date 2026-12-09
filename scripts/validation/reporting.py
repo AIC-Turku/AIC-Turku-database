@@ -11,6 +11,7 @@ from scripts.validation.model import ValidationIssue
 
 
 def print_validation_report(issues: list[ValidationIssue], *, report_name: str = "failures") -> None:
+    """(Flow VRP-001)"""
     if not issues:
         return
 
@@ -22,6 +23,7 @@ def print_validation_report(issues: list[ValidationIssue], *, report_name: str =
 
 
 def main() -> int:
+    """(Flow VRP-002)"""
     instrument_ids, issues, warnings = validate_instrument_ledgers()
     event_report = validate_event_ledgers(instrument_ids=instrument_ids)
     issues.extend(event_report.errors)

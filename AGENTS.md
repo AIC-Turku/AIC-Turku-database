@@ -93,6 +93,21 @@ size rules over `scripts/`. The findings that already exist are listed in
 `tools/gates/` holds unchanged copies of MorphoBricks-Spec's scanners; never edit
 them here.
 
+## Data-Flow Map
+
+`docs/dataflow_map.md` lists every function of `scripts/` and of the browser
+scripts, the code that reads it, and the consumer it ends at (pages, virtual
+microscope, Methods generator, LLM file, audit PDFs, or a CI/README command).
+Each function carries a Flow ID: `(Flow RG-012)` at the end of its docstring's
+first line in Python, `// Flow VMA-012` on the line above it in JavaScript.
+
+- after adding functions, run `python -m scripts.dataflow_map --assign-ids`, then
+  `python -m scripts.dataflow_map`, and commit both; CI runs `--check`;
+- a function listed under *Dead ends* is used by nothing that ships: delete it,
+  or wire it to its consumer; do not keep code only its tests read;
+- a new file needs a Flow ID prefix in `scripts/dataflow/ids.py`, and a new
+  command or page script an entry in `scripts/dataflow/graph.py`.
+
 The document ends with a drift report: fields the ledgers author that no schema
 rule covers, and rules no record uses. Neither is automatically a defect, but a
 change that adds to either list should say why.

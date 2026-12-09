@@ -122,7 +122,7 @@ class DashboardBuilderOpticalPathTests(unittest.TestCase):
 
     def test_optical_path_element_card_includes_positions(self) -> None:
         """Integration test: optical path element DTO must include position spec_lines."""
-        from scripts.dashboard.optical_path_view import build_optical_path_dto
+        from scripts.dashboard.optical_path_view import build_optical_path_view_dto
 
         lightpath_dto = {
             "optical_path_elements": [
@@ -138,7 +138,7 @@ class DashboardBuilderOpticalPathTests(unittest.TestCase):
                 }
             ]
         }
-        dto = build_optical_path_dto(lightpath_dto)
+        dto = build_optical_path_view_dto(lightpath_dto)
         sections = dto.get("sections", [])
         opt_el_sections = [s for s in sections if s.get("id") == "optical_path_elements"]
         self.assertEqual(len(opt_el_sections), 1)

@@ -23,6 +23,7 @@ MAX_URLS = 10_000
 
 
 def load_sitemap_urls(sitemap_path: Path, site_url: str) -> list[str]:
+    """(Flow SN-001)"""
     root = ET.parse(sitemap_path).getroot()
     urls = []
     sitemap_ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -39,6 +40,7 @@ def load_sitemap_urls(sitemap_path: Path, site_url: str) -> list[str]:
 
 
 def build_payload(site_url: str, key: str, key_file_name: str, urls: list[str]) -> dict:
+    """(Flow SN-002)"""
     key_location = urljoin(site_url, key_file_name)
     return {
         "host": urlsplit(site_url).netloc,
@@ -49,6 +51,7 @@ def build_payload(site_url: str, key: str, key_file_name: str, urls: list[str]) 
 
 
 def submit(payload: dict) -> int:
+    """(Flow SN-003)"""
     request = urllib.request.Request(
         ENDPOINT,
         data=json.dumps(payload).encode("utf-8"),
@@ -71,6 +74,7 @@ def submit(payload: dict) -> int:
 
 
 def main() -> None:
+    """(Flow SN-004)"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--mkdocs", type=Path, default=Path("mkdocs.yml"))
     parser.add_argument("--sitemap", type=Path, default=Path("site/sitemap.xml"))

@@ -23,6 +23,7 @@ from scripts.validation.vocabulary import Vocabulary
 
 @dataclass
 class AutofixSpec:
+    """(Flow AY-001)"""
     target_dir: Path
     vocabulary: Vocabulary
     rules: list[tuple[str, str]]
@@ -30,18 +31,22 @@ class AutofixSpec:
 
 
 def get_base_path() -> Path:
+    """(Flow AY-002)"""
     return Path.cwd().resolve()
 
 
 def _rule_pairs_from_instrument(policy: InstrumentPolicy) -> list[tuple[str, str]]:
+    """(Flow AY-003)"""
     return [(rule.path, rule.vocab) for rule in policy.rules if isinstance(rule, PolicyRule) and isinstance(rule.vocab, str) and rule.vocab]
 
 
 def _rule_pairs_from_event(policy: EventPolicy) -> list[tuple[str, str]]:
+    """(Flow AY-004)"""
     return [(rule['path'], rule['vocab']) for rule in policy.field_rules if isinstance(rule.get('path'), str) and isinstance(rule.get('vocab'), str)]
 
 
 def build_specs(base: Path) -> list[AutofixSpec]:
+    """(Flow AY-005)"""
     instrument_policy, instrument_error = _load_instrument_policy(base / 'schema' / 'instrument_policy.yaml')
     if instrument_error is not None or instrument_policy is None:
         raise RuntimeError(instrument_error or 'Could not load instrument policy.')
@@ -55,6 +60,7 @@ def build_specs(base: Path) -> list[AutofixSpec]:
 
 
 def _canonical_value(value: Any, vocab_name: str, vocabulary: Vocabulary) -> Any:
+    """(Flow AY-006)"""
     if isinstance(value, list):
         return [vocabulary.resolve_canonical(vocab_name, item) or item if isinstance(item, str) else item for item in value]
     if isinstance(value, str):
@@ -63,6 +69,7 @@ def _canonical_value(value: Any, vocab_name: str, vocabulary: Vocabulary) -> Any
 
 
 def _parse_concrete_path(path: str) -> list[tuple[str, int | None]]:
+    """(Flow AY-007)"""
     tokens: list[tuple[str, int | None]] = []
     for segment in path.split('.'):
         match = re.fullmatch(r'([^\[]+)(?:\[(\d+)\])?', segment)
@@ -73,6 +80,7 @@ def _parse_concrete_path(path: str) -> list[tuple[str, int | None]]:
 
 
 def _set_concrete_path(data: Any, path: str, value: Any) -> None:
+    """(Flow AY-008)"""
     current = data
     tokens = _parse_concrete_path(path)
     for key, index in tokens[:-1]:
@@ -87,6 +95,7 @@ def _set_concrete_path(data: Any, path: str, value: Any) -> None:
 
 
 def _canonicalize_rule_values(data: dict[str, Any], rules: list[tuple[str, str]], vocabulary: Vocabulary) -> int:
+    """(Flow AY-009)"""
     replacements = 0
     for path, vocab_name in rules:
         for node in _resolve_path_nodes(data, path):
@@ -98,6 +107,7 @@ def _canonicalize_rule_values(data: dict[str, Any], rules: list[tuple[str, str]]
 
 
 def _apply_declared_legacy_migrations(data: dict[str, Any], legacy_rules: list[dict[str, Any]]) -> int:
+    """(Flow AY-010)"""
     replacements = 0
     for rule in legacy_rules:
         source = rule.get('path')
@@ -113,6 +123,7 @@ def _apply_declared_legacy_migrations(data: dict[str, Any], legacy_rules: list[d
 
 
 def autofix_file(filepath: Path, spec: AutofixSpec, *, write_changes: bool) -> tuple[bool, int]:
+    """(Flow AY-011)"""
     _, strict_error = _load_yaml(filepath, reject_duplicate_keys=True)
     if strict_error is not None:
         raise RuntimeError(f'{filepath}: {strict_error}')
@@ -132,6 +143,7 @@ def autofix_file(filepath: Path, spec: AutofixSpec, *, write_changes: bool) -> t
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """(Flow AY-012)"""
     parser = argparse.ArgumentParser(description='Conservative vocabulary autofixer')
     parser.add_argument('--write', action='store_true', help='Apply rewrite-safe lexical synonyms and policy-declared migrations.')
     parser.add_argument('--check', action='store_true', help='Explicit spelling for the default read-only mode.')
@@ -142,6 +154,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _validate_repository_after_write() -> None:
+    """(Flow AY-013)"""
     instrument_ids, instrument_errors, _ = validate_instrument_ledgers()
     event_report = validate_event_ledgers(instrument_ids=instrument_ids)
     errors = [*instrument_errors, *event_report.errors]
@@ -155,6 +168,7 @@ def _validate_repository_after_write() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """(Flow AY-014)"""
     args = parse_args(argv)
     base = get_base_path()
     changed_files: list[Path] = []

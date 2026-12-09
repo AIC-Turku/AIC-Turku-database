@@ -8,13 +8,13 @@ from scripts.validation.model import VocabularyTerm
 
 
 class VocabularyDefinitionError(ValueError):
-    """Raised when controlled-vocabulary definitions are ambiguous or malformed."""
+    """Raised when controlled-vocabulary definitions are ambiguous or malformed.  (Flow VOC-001)"""
 
 
 
 
 def merge_vocab_registries(*registries: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Merge registry mappings without allowing silent namespace redefinition."""
+    """Merge registry mappings without allowing silent namespace redefinition.  (Flow VOC-002)"""
     merged: dict[str, dict[str, Any]] = {}
     for registry in registries:
         if not isinstance(registry, dict):
@@ -47,13 +47,14 @@ def merge_vocab_registries(*registries: dict[str, dict[str, Any]]) -> dict[str, 
     return merged
 
 class Vocabulary:
-    """Load and resolve controlled vocabularies with strict ambiguity checks."""
+    """Load and resolve controlled vocabularies with strict ambiguity checks.  (Flow VOC-003)"""
 
     def __init__(
         self,
         vocab_dir: Path = Path("vocab"),
         vocab_registry: dict[str, dict[str, Any]] | None = None,
     ) -> None:
+        """(Flow VOC-004)"""
         self.vocab_dir = Path(vocab_dir)
         self.repo_root = self.vocab_dir.parent if self.vocab_dir.name == "vocab" else Path.cwd()
         self.vocab_registry = vocab_registry
@@ -66,10 +67,12 @@ class Vocabulary:
 
     @staticmethod
     def _normalize(value: str) -> str:
+        """(Flow VOC-005)"""
         return value.strip()
 
     @staticmethod
     def _load_vocab_file(path: Path) -> dict[str, Any]:
+        """(Flow VOC-006)"""
         payload, load_error = _load_yaml(path, reject_duplicate_keys=True)
         if load_error is not None:
             raise VocabularyDefinitionError(
@@ -80,12 +83,14 @@ class Vocabulary:
         return payload
 
     def _resolve_vocab_path(self, raw_path: str) -> Path:
+        """(Flow VOC-007)"""
         path = Path(raw_path.strip())
         if path.is_absolute():
             return path
         return self.repo_root / path
 
     def _register_terms(self, vocab_name: str, raw_terms: list[Any], *, source: str) -> None:
+        """(Flow VOC-008)"""
         terms: dict[str, VocabularyTerm] = {}
         valid_ids: set[str] = set()
         synonym_lookup: dict[str, str] = {}
@@ -199,6 +204,7 @@ class Vocabulary:
         self.classifications_by_vocab[vocab_name] = classification_lookup
 
     def _load_all(self) -> None:
+        """(Flow VOC-009)"""
         if self.vocab_registry is not None:
             vocab_items: list[tuple[str, Path]] = []
             for vocab_name, vocab_spec in self.vocab_registry.items():
@@ -242,7 +248,9 @@ class Vocabulary:
         self._validate_semantic_references()
 
     def _validate_semantic_references(self) -> None:
+        """(Flow VOC-010)"""
         def require(vocab_name: str, term_id: Any, *, context: str) -> None:
+            """(Flow VOC-011)"""
             if vocab_name not in self.valid_ids_by_vocab:
                 return
             if not isinstance(term_id, str) or term_id not in self.valid_ids_by_vocab[vocab_name]:
@@ -293,6 +301,7 @@ class Vocabulary:
                     require(target, value, context=f"modules.{module_id}.tags.provides_capability.{axis}")
 
     def check(self, vocab_name: str, value: Any) -> tuple[bool, str | None]:
+        """(Flow VOC-012)"""
         if not isinstance(value, str):
             return False, None
         cleaned = self._normalize(value)
@@ -309,6 +318,7 @@ class Vocabulary:
         return (False, canonical) if canonical is not None else (False, None)
 
     def resolve_canonical(self, vocab_name: str, value: Any) -> str | None:
+        """(Flow VOC-013)"""
         if not isinstance(value, str):
             return None
         cleaned = self._normalize(value)
@@ -323,7 +333,7 @@ class Vocabulary:
 
 
     def classify_canonical(self, vocab_name: str, value: Any) -> str | None:
-        """Return a category match without authorizing automatic rewriting."""
+        """Return a category match without authorizing automatic rewriting.  (Flow VOC-014)"""
         if not isinstance(value, str):
             return None
         resolved = self.resolve_canonical(vocab_name, value)
@@ -336,6 +346,7 @@ class Vocabulary:
 
 
     def requires_canonical_ids(self, vocab_name: str) -> bool:
+        """(Flow VOC-015)"""
         spec = self.registry_spec_by_vocab.get(vocab_name, {})
         if spec.get("canonical_ids_only") is True:
             return True
@@ -343,6 +354,7 @@ class Vocabulary:
         return isinstance(marker, str) and "canonical" in marker.casefold()
 
     def get_term(self, vocab_name: str, canonical_id: str) -> VocabularyTerm | None:
+        """(Flow VOC-016)"""
         return self.terms_by_vocab.get(vocab_name, {}).get(canonical_id)
 
 
@@ -354,7 +366,7 @@ REPOSITORY_POLICY_PATHS: tuple[str, ...] = (
 
 
 def build_repository_vocabulary(repo_root: Path) -> Vocabulary:
-    """Build the authoritative repository vocabulary from all sources and policies."""
+    """Build the authoritative repository vocabulary from all sources and policies.  (Flow VOC-017)"""
     repo_root = Path(repo_root).resolve()
     vocab_dir = repo_root / "vocab"
     combined_registry: dict[str, dict[str, Any]] = {

@@ -8,6 +8,7 @@ from scripts.lightpath.legacy_import import migrate_instrument_to_light_path_v2
 
 
 def migrate_file(path: Path) -> bool:
+    """(Flow ML-001)"""
     payload = yaml.safe_load(path.read_text(encoding='utf-8'))
     if not isinstance(payload, dict):
         return False
@@ -17,6 +18,7 @@ def migrate_file(path: Path) -> bool:
 
 
 def main() -> int:
+    """(Flow ML-002)"""
     parser = argparse.ArgumentParser(description='Migrate instrument YAML files to the canonical light_paths v2 schema.')
     parser.add_argument('paths', nargs='*', help='Files or directories to migrate. Defaults to instruments/.')
     args = parser.parse_args()

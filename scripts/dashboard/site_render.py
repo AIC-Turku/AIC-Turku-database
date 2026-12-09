@@ -82,7 +82,6 @@ from scripts.dashboard.qc_metrics import (
     build_qc_metric_view,
     metric_display_lookup,
     metric_name_lookup,
-    metric_raw_lookup,
 )
 from scripts.dashboard.vm_export import vm_page_payload
 
@@ -112,7 +111,7 @@ METRIC_NAMES: dict[str, str] = {
 
 
 def json_script_data(payload: Any) -> str:
-    """Serialize data safely for embedding inside a script[type=application/json]."""
+    """Serialize data safely for embedding inside a script[type=application/json].  (Flow SR-001)"""
     return (
         json.dumps(payload, ensure_ascii=False)
         .replace("<", "\\u003c")
@@ -124,7 +123,7 @@ def json_script_data(payload: Any) -> str:
 
 
 def _build_llm_inventory_record_from_build_input(instrument: dict[str, Any]) -> dict[str, Any]:
-    """Build LLM inventory record from full build input, preserving canonical context."""
+    """Build LLM inventory record from full build input, preserving canonical context.  (Flow SR-002)"""
     if not isinstance(instrument, dict):
         return {}
 
@@ -153,7 +152,7 @@ def build_nav(
     instruments: list[dict[str, Any]],
     retired_instruments: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Build MkDocs navigation for active and retired instruments."""
+    """Build MkDocs navigation for active and retired instruments.  (Flow SR-003)"""
     microscopes = [
         {inst["display_name"]: f"instruments/{inst['id']}/index.md"}
         for inst in instruments
@@ -195,7 +194,7 @@ _RECORD_TYPE_LABELS = {
 
 
 def _readable_free_text(value: Any) -> str:
-    """Present an authored free-text value without inventing vocabulary.
+    """Present an authored free-text value without inventing vocabulary.  (Flow SR-004)
 
     QC `reason` is free text under `schema/QC_policy.yaml`, so there is no label
     to resolve. Underscores are separated for reading; the words themselves are
@@ -219,7 +218,7 @@ def build_event_display(
     event_date: str,
     instrument_display_name: str,
 ) -> dict[str, str]:
-    """Human-facing labels for an event page.
+    """Human-facing labels for an event page.  (Flow SR-005)
 
     Event pages are a public destination from instrument history, so they must
     not present file stems, snake_case ledger values, or instrument IDs as if
@@ -239,6 +238,7 @@ def build_event_display(
         reason_label = _readable_free_text(raw_reason)
 
     def vocab_display(vocab_name: str, raw: Any) -> str:
+        """(Flow SR-006)"""
         if not isinstance(raw, str) or not raw.strip():
             return ""
         canonical = vocabulary.resolve_canonical(vocab_name, raw)
@@ -260,23 +260,8 @@ def build_event_display(
     }
 
 
-def _metric_lookup(metric_entries: Any) -> dict[str, Any]:
-    output: dict[str, Any] = {}
-    if not isinstance(metric_entries, list):
-        return output
-
-    for item in metric_entries:
-        if not isinstance(item, dict):
-            continue
-        metric_id = item.get("metric_id")
-        value = item.get("value")
-        if isinstance(metric_id, str):
-            output[metric_id] = value
-
-    return output
-
-
 def _build_all_charts_data(qc_logs: list[dict[str, Any]]) -> str:
+    """(Flow SR-007)"""
     dated_metrics: list[tuple[str, dict[str, dict[str, Any]]]] = []
     units_by_metric: dict[str, set[str]] = {}
 
@@ -327,12 +312,13 @@ def _build_all_charts_data(qc_logs: list[dict[str, Any]]) -> str:
 
 
 def _markdown_table_cell(value: Any) -> str:
+    """(Flow SR-008)"""
     text = str(value or "").replace("\n", " ").strip()
     return text.replace("\\", "\\\\").replace("|", "\\|")
 
 
 def build_vocabulary_dictionary_markdown(vocabulary: Vocabulary) -> str:
-    """Render canonical sources once, grouped by authoring task."""
+    """Render canonical sources once, grouped by authoring task.  (Flow SR-009)"""
     lines = [
         "---", "title: Vocabulary dictionary", "description: Controlled terminology used in this instrument database.", "---", "",
         "# 📖 Vocabulary dictionary\n",
@@ -378,6 +364,7 @@ def build_vocabulary_dictionary_markdown(vocabulary: Vocabulary) -> str:
         grouped.append(("Uncategorised (needs a group in site_render.py)", leftover))
 
     def slug(text: str) -> str:
+        """(Flow SR-010)"""
         return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
     # Jump index: every group and vocabulary, one line per group.
@@ -415,7 +402,7 @@ PUBLIC_IMAGE_MAX_DIMENSION = 1600
 
 
 def optimize_public_jpeg(path: Path) -> None:
-    """Create a web-sized JPEG in place without altering the source asset."""
+    """Create a web-sized JPEG in place without altering the source asset.  (Flow SR-011)"""
     with Image.open(path) as source:
         image = ImageOps.exif_transpose(source).convert("RGB")
         image.thumbnail(
@@ -436,7 +423,7 @@ _HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _build_theme_colors(branding: dict[str, Any]) -> dict[str, str]:
-    """Facility colours from `branding.colors`; absent keys fall back to the CSS defaults.
+    """Facility colours from `branding.colors`; absent keys fall back to the CSS defaults.  (Flow SR-012)
 
     Only six-digit hex values are accepted, because the values are written into a
     stylesheet. An invalid value is an error, not something to skip silently.
@@ -457,7 +444,7 @@ def _build_theme_colors(branding: dict[str, Any]) -> dict[str, str]:
 
 
 def _build_parent_site_extra(facility: dict[str, Any]) -> dict[str, Any]:
-    """Expose the authoritative parent site to templates, from facility.yaml.
+    """Expose the authoritative parent site to templates, from facility.yaml.  (Flow SR-013)
 
     Nothing is invented: with no `organization_url` there is no link bar.
     """
@@ -469,7 +456,7 @@ def _build_parent_site_extra(facility: dict[str, Any]) -> dict[str, Any]:
 
 
 def _build_copyright(facility: dict[str, Any], site_url: str) -> str:
-    """Footer line: licence summary plus a link back to the parent site."""
+    """Footer line: licence summary plus a link back to the parent site.  (Flow SR-014)"""
     parts = [
         "Code: MIT",
         "Images: copyrighted; see rights",
@@ -488,7 +475,7 @@ def build_mkdocs_config(
     instruments: list[dict[str, Any]],
     retired_instruments: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Build mkdocs.yml content."""
+    """Build mkdocs.yml content.  (Flow SR-015)"""
     site_url = os.getenv("MKDOCS_SITE_URL", str(facility.get("public_site_url", "")))
     theme_colors = _build_theme_colors(branding)
 
@@ -561,7 +548,7 @@ def build_mkdocs_config(
 
 
 def route_family_coverage(vocabulary: Vocabulary) -> dict[str, Any]:
-    """Export the authored route-family -> imaging-mode mapping for planners.
+    """Export the authored route-family -> imaging-mode mapping for planners.  (Flow SR-016)
 
     `vocab/optical_routes.yaml` records which imaging modes each route family
     covers, so a `tirf` capability on a `widefield_fluorescence` route is an
@@ -586,6 +573,7 @@ def route_family_coverage(vocabulary: Vocabulary) -> dict[str, Any]:
 
 
 def _build_vocabulary(repo_root: Path) -> Vocabulary:
+    """(Flow SR-017)"""
     return build_repository_vocabulary(repo_root)
 
 
@@ -594,7 +582,7 @@ def _annotate_display_labels(
     retired_instruments: list[dict[str, Any]],
     vocabulary: Vocabulary,
 ) -> None:
-    """Attach display labels used by templates to loaded instrument records."""
+    """Attach display labels used by templates to loaded instrument records.  (Flow SR-018)"""
     for inst in [*instruments, *retired_instruments]:
         inst["modalities_display"] = [
             vocab_label(vocabulary, "modalities", modality_id)
@@ -627,7 +615,7 @@ def render_site(
     allowed_record_types: tuple[str, ...],
     repo_root: Path | None = None,
 ) -> int:
-    """Render the complete dashboard site and return a process-style exit code."""
+    """Render the complete dashboard site and return a process-style exit code.  (Flow SR-019)"""
     repo_root = repo_root or Path.cwd()
     facility_cfg = load_facility_config(repo_root)
     facility = facility_cfg.get("facility", {}) if isinstance(facility_cfg.get("facility"), dict) else {}
@@ -1250,6 +1238,5 @@ __all__ = [
     "build_mkdocs_config",
     "route_family_coverage",
     "render_site",
-    "_metric_lookup",
     "_build_all_charts_data",
 ]

@@ -25,12 +25,12 @@ from scripts.display_labels import resolve_endpoint_type_label, resolve_vocab_la
 from scripts.validate import Vocabulary
 
 def vocab_label(vocabulary: Vocabulary, vocab_name: str, term_id: str) -> str:
-    """Resolve a vocabulary label through the central diagnostic boundary."""
+    """Resolve a vocabulary label through the central diagnostic boundary.  (Flow IV-001)"""
     return resolve_vocab_label(vocabulary, vocab_name, term_id)
 
 
 def normalize_optional_bool(value: Any) -> bool | None:
-    """Normalize YAML-style booleans while preserving missing values as None."""
+    """Normalize YAML-style booleans while preserving missing values as None.  (Flow IV-002)"""
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
@@ -43,6 +43,7 @@ def normalize_optional_bool(value: Any) -> bool | None:
 
 
 def _fmt_num(value: Any) -> str:
+    """(Flow IV-003)"""
     if value in (None, ""):
         return ""
     if isinstance(value, float) and value.is_integer():
@@ -51,6 +52,7 @@ def _fmt_num(value: Any) -> str:
 
 
 def _format_wavelength_label(value: Any) -> str:
+    """(Flow IV-004)"""
     wavelength = _fmt_num(value)
     if not wavelength:
         return ""
@@ -65,6 +67,7 @@ def _format_wavelength_label(value: Any) -> str:
 
 
 def _bool_display(value: Any) -> str:
+    """(Flow IV-005)"""
     if value is True:
         return "Yes"
     if value is False:
@@ -73,12 +76,14 @@ def _bool_display(value: Any) -> str:
 
 
 def clean_string_list(values: Any) -> list[str]:
+    """(Flow IV-006)"""
     if not isinstance(values, list):
         return []
     return [cleaned for item in values if (cleaned := clean_text(item))]
 
 
 def _component_reference(manufacturer: Any, model: Any, fallback: str) -> str:
+    """(Flow IV-007)"""
     manufacturer_text = _identity_value(manufacturer)
     model_text = _identity_value(model)
     if manufacturer_text and model_text:
@@ -100,7 +105,7 @@ def _quarep_specs_clause(
     extras: Iterable[str] | None = None,
     sentence: str = "",
 ) -> str:
-    """Build the QUAREP identifier clause from what the record actually holds.
+    """Build the QUAREP identifier clause from what the record actually holds.  (Flow IV-008)
 
     ``sentence`` is the prose the clause will be appended to. Repeating a
     manufacturer and model that the sentence already names produces the doubled
@@ -132,7 +137,7 @@ def _quarep_review_prompts(
     model: Any,
     product_code: Any,
 ) -> list[str]:
-    """Request the QUAREP identifiers a component does not have recorded."""
+    """Request the QUAREP identifiers a component does not have recorded.  (Flow IV-009)"""
     missing = [
         label
         for label, value in (
@@ -155,6 +160,7 @@ def _append_quarep_specs(
     *,
     extras: Iterable[str] | None = None,
 ) -> str:
+    """(Flow IV-010)"""
     base = clean_text(sentence).rstrip()
     if base.endswith('.'):
         base = base[:-1]
@@ -165,6 +171,7 @@ def _append_quarep_specs(
 
 
 def _vocab_display(vocabulary: Vocabulary, vocab_name: str, value: Any) -> str:
+    """(Flow IV-011)"""
     raw = clean_text(value)
     if not raw:
         return ""
@@ -181,7 +188,7 @@ _MODULE_CAPABILITY_VOCABS = {
 
 
 def _module_provides_capability(vocabulary: Vocabulary, module_id: str) -> dict[str, list[dict[str, str]]]:
-    """What technique a module implements, as the vocabulary already records it.
+    """What technique a module implements, as the vocabulary already records it.  (Flow IV-012)
 
     `vocab/modules.yaml` states that an Airyscan module provides `ism` and an
     easy3D STED module provides `sted`. The Methods generator needs exactly that
@@ -214,6 +221,7 @@ def _module_provides_capability(vocabulary: Vocabulary, module_id: str) -> dict[
 
 
 def _objective_display_label(vocabulary: Vocabulary, obj: dict[str, Any]) -> str:
+    """(Flow IV-013)"""
     model = clean_text(obj.get("model"))
     instance_name = clean_text(obj.get("name"))
     mag = _fmt_num(obj.get("magnification") or obj.get("mag"))
@@ -229,6 +237,7 @@ def _objective_display_label(vocabulary: Vocabulary, obj: dict[str, Any]) -> str
 
 
 def build_objective_dto(vocabulary: Vocabulary, obj: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-014)"""
     manufacturer = clean_text(obj.get("manufacturer"))
     model = clean_text(obj.get("model"))
     product_code = clean_text(obj.get("product_code"))
@@ -291,6 +300,7 @@ def build_objective_dto(vocabulary: Vocabulary, obj: dict[str, Any]) -> dict[str
 
 
 def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-015)"""
     manufacturer = clean_text(det.get("manufacturer"))
     model = clean_text(det.get("model"))
     product_code = clean_text(det.get("product_code"))
@@ -360,6 +370,7 @@ def build_detector_dto(vocabulary: Vocabulary, det: dict[str, Any]) -> dict[str,
 
 
 def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-016)"""
     raw_timing_mode = clean_text(src.get("timing_mode")).lower()
 
     normalized_role = clean_text(src.get("role")).lower()
@@ -451,6 +462,7 @@ def build_light_source_dto(vocabulary: Vocabulary, src: dict[str, Any]) -> dict[
 
 
 def build_optical_modulator_dto(vocabulary: Vocabulary, modulator: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-017)"""
     modulator_type = clean_text(modulator.get("type"))
     type_label = _vocab_display(vocabulary, "optical_modulator_types", modulator_type)
     supported_masks = [
@@ -494,6 +506,7 @@ def build_optical_modulator_dto(vocabulary: Vocabulary, modulator: dict[str, Any
 
 
 def build_illumination_logic_dto(vocabulary: Vocabulary, logic: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-018)"""
     method_id = clean_text(logic.get("method"))
     method_label = _vocab_display(vocabulary, "adaptive_illumination_methods", method_id)
     default_enabled = normalize_optional_bool(logic.get("default_enabled"))
@@ -519,6 +532,7 @@ def build_illumination_logic_dto(vocabulary: Vocabulary, logic: dict[str, Any]) 
 
 
 def build_scanner_dto(vocabulary: Vocabulary, scanner: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-019)"""
     scanner_type = _vocab_display(vocabulary, "scanner_types", scanner.get("type"))
     manufacturer = clean_text(scanner.get("manufacturer"))
     model = clean_text(scanner.get("model"))
@@ -592,6 +606,7 @@ def build_scanner_dto(vocabulary: Vocabulary, scanner: dict[str, Any]) -> dict[s
 
 
 def build_environment_dto(environment: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-020)"""
     clauses: list[str] = []
     spec_lines = _spec_lines(
         ("Temperature control", _bool_display(environment.get("temperature_control")) if environment.get("temperature_control") is not None else None),
@@ -623,6 +638,7 @@ def build_environment_dto(environment: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_stage_dto(vocabulary: Vocabulary, stage: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-021)"""
     stage_type = _vocab_display(vocabulary, "stage_types", stage.get("type"))
     manufacturer = clean_text(stage.get("manufacturer"))
     model = clean_text(stage.get("model"))
@@ -650,6 +666,7 @@ def build_stage_dto(vocabulary: Vocabulary, stage: dict[str, Any]) -> dict[str, 
 
 
 def build_magnification_changer_dto(changer: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-022)"""
     manufacturer = clean_text(changer.get("manufacturer"))
     model = clean_text(changer.get("model"))
     instance_name = clean_text(changer.get("name"))
@@ -682,6 +699,7 @@ def build_magnification_changer_dto(changer: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_software_dto(vocabulary: Vocabulary, software: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-023)"""
     role_label = _vocab_display(vocabulary, "software_roles", software.get("role"))
     name = clean_text(software.get("name"))
     version = clean_text(software.get("version"))
@@ -711,6 +729,7 @@ def build_software_dto(vocabulary: Vocabulary, software: dict[str, Any]) -> dict
 
 
 def build_hardware_dto(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_dto: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-024)"""
     canonical_hardware = ((inst.get("canonical") or {}).get("hardware") or {})
     scanner = canonical_hardware.get("scanner") or {}
     environment = canonical_hardware.get("environment") or {}
@@ -798,6 +817,7 @@ def build_hardware_dto(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_d
 
 
 def build_instrument_mega_dto(vocabulary: Vocabulary, inst: dict[str, Any], lightpath_dto: dict[str, Any]) -> dict[str, Any]:
+    """(Flow IV-025)"""
     canonical = inst.get("canonical") if isinstance(inst.get("canonical"), dict) else {}
     canonical_instrument = canonical.get("instrument") if isinstance(canonical.get("instrument"), dict) else {}
     canonical_software = canonical.get("software") if isinstance(canonical.get("software"), list) else []
@@ -916,6 +936,7 @@ def build_instrument_mega_dto(vocabulary: Vocabulary, inst: dict[str, Any], ligh
         # Compared without spacing or punctuation so "MSquared Aurora Airy Beam"
         # and "M Squared Aurora Airy Beam" are recognised as the same name.
         def _compact(value: str) -> str:
+            """(Flow IV-026)"""
             return re.sub(r"[^a-z0-9]+", "", value.lower())
 
         compact_name = _compact(display_name)
@@ -953,7 +974,7 @@ def build_instrument_mega_dto(vocabulary: Vocabulary, inst: dict[str, Any], ligh
     unresolved_optics: list[dict[str, str]] = []
 
     def _route_optics_quarep_recommendation(routes: list[dict[str, Any]]) -> tuple[bool, str]:
-        """Ask about the light path from what the record actually contains.
+        """Ask about the light path from what the record actually contains.  (Flow IV-027)
 
         The earlier version read only ``route_optical_facts``. Those collections are
         assembled from ``selected_or_selectable_*`` keys that no producer writes, so
@@ -982,6 +1003,7 @@ def build_instrument_mega_dto(vocabulary: Vocabulary, inst: dict[str, Any], ligh
             resolved: bool,
             inventory_id: str = "",
         ) -> None:
+            """(Flow IV-028)"""
             nonlocal saw_optical_component
             saw_optical_component = True
             scoped = f"{label} ({route_label} route)" if route_label else label

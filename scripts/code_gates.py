@@ -28,10 +28,11 @@ import scan  # noqa: E402
 
 
 def findings(sources: dict[str, str]) -> dict[str, int]:
-    """Return each finding's stable key and size for sources given as {relative path: text}."""
+    """Return each finding's stable key and size for sources given as {relative path: text}.  (Flow CG-001)"""
     found: dict[str, int] = {}
 
     def record(key: str, size: int) -> None:
+        """(Flow CG-002)"""
         found[key] = max(found.get(key, 0), size)
 
     units = [scan.Unit(name=path, text=text, module=path[:-3].replace("/", ".")) for path, text in sorted(sources.items())]
@@ -44,7 +45,7 @@ def findings(sources: dict[str, str]) -> dict[str, int]:
 
 
 def compare(current: dict[str, int], baseline: dict[str, int]) -> list[str]:
-    """Return one message per finding that is new or grew, or per baseline entry that can shrink."""
+    """Return one message per finding that is new or grew, or per baseline entry that can shrink.  (Flow CG-003)"""
     problems = []
     for key, size in sorted(current.items()):
         if key not in baseline:
@@ -58,11 +59,12 @@ def compare(current: dict[str, int], baseline: dict[str, int]) -> list[str]:
 
 
 def lowered(current: dict[str, int], baseline: dict[str, int]) -> dict[str, int]:
-    """Return the baseline lowered to the current code; it never gains or raises an entry."""
+    """Return the baseline lowered to the current code; it never gains or raises an entry.  (Flow CG-004)"""
     return {key: min(size, current[key]) for key, size in sorted(baseline.items()) if key in current}
 
 
 def _scanned_sources() -> dict[str, str]:
+    """(Flow CG-005)"""
     return {
         path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
         for path in sorted(SCANNED.rglob("*.py"))
@@ -71,6 +73,7 @@ def _scanned_sources() -> dict[str, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """(Flow CG-006)"""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--lower-baseline", action="store_true", help="drop fixed entries and lower shrunk ones")

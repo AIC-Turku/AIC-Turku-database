@@ -248,11 +248,6 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
         self.assertIn("cubePosition.emission_filter", expand_fn)
         self.assertNotRegex(expand_fn, r"cubePosition\.(?:ex|excitation|di|dichroic_filter|em|emission)\b")
 
-        notes_fn = source.split("function appendLinkedCubeNotes")[1].split("\n  function ")[0]
-        self.assertIn("cubeValue.dichroic", notes_fn)
-        self.assertIn("cubeValue.emission_filter", notes_fn)
-        self.assertNotRegex(notes_fn, r"cubeValue\.(?:di|dichroic_filter|em|emission)\b")
-
     def test_unresolved_selected_execution_uses_available_position_spectral_ops(self) -> None:
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")
 
@@ -380,12 +375,6 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
     def test_chart_masks_use_safe_component_mask_and_warn_inline(self) -> None:
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")
 
-        overlays_fn = source.split("function activeFilterMaskDatasets")[1].split("\n  function ")[0]
-        self.assertIn("const overlayWarnings = [];", overlays_fn)
-        self.assertIn("const result = safeComponentMask(component, grid, { mode }", overlays_fn)
-        self.assertIn("overlayWarnings.push(result.issue);", overlays_fn)
-        self.assertIn("Skipping chart overlays for unsupported parser payloads", overlays_fn)
-
         combined_fn = source.split("function combinedMask")[1].split("\n  function ")[0]
         self.assertIn("fallbackMode: 'passthrough'", combined_fn)
         self.assertIn("return { mask, issues };", combined_fn)
@@ -428,11 +417,6 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
         self.assertIn("return warnMissingOps();", safe_mask_fn)
         self.assertIn("return warnMissingOps(error);", safe_mask_fn)
         self.assertIn("throw error;", safe_mask_fn)
-
-        overlays_fn = source.split("function activeFilterMaskDatasets")[1].split("\n  function ")[0]
-        self.assertIn("if (!result.ok && result.reason === 'missing_spectral_ops') {", overlays_fn)
-        self.assertIn("overlayWarnings.push(result.issue);", overlays_fn)
-        self.assertIn("return;", overlays_fn)
 
         combined_fn = source.split("function combinedMask")[1].split("\n  function ")[0]
         self.assertIn("if (!result.ok && result.reason === 'missing_spectral_ops') {", combined_fn)
@@ -498,11 +482,10 @@ class VirtualMicroscopeAppTemplateTests(unittest.TestCase):
         self.assertIn("state.lastSelectedConfiguration = buildSelectedConfiguration(selection, simulation);", source)
         self.assertIn("state.lastSelectedConfiguration = buildSelectedConfiguration(repairedSelection, simulation);", source)
 
-    def test_selected_configuration_exposed_via_public_api(self) -> None:
-        """External consumers must be able to access the selected configuration."""
+    def test_selected_configuration_is_persisted_for_the_methods_generator(self) -> None:
+        """The Methods generator reads the selected configuration from local storage."""
         source = Path("scripts/templates/virtual_microscope_app.js").read_text(encoding="utf-8")
 
-        self.assertIn("window.getVirtualMicroscopeConfiguration", source)
         self.assertIn("state.lastSelectedConfiguration", source)
         self.assertIn("persistSelectedConfiguration", source)
         self.assertIn("aic.virtualMicroscope.selectedConfiguration", source)

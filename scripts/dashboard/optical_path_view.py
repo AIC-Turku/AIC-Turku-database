@@ -32,7 +32,7 @@ _MAX_READOUT_ACRONYM_LENGTH = 5
 
 
 def _readout_vocab_label(readout_id: str, vocabulary: Vocabulary | None) -> str:
-    """Return a display label for a measurement readout vocabulary term.
+    """Return a display label for a measurement readout vocabulary term.  (Flow OP-001)
 
     Uses the vocabulary when available; falls back to a human-readable
     derivation of the ID so the UI never shows a raw machine identifier.
@@ -51,7 +51,7 @@ def _readout_vocab_label(readout_id: str, vocabulary: Vocabulary | None) -> str:
 
 
 def _route_type_vocab_label(route_type_id: str, vocabulary: Vocabulary | None) -> str:
-    """Return a human-readable label for an optical route type / illumination mode.
+    """Return a human-readable label for an optical route type / illumination mode.  (Flow OP-002)
 
     Resolves against ``imaging_modes`` and ``contrast_methods`` vocab (both
     share IDs with optical route types) so the template never shows a raw
@@ -71,7 +71,7 @@ def _route_type_vocab_label(route_type_id: str, vocabulary: Vocabulary | None) -
 
 
 def _method_term_text(method_id: str, vocabulary: Vocabulary | None, read) -> str:
-    """First non-empty text `read(term)` gives for the method's imaging-mode or contrast term."""
+    """First non-empty text `read(term)` gives for the method's imaging-mode or contrast term.  (Flow OP-003)"""
     if not method_id or not vocabulary:
         return ""
     for vocab_name in ("imaging_modes", "contrast_methods"):
@@ -85,7 +85,7 @@ def _method_term_text(method_id: str, vocabulary: Vocabulary | None, read) -> st
 
 
 def _method_publication_phrase(method_id: str, vocabulary: Vocabulary | None) -> str:
-    """Return the noun phrase a Methods sentence uses for a method.
+    """Return the noun phrase a Methods sentence uses for a method.  (Flow OP-004)
 
     A vocabulary `label` is a picker label: "Confocal point scanning" reads as a
     column heading, and the generic "<label> imaging" frame turns it into
@@ -96,7 +96,7 @@ def _method_publication_phrase(method_id: str, vocabulary: Vocabulary | None) ->
 
 
 def _method_required_source_role(method_id: str, vocabulary: Vocabulary | None) -> str:
-    """The source role a technique cannot be performed without, as authored.
+    """The source role a technique cannot be performed without, as authored.  (Flow OP-005)
 
     `vocab/imaging_modes.yaml` records that STED and RESOLFT both need a beam
     whose role is `depletion`. The Methods page needs that in both directions - a
@@ -109,7 +109,7 @@ def _method_required_source_role(method_id: str, vocabulary: Vocabulary | None) 
 
 
 def _role_forms_imaging_channel(role_id: str, vocabulary: Vocabulary | None) -> bool:
-    """Whether a source in this role produces an image channel.
+    """Whether a source in this role produces an image channel.  (Flow OP-006)
 
     A depletion, activation or alignment beam does not, so an acquisition using
     one is not asked in what order its channels were acquired. Roles say this
@@ -125,6 +125,7 @@ def _role_forms_imaging_channel(role_id: str, vocabulary: Vocabulary | None) -> 
 
 
 def _human_list(items: list[str]) -> str:
+    """(Flow OP-007)"""
     cleaned = [clean_text(item) for item in items if clean_text(item)]
     if not cleaned:
         return ""
@@ -136,6 +137,7 @@ def _human_list(items: list[str]) -> str:
 
 
 def _spec_lines(*pairs: tuple[str, Any]) -> list[str]:
+    """(Flow OP-008)"""
     lines: list[str] = []
     for label, raw_value in pairs:
         if raw_value in (None, "", [], {}):
@@ -145,7 +147,7 @@ def _spec_lines(*pairs: tuple[str, Any]) -> list[str]:
 
 
 def _format_position_value(pos: dict[str, Any], vocabulary: Any = None) -> str:
-    """Format a single optical path element position into a compact display string."""
+    """Format a single optical path element position into a compact display string.  (Flow OP-009)"""
     name = clean_text(pos.get("name") or pos.get("display_label") or pos.get("label"))
     if not name:
         raw_component_type = clean_text(pos.get("component_type"))
@@ -182,7 +184,7 @@ def _format_position_value(pos: dict[str, Any], vocabulary: Any = None) -> str:
 
 
 def _optical_element_position_pairs(element: dict[str, Any], vocabulary: Any = None) -> list[tuple[str, str]]:
-    """Return (label, value) pairs for each named position of an optical path element."""
+    """Return (label, value) pairs for each named position of an optical path element.  (Flow OP-010)"""
     positions = element.get("positions")
     pairs: list[tuple[str, str]] = []
     if isinstance(positions, dict):
@@ -275,7 +277,7 @@ _MODEL_REQUIRED_CLASSES = {"endpoint", "camera_port"}
 
 
 def _identity_value(value: Any) -> str:
-    """Return an identity string, or "" when the value only marks it unresolved."""
+    """Return an identity string, or "" when the value only marks it unresolved.  (Flow OP-011)"""
     cleaned = clean_text(value)
     lowered = cleaned.lower()
     if lowered in _PLACEHOLDER_IDENTITY_VALUES:
@@ -286,7 +288,7 @@ def _identity_value(value: Any) -> str:
 
 
 def _authored_label_value(value: Any) -> str:
-    """Return an authored display label, or "" when it only restates "unknown".
+    """Return an authored display label, or "" when it only restates "unknown".  (Flow OP-012)
 
     ``display_label`` is the last fallback for a publication label. When the record
     authored it as ``Unknown Camera`` that fallback publishes the placeholder the
@@ -296,13 +298,14 @@ def _authored_label_value(value: Any) -> str:
 
 
 def _unresolved_identity_prompt(inventory_class: str) -> str:
+    """(Flow OP-013)"""
     return _UNRESOLVED_IDENTITY_PROMPTS.get(
         clean_text(inventory_class), _UNRESOLVED_IDENTITY_FALLBACK_PROMPT
     )
 
 
 def _number_text(value: Any) -> str:
-    """Render a recorded number without a trailing ``.0``; "" when not numeric."""
+    """Render a recorded number without a trailing ``.0``; "" when not numeric.  (Flow OP-014)"""
     if isinstance(value, bool) or value in (None, ""):
         return ""
     if isinstance(value, (int, float)):
@@ -316,7 +319,7 @@ def _number_text(value: Any) -> str:
 
 
 def _kind_phrase(kind_label: str) -> str:
-    """Lower-case a vocabulary kind label for mid-sentence use, keeping acronyms."""
+    """Lower-case a vocabulary kind label for mid-sentence use, keeping acronyms.  (Flow OP-015)"""
     if not kind_label:
         return ""
     return " ".join(
@@ -326,7 +329,7 @@ def _kind_phrase(kind_label: str) -> str:
 
 
 def _strip_leading_wavelength(model: str, wavelength: str) -> str:
-    """Drop a wavelength the label already states, keeping the rest of the model.
+    """Drop a wavelength the label already states, keeping the rest of the model.  (Flow OP-016)
 
     ``405 nm (Diode)`` becomes ``Diode`` so the rendered label reads
     ``405 nm laser (Diode)`` instead of repeating the line twice.
@@ -341,7 +344,7 @@ def _strip_leading_wavelength(model: str, wavelength: str) -> str:
 
 
 def _publication_inventory_label(item: dict[str, Any], vocabulary: Vocabulary | None) -> str:
-    """Build a manuscript-safe label for an inventory card.
+    """Build a manuscript-safe label for an inventory card.  (Flow OP-017)
 
     The canonical ``display_label`` concatenates the raw vocabulary ``kind`` id
     (``halogen_lamp``, ``white_light_laser``) because the light-path layer has no
@@ -383,7 +386,7 @@ def _inventory_method_facts(
     item: dict[str, Any],
     label: str,
 ) -> tuple[str, str, list[str]]:
-    """Publication sentence and review requests for a selected inventory card.
+    """Publication sentence and review requests for a selected inventory card.  (Flow OP-018)
 
     Every sentence describes only what selecting the card asserts: that this
     component was in the path the user used. Nothing about its function is
@@ -465,7 +468,7 @@ _POSITION_STAGE_ADJECTIVES = {
 
 
 def _looks_like_internal_id(value: str) -> str:
-    """True when a label is a slot identifier rather than a name a reader knows.
+    """True when a label is a slot identifier rather than a name a reader knows.  (Flow OP-019)
 
     ``EMP_BF`` and ``Pos_1`` identify a position in the record; printing them in a
     Methods section tells a reader nothing and exposes the repository's own keys.
@@ -501,7 +504,7 @@ _DIGIT_ARTICLES = {"8": "an"}
 
 
 def _indefinite_article(text: str) -> str:
-    """Return "a" or "an" for a generated label, by how the label is read aloud."""
+    """Return "a" or "an" for a generated label, by how the label is read aloud.  (Flow OP-020)"""
     cleaned = clean_text(text).lstrip("([")
     if not cleaned:
         return "a"
@@ -518,7 +521,7 @@ def _indefinite_article(text: str) -> str:
 
 
 def _publication_position_phrase(row: dict[str, Any]) -> str:
-    """Name a filter position the way a Methods section names it.
+    """Name a filter position the way a Methods section names it.  (Flow OP-021)
 
     A catalogue number identifies the part but not what it does, and the position
     name alone ("387/11", "GFP") is a facility shorthand. This states the optic,
@@ -558,7 +561,7 @@ def _publication_position_phrase(row: dict[str, Any]) -> str:
 
 
 def _band_text(band: Any) -> str:
-    """Render one recorded transmission band as ``525/25`` or ``525``."""
+    """Render one recorded transmission band as ``525/25`` or ``525``.  (Flow OP-022)"""
     if not isinstance(band, dict):
         return ""
     center = _number_text(band.get("center_nm"))
@@ -569,12 +572,13 @@ def _band_text(band: Any) -> str:
 
 
 def _bands_text(bands: Any) -> str:
+    """(Flow OP-023)"""
     rendered = [text for text in (_band_text(band) for band in (bands or [])) if text]
     return ", ".join(rendered)
 
 
 def _position_spec_phrase(position: dict[str, Any]) -> str:
-    """Summarise a filter position's recorded transmission in publication wording.
+    """Summarise a filter position's recorded transmission in publication wording.  (Flow OP-024)
 
     A catalogue number identifies a part; it does not tell a reader what the filter
     passes. The spectral model the repository already derives for the virtual
@@ -624,7 +628,7 @@ def _position_spec_phrase(position: dict[str, Any]) -> str:
 
 
 def _operation_band_text(operation: dict[str, Any]) -> str:
-    """Render one spectral operation as a transmission phrase, or "" when unrecorded."""
+    """Render one spectral operation as a transmission phrase, or "" when unrecorded.  (Flow OP-025)"""
     op = clean_text(operation.get("op")).lower()
     if op in {"bandpass", "multiband_bandpass"}:
         bands = operation.get("bands")
@@ -653,7 +657,7 @@ def _operation_band_text(operation: dict[str, Any]) -> str:
 
 
 def _position_type_noun(position: dict[str, Any], stage_role: str) -> str:
-    """Name the kind of optic a position is, in Methods wording."""
+    """Name the kind of optic a position is, in Methods wording.  (Flow OP-026)"""
     component_type = clean_text(position.get("component_type")).lower()
     noun = _POSITION_TYPE_NOUNS.get(component_type, "")
     if not noun:
@@ -668,7 +672,7 @@ def _position_type_noun(position: dict[str, Any], stage_role: str) -> str:
 
 
 def _operation_pass_windows(operation: dict[str, Any]) -> list[list[float | None]]:
-    """The wavelength ranges one recorded spectral operation lets through.
+    """The wavelength ranges one recorded spectral operation lets through.  (Flow OP-027)
 
     Only the operations whose pass band is fully recorded produce a window. A
     longpass or shortpass edge bounds one side only, and the unbounded side is
@@ -680,6 +684,7 @@ def _operation_pass_windows(operation: dict[str, Any]) -> list[list[float | None
     windows: list[list[float | None]] = []
 
     def band_window(band: Any) -> None:
+        """(Flow OP-028)"""
         if not isinstance(band, dict):
             return
         center = _float_or_none(band.get("center_nm"))
@@ -708,6 +713,7 @@ def _operation_pass_windows(operation: dict[str, Any]) -> list[list[float | None
 
 
 def _float_or_none(value: Any) -> float | None:
+    """(Flow OP-029)"""
     try:
         return float(value)
     except (TypeError, ValueError):
@@ -715,7 +721,7 @@ def _float_or_none(value: Any) -> float | None:
 
 
 def _position_excitation_windows(position: dict[str, Any]) -> list[list[float | None]]:
-    """What a position lets reach the sample, as recorded pass windows.
+    """What a position lets reach the sample, as recorded pass windows.  (Flow OP-030)
 
     A source whose recorded emission cannot pass these windows cannot have
     excited anything through this position. That is the one statement these
@@ -738,7 +744,7 @@ def _position_excitation_windows(position: dict[str, Any]) -> list[list[float | 
 
 
 def route_declares_imaging(route: dict[str, Any]) -> bool:
-    """True when a canonical route declares at least one imaging mode.
+    """True when a canonical route declares at least one imaging mode.  (Flow OP-031)
 
     A route whose `imaging_modes` is empty is not an unfinished record: the
     vocabulary authors `covers.imaging_modes: []` for the transmitted-light and
@@ -750,7 +756,7 @@ def route_declares_imaging(route: dict[str, Any]) -> bool:
 
 
 def position_serves_route(position: dict[str, Any], stage_role: str, route_declares_imaging_modes: bool) -> bool:
-    """Whether a recorded position can be the one a given route was set to.
+    """Whether a recorded position can be the one a given route was set to.  (Flow OP-032)
 
     The BC43 records its internal emission filter wheel on the transmitted path as
     well as the fluorescence ones, and the wheel holds four fluorescence bandpass
@@ -770,7 +776,7 @@ def position_serves_route(position: dict[str, Any], stage_role: str, route_decla
 
 
 def _selectable_positions_by_component(light_paths: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """Collect the positions each multi-position optical element can be set to.
+    """Collect the positions each multi-position optical element can be set to.  (Flow OP-033)
 
     Without these the Methods page can only offer the holder - "the light path
     included Filter Turret" - which tells a reader nothing about the filter that
@@ -786,6 +792,7 @@ def _selectable_positions_by_component(light_paths: list[dict[str, Any]]) -> dic
         route_label: str,
         route_images: bool,
     ) -> None:
+        """(Flow OP-034)"""
         inventory_id = clean_text(step.get("hardware_inventory_id"))
         available = step.get("available_positions")
         if not inventory_id or not isinstance(available, list):
@@ -915,6 +922,7 @@ def hardware_renderables_from_inventory(
     hardware_ids: set[str],
     *inventory_classes: str,
 ) -> list[dict[str, Any]]:
+    """(Flow OP-035)"""
     allowed = set(inventory_classes)
     rows: list[dict[str, Any]] = []
     for item in inventory_renderables:
@@ -931,6 +939,7 @@ def _inventory_display_number(
     inventory_lookup: dict[str, dict[str, Any]],
     hardware_index_map: dict[str, Any],
 ) -> int | None:
+    """(Flow OP-036)"""
     item = inventory_lookup.get(inventory_id) or {}
     display_number = item.get("display_number")
     if isinstance(display_number, int):
@@ -941,6 +950,7 @@ def _inventory_display_number(
 
 
 def _normalized_hardware_index_map(hardware_inventory: list[dict[str, Any]], raw_index_map: dict[str, Any]) -> dict[str, Any]:
+    """(Flow OP-037)"""
     by_inventory_id = copy.deepcopy(raw_index_map.get("by_inventory_id") or {}) if isinstance(raw_index_map, dict) else {}
     by_ref = copy.deepcopy(raw_index_map.get("by_ref") or {}) if isinstance(raw_index_map, dict) else {}
     by_hardware_id = copy.deepcopy(raw_index_map.get("by_hardware_id") or {}) if isinstance(raw_index_map, dict) else {}
@@ -969,6 +979,7 @@ def _normalized_hardware_inventory(
     hardware_inventory: list[dict[str, Any]],
     hardware_index_map: dict[str, Any],
 ) -> list[dict[str, Any]]:
+    """(Flow OP-038)"""
     normalized: list[dict[str, Any]] = []
     for item in hardware_inventory:
         if not isinstance(item, dict):
@@ -991,6 +1002,7 @@ def _route_endpoint_summary(
     usage: dict[str, Any],
     inventory_lookup: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
+    """(Flow OP-039)"""
     endpoint_ids = [clean_text(item) for item in (usage.get("endpoint_inventory_ids") or []) if clean_text(item)]
     endpoint_items = [copy.deepcopy(inventory_lookup[item_id]) for item_id in endpoint_ids if item_id in inventory_lookup]
     return {
@@ -1002,6 +1014,7 @@ def _route_endpoint_summary(
 
 
 def _route_branch_summary(usage: dict[str, Any]) -> dict[str, Any]:
+    """(Flow OP-040)"""
     branch_blocks = [copy.deepcopy(item) for item in (usage.get("branch_blocks") or []) if isinstance(item, dict)]
     branches: list[dict[str, Any]] = []
     selection_modes: list[str] = []
@@ -1031,6 +1044,7 @@ def _route_branch_summary(usage: dict[str, Any]) -> dict[str, Any]:
 
 
 def _build_route_optical_facts(selected_execution: dict[str, Any]) -> dict[str, Any]:
+    """(Flow OP-041)"""
     fact_keys = [
         "selected_or_selectable_sources",
         "selected_or_selectable_excitation_filters",
@@ -1076,7 +1090,7 @@ def _build_route_optical_facts(selected_execution: dict[str, Any]) -> dict[str, 
 
 def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dict[str, Any] | None = None, vocabulary: Vocabulary | None = None) -> dict[str, Any]:
     """
-    Build the downstream optical-path DTO.
+    Build the downstream optical-path DTO.  (Flow OP-042)
 
     Only what the pages, the Methods generator and the LLM export read:
     - hardware_inventory / hardware_index_map
@@ -1227,6 +1241,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
 
 
         def summarize_inventory_items(*classes: str) -> list[dict[str, Any]]:
+            """(Flow OP-043)"""
             class_set = {clean_text(value) for value in classes if clean_text(value)}
             return [
                 {
@@ -1245,6 +1260,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
             ]
 
         def topology_node(node: dict[str, Any]) -> dict[str, Any]:
+            """(Flow OP-044)"""
             inventory_id = clean_text(node.get("hardware_inventory_id"))
             inventory_item = inventory_lookup.get(inventory_id) or {}
             return {
@@ -1378,13 +1394,7 @@ def build_optical_path_view_dto(lightpath_dto: dict[str, Any], raw_hardware: dic
     }
 
 
-def build_optical_path_dto(lightpath_dto: dict[str, Any], raw_hardware: dict[str, Any] | None = None, vocabulary: Vocabulary | None = None) -> dict[str, Any]:
-    """Backward-compatible alias for build_optical_path_view_dto."""
-    return build_optical_path_view_dto(lightpath_dto, raw_hardware=raw_hardware, vocabulary=vocabulary)
-
-
 __all__ = [
     "build_optical_path_view_dto",
-    "build_optical_path_dto",
     "hardware_renderables_from_inventory",
 ]

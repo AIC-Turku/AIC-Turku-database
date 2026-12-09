@@ -48,11 +48,13 @@ FILTER_SPECTRUM_TYPES = {
 
 @dataclass(frozen=True)
 class ImportStats:
+    """(Flow IS-001)"""
     item_count: int
     spectrum_file_count: int
 
 
 def parse_args() -> argparse.Namespace:
+    """(Flow IS-002)"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--source",
@@ -70,6 +72,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def read_tsv_rows(path: Path) -> list[dict[str, str]]:
+    """(Flow IS-003)"""
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         return [
@@ -82,6 +85,7 @@ _NUMERIC_RE = re.compile(r"^-?(?:\d+\.?\d*|\d*\.\d+)(?:[eE][+-]?\d+)?$")
 
 
 def number_or_none(value: Any) -> int | float | None:
+    """(Flow IS-004)"""
     if value is None:
         return None
     if isinstance(value, (int, float)):
@@ -100,11 +104,13 @@ def number_or_none(value: Any) -> int | float | None:
 
 
 def clean_slug(text: str, *, fallback_prefix: str) -> str:
+    """(Flow IS-005)"""
     cleaned = re.sub(r"[^a-z0-9]+", "-", str(text).strip().lower()).strip("-")
     return cleaned or fallback_prefix
 
 
 def clean_text(value: Any) -> str | None:
+    """(Flow IS-006)"""
     if value is None:
         return None
     text = str(value).strip()
@@ -112,6 +118,7 @@ def clean_text(value: Any) -> str | None:
 
 
 def split_list_field(value: Any) -> list[str]:
+    """(Flow IS-007)"""
     text = clean_text(value)
     if not text:
         return []
@@ -119,15 +126,18 @@ def split_list_field(value: Any) -> list[str]:
 
 
 def json_dump(path: Path, payload: Any) -> None:
+    """(Flow IS-008)"""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8")
 
 
 def relative_posix(path: Path, root: Path) -> str:
+    """(Flow IS-009)"""
     return path.relative_to(root).as_posix()
 
 
 def read_spectrum_file(path: Path) -> list[list[int | float]]:
+    """(Flow IS-010)"""
     rows = read_tsv_rows(path)
     points: list[list[int | float]] = []
     for row in rows:
@@ -141,6 +151,7 @@ def read_spectrum_file(path: Path) -> list[list[int | float]]:
 
 
 def metadata_for_row(row: dict[str, str], exclude: set[str]) -> dict[str, Any]:
+    """(Flow IS-011)"""
     payload: dict[str, Any] = {}
     for key, raw_value in row.items():
         if key in exclude:
@@ -154,6 +165,7 @@ def metadata_for_row(row: dict[str, str], exclude: set[str]) -> dict[str, Any]:
 
 
 def discover_fluorophore_spectra(source_root: Path) -> dict[str, dict[str, Path]]:
+    """(Flow IS-012)"""
     spectra_dir = source_root / "web" / "data" / "fluorophore-spectra"
     grouped: dict[str, dict[str, Path]] = defaultdict(dict)
     for path in sorted(spectra_dir.glob("*.tsv")):
@@ -167,6 +179,7 @@ def discover_fluorophore_spectra(source_root: Path) -> dict[str, dict[str, Path]
 
 
 def discover_filter_spectra(source_root: Path) -> dict[tuple[str, str], Path]:
+    """(Flow IS-013)"""
     spectra_dir = source_root / "web" / "data" / "filter-spectra"
     grouped: dict[tuple[str, str], Path] = {}
     for path in sorted(spectra_dir.glob("*.tsv")):
@@ -180,11 +193,13 @@ def discover_filter_spectra(source_root: Path) -> dict[tuple[str, str], Path]:
 
 
 def discover_source_spectra(source_root: Path) -> dict[str, Path]:
+    """(Flow IS-014)"""
     spectra_dir = source_root / "web" / "data" / "source-spectra"
     return {path.stem.strip(): path for path in sorted(spectra_dir.glob("*.tsv"))}
 
 
 def build_fluorophores(source_root: Path) -> tuple[list[dict[str, Any]], ImportStats]:
+    """(Flow IS-015)"""
     metadata_path = source_root / "web" / "data" / "fluorophores.tsv"
     rows = read_tsv_rows(metadata_path)
     spectra_by_name = discover_fluorophore_spectra(source_root)
@@ -264,6 +279,7 @@ def build_fluorophores(source_root: Path) -> tuple[list[dict[str, Any]], ImportS
 
 
 def build_filters(source_root: Path) -> tuple[list[dict[str, Any]], ImportStats]:
+    """(Flow IS-016)"""
     metadata_path = source_root / "web" / "data" / "filters.tsv"
     rows = read_tsv_rows(metadata_path)
     spectra_by_key = discover_filter_spectra(source_root)
@@ -338,6 +354,7 @@ def build_filters(source_root: Path) -> tuple[list[dict[str, Any]], ImportStats]
 
 
 def build_sources(source_root: Path) -> tuple[list[dict[str, Any]], ImportStats]:
+    """(Flow IS-017)"""
     metadata_path = source_root / "web" / "data" / "sources.tsv"
     rows = read_tsv_rows(metadata_path)
     spectra_by_name = discover_source_spectra(source_root)
@@ -413,6 +430,7 @@ def build_sources(source_root: Path) -> tuple[list[dict[str, Any]], ImportStats]
 
 
 def index_row_for_item(item: dict[str, Any], category_dir: str) -> dict[str, Any]:
+    """(Flow IS-018)"""
     row: dict[str, Any] = {
         "id": item["id"],
         "slug": item["slug"],
@@ -437,6 +455,7 @@ def index_row_for_item(item: dict[str, Any], category_dir: str) -> dict[str, Any
 
 
 def write_category(temp_root: Path, category_dir: str, items: list[dict[str, Any]]) -> None:
+    """(Flow IS-019)"""
     target_dir = temp_root / category_dir
     target_dir.mkdir(parents=True, exist_ok=True)
     index_rows = [index_row_for_item(item, category_dir) for item in items]
@@ -448,6 +467,7 @@ def write_category(temp_root: Path, category_dir: str, items: list[dict[str, Any
 
 
 def build_manifest(source_root: Path, counts: dict[str, ImportStats], items_by_category: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """(Flow IS-020)"""
     generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     return {
         "source_library": SOURCE_LIBRARY,
@@ -490,6 +510,7 @@ def build_manifest(source_root: Path, counts: dict[str, ImportStats], items_by_c
 
 
 def rebuild_library(source_root: Path, output_root: Path) -> dict[str, ImportStats]:
+    """(Flow IS-021)"""
     fluorophores, fluor_stats = build_fluorophores(source_root)
     filters, filter_stats = build_filters(source_root)
     sources, source_stats = build_sources(source_root)
@@ -525,6 +546,7 @@ def rebuild_library(source_root: Path, output_root: Path) -> dict[str, ImportSta
 
 
 def validate_source_root(source_root: Path) -> None:
+    """(Flow IS-022)"""
     required_paths = [
         source_root / "web" / "data" / "fluorophores.tsv",
         source_root / "web" / "data" / "fluorophore-spectra",
@@ -539,6 +561,7 @@ def validate_source_root(source_root: Path) -> None:
 
 
 def main() -> int:
+    """(Flow IS-023)"""
     args = parse_args()
     source_root = args.source.resolve()
     output_root = args.output.resolve()

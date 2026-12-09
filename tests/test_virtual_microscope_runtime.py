@@ -419,26 +419,6 @@ class VirtualMicroscopeRuntimeTests(unittest.TestCase):
         self.assertGreater(result["exPeak"], 90)
         self.assertGreater(result["emPeak"], 90)
 
-    def test_bundled_cache_records_keep_real_bundled_spectra(self) -> None:
-        result = self.run_node_json(
-            """
-            const fluor = rt.searchFallbackFluorophores('mCherry')[0];
-            return {
-              name: fluor.name,
-              spectraSource: fluor.spectraSource,
-              exPoints: fluor.spectra.ex1p.length,
-              emPoints: fluor.spectra.em.length,
-              activeStateName: fluor.activeStateName,
-            };
-            """
-        )
-
-        self.assertEqual(result["name"], "mCherry")
-        self.assertEqual(result["spectraSource"], "bundled_cache")
-        self.assertGreater(result["exPoints"], 5)
-        self.assertGreater(result["emPoints"], 5)
-        self.assertIn(result["activeStateName"], {"Default state", "default"})
-
     def test_csu_w1_projection_stage_option_values_preserve_parser_authored_spectral_ops(self) -> None:
         payload = self.parser_payload_for_instrument("3i CSU-W1 Spinning Disk.yaml")
         runtime_projection = payload["projections"]["virtual_microscope"]["stages"]

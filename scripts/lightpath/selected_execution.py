@@ -33,7 +33,7 @@ def _build_selected_route_steps(
     route_id: str,
     element_lookup: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Build the runtime-selected execution model from static route topology.
+    """Build the runtime-selected execution model from static route topology.  (Flow SE-001)
 
     The DTO keeps only this list. Unlike the static route steps it is built from,
     it explicitly distinguishes:
@@ -49,6 +49,7 @@ def _build_selected_route_steps(
     def _available_positions_for_element(
         element: dict[str, Any],
     ) -> list[dict[str, Any]]:
+        """(Flow SE-002)"""
         candidates = _iter_element_positions(element)
         out: list[dict[str, Any]] = []
 
@@ -143,7 +144,7 @@ def _build_selected_route_steps(
     def _element_requires_position_selection(
         element: dict[str, Any],
     ) -> bool:
-        """Return True when a mechanism cannot safely be treated as fixed.
+        """Return True when a mechanism cannot safely be treated as fixed.  (Flow SE-003)
 
         A selector with one *recorded* position is not necessarily fixed.  If the
         hardware declares more physical slots than are documented, the omitted
@@ -165,6 +166,7 @@ def _build_selected_route_steps(
     def _derive_selection_state(
         step: dict[str, Any],
     ) -> tuple[str, list[dict[str, Any]] | None]:
+        """(Flow SE-004)"""
         kind = step.get("kind", "")
 
         if kind in {"source", "detector", "endpoint", "sample", "routing_component"}:
@@ -198,6 +200,7 @@ def _build_selected_route_steps(
     def _process_branch_sequence(
         seq: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
+        """(Flow SE-005)"""
         resolved_seq: list[dict[str, Any]] = []
 
         for branch_step in seq:
