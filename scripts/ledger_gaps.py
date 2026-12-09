@@ -32,11 +32,13 @@ PLACEHOLDERS = {"unknown", "placeholder", "n/a", "na", "none", "-", "--", "?", "
 
 
 def is_placeholder(value: Any) -> bool:
+    """(Flow LG-001)"""
     text = str(value or "").strip().lower()
     return text in PLACEHOLDERS or text.startswith("unknown") or text.startswith("placeholder")
 
 
 def clean(value: Any) -> str:
+    """(Flow LG-002)"""
     return str(value or "").strip()
 
 
@@ -66,6 +68,7 @@ CUBE_PART_LABELS = {"excitation_filter": "excitation", "dichroic": "dichroic", "
 
 
 def has_spectral_detail(payload: Any, *, dichroic: bool = False) -> bool:
+    """(Flow LG-003)"""
     if not isinstance(payload, dict):
         return False
     keys = DICHROIC_SPECTRAL_KEYS if dichroic else SPECTRAL_KEYS
@@ -73,7 +76,7 @@ def has_spectral_detail(payload: Any, *, dichroic: bool = False) -> bool:
 
 
 def missing_spectrum_parts(position: dict[str, Any]) -> list[str]:
-    """The parts of a position that should carry a passband and record none.
+    """The parts of a position that should carry a passband and record none.  (Flow LG-004)
 
     A filter cube is three filters, and the virtual microscope needs all three: a
     cube with a recorded emitter but no dichroic, or one `bands` list that does not
@@ -94,15 +97,12 @@ def missing_spectrum_parts(position: dict[str, Any]) -> list[str]:
     return [component_type]
 
 
-def position_spectrum_is_missing(position: dict[str, Any]) -> bool:
-    """True when a position that should carry a passband does not record all of it."""
-    return bool(missing_spectrum_parts(position))
-
-
 def element_ids_on_route(light_path: dict[str, Any]) -> set[str]:
+    """(Flow LG-005)"""
     found: set[str] = set()
 
     def walk(items: Any) -> None:
+        """(Flow LG-006)"""
         for item in items or []:
             if not isinstance(item, dict):
                 continue
@@ -121,7 +121,7 @@ def element_ids_on_route(light_path: dict[str, Any]) -> set[str]:
 
 
 def holder_cannot_serve_route(element: dict[str, Any]) -> bool:
-    """True when every recorded position selects a fluorescence band.
+    """True when every recorded position selects a fluorescence band.  (Flow LG-007)
 
     The same classification `scripts/lightpath/spectral_ops.py` uses to decide
     which positions the Methods generator may offer on a given route - imported
@@ -140,12 +140,14 @@ def holder_cannot_serve_route(element: dict[str, Any]) -> bool:
 
 
 def instrument_files() -> list[Path]:
+    """(Flow LG-008)"""
     active = sorted((REPO_ROOT / "instruments").glob("*.yaml"))
     retired = sorted((REPO_ROOT / "instruments" / "retired").glob("*.yaml"))
     return [path for path in active + retired if "Test_Scope" not in path.name]
 
 
 def collect_gaps() -> dict[str, dict[str, list[str]]]:
+    """(Flow LG-009)"""
     gaps: dict[str, dict[str, list[str]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for path in instrument_files():
         record = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -350,6 +352,7 @@ SECTIONS: list[tuple[str, str, str]] = [
 
 
 def render(gaps: dict[str, dict[str, list[str]]]) -> str:
+    """(Flow LG-010)"""
     total = sum(len(items) for section in gaps.values() for items in section.values())
     lines = [
         "# Open ledger questions",
@@ -396,7 +399,7 @@ def render(gaps: dict[str, dict[str, list[str]]]) -> str:
 
 
 def write_or_check(output_path: Path, output: str, *, check: bool, module: str) -> int:
-    """Write a generated reference, or with ``check`` fail when the committed one is stale."""
+    """Write a generated reference, or with ``check`` fail when the committed one is stale.  (Flow LG-011)"""
     if check:
         existing = output_path.read_text(encoding="utf-8") if output_path.exists() else ""
         if existing != output:
@@ -412,6 +415,7 @@ def write_or_check(output_path: Path, output: str, *, check: bool, module: str) 
 
 
 def main() -> int:
+    """(Flow LG-012)"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
                         help="Fail if docs/ledger_gaps.md no longer matches the instrument records.")

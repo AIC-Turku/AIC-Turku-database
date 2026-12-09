@@ -45,25 +45,25 @@ from scripts.lightpath.spectral_ops import (
 
 
 def validate_light_path(instrument_dict: dict) -> list[str]:
-    """Return hard validation errors for a light-path payload."""
+    """Return hard validation errors for a light-path payload.  (Flow VC-001)"""
     errors, _, _ = validate_light_path_diagnostics(instrument_dict)
     return errors
 
 
 def validate_light_path_warnings(instrument_dict: dict) -> list[str]:
-    """Return non-fatal light-path validation warnings."""
+    """Return non-fatal light-path validation warnings.  (Flow VC-002)"""
     _, warnings, _ = validate_light_path_diagnostics(instrument_dict)
     return warnings
 
 
 def validate_filter_cube_warnings(instrument_dict: dict) -> list[str]:
-    """Return warnings specific to degraded/non-authoritative filter-cube positions."""
+    """Return warnings specific to degraded/non-authoritative filter-cube positions.  (Flow VC-003)"""
     _, _, cube_warnings = validate_light_path_diagnostics(instrument_dict)
     return cube_warnings
 
 
 def _sequence_terminates_with_explicit_endpoint(sequence: Any) -> bool:
-    """Return True when a sequence or all branch-local sequences end at endpoint_id."""
+    """Return True when a sequence or all branch-local sequences end at endpoint_id.  (Flow VC-004)"""
     if not isinstance(sequence, list):
         return False
 
@@ -100,7 +100,7 @@ def _sequence_item_allowed_keys(
     *,
     allow_branches: bool,
 ) -> tuple[str, ...]:
-    """Return the allowed discriminated-union keys for a sequence item."""
+    """Return the allowed discriminated-union keys for a sequence item.  (Flow VC-005)"""
     reference_keys = (
         ("source_id", "optical_path_element_id")
         if sequence_key.startswith("illumination_sequence")
@@ -115,7 +115,7 @@ def _sequence_item_union_message(
     *,
     allow_branches: bool,
 ) -> str:
-    """Build a human-readable sequence item union validation message."""
+    """Build a human-readable sequence item union validation message.  (Flow VC-006)"""
     allowed_keys = _sequence_item_allowed_keys(
         sequence_key,
         allow_branches=allow_branches,
@@ -151,7 +151,7 @@ def _component_has_valid_band_list(
     component: dict[str, Any],
     field_name: str = "bands",
 ) -> bool:
-    """Return True when a component has usable center/width band records."""
+    """Return True when a component has usable center/width band records.  (Flow VC-007)"""
     bands = component.get(field_name)
     if not isinstance(bands, list) or not bands:
         return False
@@ -172,7 +172,7 @@ def _structured_cube_link_errors(
     link_key: str,
     authored_component: dict[str, Any],
 ) -> list[str]:
-    """Validate one structured filter-cube sub-component."""
+    """Validate one structured filter-cube sub-component.  (Flow VC-008)"""
     component = _component_payload(
         authored_component,
         default_name=link_key.replace("_", " ").title(),
@@ -276,7 +276,7 @@ def _validate_splitter_branch(
     errors: list[str],
     context: str,
 ) -> None:
-    """Validate legacy splitter branch target shape."""
+    """Validate legacy splitter branch target shape.  (Flow VC-009)"""
     targets = (
         branch.get("targets")
         or branch.get("target_ids")
@@ -296,7 +296,7 @@ def _validate_splitter_branch(
 def validate_light_path_diagnostics(
     instrument_dict: dict,
 ) -> tuple[list[str], list[str], list[str]]:
-    """Validate canonical YAML-first light-path definitions.
+    """Validate canonical YAML-first light-path definitions.  (Flow VC-010)
 
     Canonical schema:
     - hardware.sources[]
@@ -501,6 +501,7 @@ def validate_light_path_diagnostics(
         allow_branches: bool,
         previous_element_id: str,
     ) -> tuple[str, list[str]]:
+        """(Flow VC-011)"""
         local_errors: list[str] = []
 
         if not isinstance(item, dict):

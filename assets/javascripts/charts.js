@@ -2,11 +2,13 @@
   // Chart.js is loaded via mkdocs extra_javascript.
   // This renderer looks for elements with data-aic-charts='{"metric":{...}}'
 
+  // Flow CJS-001
   function cssVar(name, fallback) {
     const v = getComputedStyle(document.body).getPropertyValue(name);
     return (v && v.trim()) ? v.trim() : fallback;
   }
 
+  // Flow CJS-002
   function parseJsonAttr(el, attrName, fallback) {
     const raw = el.getAttribute(attrName);
     if (!raw) return fallback;
@@ -18,6 +20,7 @@
     }
   }
 
+  // Flow CJS-003
   function getThemeColors() {
     return {
       // Prioritize the primary link color, fallback to default primary
@@ -27,6 +30,7 @@
     };
   }
 
+  // Flow CJS-004
   function buildChart(container, metricId, chartData, metricNames, colors) {
     const wrapper = document.createElement('div');
     wrapper.className = 'aic-chartcard';
@@ -90,6 +94,7 @@
     return new Chart(ctx, { type: 'line', data, options });
   }
 
+  // Flow CJS-005
   function renderAll() {
     if (!window.Chart) return;
 
@@ -133,6 +138,7 @@
     });
   }
 
+  // Flow CJS-006
   function observeThemeChanges() {
     const target = document.body;
     if (!target) return;

@@ -43,7 +43,7 @@ CLOSED_WORLD_FIELDS = (
 
 
 def _build_planning_contract() -> dict[str, Any]:
-    """State what this export does and does not establish.
+    """State what this export does and does not establish.  (Flow LE-001)
 
     Each entry answers a question a planner would otherwise have to answer by
     assumption. None of it adds hardware facts: it describes the shape and
@@ -111,7 +111,7 @@ def _build_capability_route_reconciliation(
     route_family_coverage: dict[str, Any],
     light_paths: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Reconcile declared imaging modes against recorded route families.
+    """Reconcile declared imaging modes against recorded route families.  (Flow LE-002)
 
     `capabilities.imaging_modes` and route types disagree on their face: an
     instrument can declare `tirf` while every recorded route is
@@ -171,7 +171,7 @@ def _build_capability_route_reconciliation(
 
 
 def _status_with_evidence(status: dict[str, Any]) -> dict[str, Any]:
-    """Say what a reported status is based on.
+    """Say what a reported status is based on.  (Flow LE-003)
 
     `evaluate_instrument_status` returns green when neither a QC nor a
     maintenance record contradicts it, so "Operational" is also what an
@@ -206,7 +206,7 @@ def _status_with_evidence(status: dict[str, Any]) -> dict[str, Any]:
 
 
 def _collect_known_missing_paths(value: Any, prefix: str = "") -> tuple[list[str], list[str]]:
-    """Return dotted known/missing field paths for an arbitrary JSON-like value."""
+    """Return dotted known/missing field paths for an arbitrary JSON-like value.  (Flow LE-004)"""
     known_fields: list[str] = []
     missing_fields: list[str] = []
 
@@ -240,7 +240,7 @@ def _collect_known_missing_paths(value: Any, prefix: str = "") -> tuple[list[str
 
 
 def _display_labels(rows: Any, *, installed_only: bool = False) -> list[str]:
-    """Extract stable labels from canonical string or row-list fields."""
+    """Extract stable labels from canonical string or row-list fields.  (Flow LE-005)"""
     labels: list[str] = []
 
     if not isinstance(rows, list):
@@ -278,7 +278,7 @@ def _build_hardware_focus_summary(
     inventory_completeness: dict[str, Any] | None = None,
     status: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build explicit derived summary for LLM screening from canonical DTO inputs."""
+    """Build explicit derived summary for LLM screening from canonical DTO inputs.  (Flow LE-006)"""
     hardware = (
         canonical_instrument_dto.get("hardware")
         if isinstance(canonical_instrument_dto.get("hardware"), dict)
@@ -384,6 +384,7 @@ def _build_hardware_focus_summary(
     ]
 
     def inventory_entries(inventory_class: str) -> list[dict[str, str]]:
+        """(Flow LE-007)"""
         return [
             {
                 "id": clean_text(row.get("id")),
@@ -413,6 +414,7 @@ def _build_hardware_focus_summary(
     }
 
     def is_detector(entry: dict[str, str]) -> bool:
+        """(Flow LE-008)"""
         inventory_id = entry["id"]
         hardware_id = inventory_id.split(":", 1)[1] if ":" in inventory_id else inventory_id
         return hardware_id in detector_hardware_ids
@@ -456,7 +458,7 @@ def _build_route_planning_summary(
     dto: dict[str, Any],
     authoritative_route_contract: dict[str, Any],
 ) -> dict[str, Any]:
-    """Build route-planning convenience summary from the authoritative route contract."""
+    """Build route-planning convenience summary from the authoritative route contract.  (Flow LE-009)"""
     routes = (
         authoritative_route_contract.get("routes")
         if isinstance(authoritative_route_contract.get("routes"), list)
@@ -520,6 +522,7 @@ def _build_route_planning_summary(
         )
 
         def fact_rows(key: str) -> list[dict[str, Any]]:
+            """(Flow LE-010)"""
             return [
                 copy.deepcopy(item)
                 for item in (route_facts.get(key) or [])
@@ -713,7 +716,7 @@ def build_llm_inventory_payload(
     instruments: list[dict[str, Any]],
     route_family_coverage: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build the LLM-safe experiment-planning inventory export.
+    """Build the LLM-safe experiment-planning inventory export.  (Flow LE-011)
 
     `route_family_coverage` is the authored `covers` mapping from
     `vocab/optical_routes.yaml`. It is passed in rather than read here so this

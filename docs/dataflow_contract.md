@@ -92,7 +92,7 @@ Rules:
 ## Prohibited patterns (audit)
 
 - `yaml.safe_load` in validator/loaders/import scripts: **allowed** (canonical parsing).
-- `legacy` references in `validate.py`, `migrate_light_paths.py`, `full_audit.py`, and `scripts/lightpath/legacy_import.py`: **allowed** (legacy compatibility/audit only).
+- `legacy` references in `validate.py`, `full_audit.py`, and `scripts/lightpath/legacy_import.py`: **allowed** (legacy compatibility/audit only).
 - `fallback` in display labels and simulator-only role helpers: **allowed** (non-authoritative, display-only).
 - VM export from dashboard DTO: **forbidden** (VM export uses canonical lightpath DTO).
 - LLM/methods export from VM payload: **forbidden** (not present in production builders).
@@ -123,8 +123,8 @@ Rules:
 
 ## Legacy and compatibility policy
 
-- Legacy importers/adapters are scoped to `scripts/migrate_light_paths.py`,
-  `scripts/lightpath/legacy_import.py`, and audit/validation checks
+- Legacy importers/adapters are scoped to `scripts/lightpath/legacy_import.py`
+  and audit/validation checks
   (`scripts/full_audit.py`, `scripts/validate.py`).
 - Production dashboard/LLM/methods/VM build paths must use strict canonical DTO flow
   and must not import legacy adapters.

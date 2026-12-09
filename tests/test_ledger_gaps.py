@@ -79,7 +79,10 @@ def test_recorded_spectra_are_not_reported_as_missing_bands():
     asked to work through. Bare edge wavelengths (cutoffs_nm) do not say which
     side transmits, so they leave the question open.
     """
-    from scripts.ledger_gaps import position_spectrum_is_missing
+    from scripts.ledger_gaps import missing_spectrum_parts
+
+    def position_spectrum_is_missing(position):
+        return bool(missing_spectrum_parts(position))
 
     cube = {
         "component_type": "filter_cube",

@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // The sidebar table of contents lists all of them, so clicking an entry from a
 // non-active tab did nothing. Activate the owning tab, then scroll to the target.
 (function () {
+  // Flow DJS-001
   function revealTarget(id) {
     if (!id) return;
     var target = document.getElementById(id);
@@ -37,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     target.scrollIntoView();
   }
 
+  // Flow DJS-002
   function fromHash() {
     var raw = window.location.hash.slice(1);
     if (!raw) return;
@@ -64,6 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var status = document.getElementById('vocab-filter-status');
   var tables = Array.prototype.slice.call(root.querySelectorAll('table'));
 
+  // Flow DJS-003
   function sectionNodes(table) {
     // Heading, source lines and table form one vocabulary section.
     // Material wraps tables in scroll containers; climb to the direct child of root.
@@ -76,6 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return nodes;
   }
 
+  // Flow DJS-004
   function apply() {
     var q = input.value.trim().toLowerCase();
     var shown = 0, total = 0;

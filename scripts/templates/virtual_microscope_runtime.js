@@ -15,41 +15,17 @@
   const APD_KINDS = new Set(['apd', 'spad']);
   const POINT_KINDS = new Set(['pmt', 'gaasp_pmt', 'hyd', 'apd', 'spad']);
 
-
-
-  const BUNDLED_FALLBACK_FLUOROPHORE_BUNDLES = [
-    {
-      summary: {
-        uuid: 'ZERB6',
-        slug: 'mcherry',
-        name: 'mCherry',
-        sourceOrigin: 'bundled_cache',
-        states: [{ slug: 'mcherry_default', name: 'default', ex_max: 587, em_max: 610, ext_coeff: 72000, qy: 0.22, brightness: 15.84 }],
-      },
-      detail: {
-        uuid: 'ZERB6',
-        slug: 'mcherry',
-        name: 'mCherry',
-        states: [{ slug: 'mcherry_default', name: 'default', is_default: true, ex_max: 587, em_max: 610, ext_coeff: 72000, qy: 0.22, brightness: 15.84 }],
-      },
-      spectra: {
-        sourceOrigin: 'bundled_cache',
-        results: [
-          { protein_uuid: 'ZERB6', protein_slug: 'mcherry', protein_name: 'mCherry', state_slug: 'mcherry_default', state_name: 'default', spectrum_type: 'excitation', data: [[460, 0], [500, 8], [540, 35], [560, 62], [575, 90], [587, 100], [600, 82], [620, 28], [650, 0]] },
-          { protein_uuid: 'ZERB6', protein_slug: 'mcherry', protein_name: 'mCherry', state_slug: 'mcherry_default', state_name: 'default', spectrum_type: 'emission', data: [[560, 0], [580, 18], [595, 55], [610, 100], [625, 82], [645, 40], [675, 8], [710, 0]] },
-        ],
-      },
-    },
-  ];
-
+  // Flow VMR-001
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
   }
 
+  // Flow VMR-002
   function cleanString(value) {
     return typeof value === 'string' ? value.trim() : '';
   }
 
+  // Flow VMR-003
   function numberOrNull(value) {
     if (typeof value === 'number' && Number.isFinite(value)) {
       return value;
@@ -63,6 +39,7 @@
     return null;
   }
 
+  // Flow VMR-004
   function normalizePercent(value, fallback = null) {
     const numeric = numberOrNull(value);
     if (numeric === null) return fallback;
@@ -70,6 +47,7 @@
     return clamp(numeric, 0, 1.25);
   }
 
+  // Flow VMR-005
   function normalizeRouteTags(value) {
     let items = [];
     if (typeof value === 'string') items = [value];
@@ -86,6 +64,7 @@
     return tags;
   }
 
+  // Flow VMR-006
   function normalizeRouteCatalog(rawRoutes) {
     const catalog = [];
     const seen = new Set();
@@ -103,27 +82,27 @@
   }
 
 
-  function routeLabel(route) {
-    return cleanString(route).toLowerCase();
-  }
-
+  // Flow VMR-007
   function routesFromObject(obj) {
     if (!obj || typeof obj !== 'object') return [];
     return normalizeRouteTags(obj.routes || obj.path || obj.paths || obj.route || obj.tags || obj.__routes || []);
   }
 
+  // Flow VMR-008
   function routeMatches(itemRoutes, activeRoute) {
     if (!activeRoute) return true;
     if (!Array.isArray(itemRoutes) || itemRoutes.length === 0) return false;
     return itemRoutes.includes(activeRoute);
   }
 
+  // Flow VMR-009
   function componentMatchesActiveRoute(component, route) {
     if (!route) return true;
     const tags = routesFromObject(component);
     return routeMatches(tags, route);
   }
 
+  // Flow VMR-010
   function detectorClass(kind) {
     const normalized = cleanString(kind).toLowerCase().replace(/[\s-]+/g, '_');
     if (['eyepiece', 'eyepieces', 'ocular', 'oculars'].includes(normalized)) return 'eyepiece';
@@ -135,6 +114,7 @@
     return 'detector';
   }
 
+  // Flow VMR-011
   function coerceSlotKey(key) {
     if (typeof key === 'number' && Number.isFinite(key)) return String(Math.trunc(key));
     const str = String(key).trim();
@@ -143,6 +123,7 @@
     return match ? match[1] : str;
   }
 
+  // Flow VMR-012
   function positionsToObject(positions) {
     if (Array.isArray(positions)) {
       return Object.fromEntries(
@@ -159,6 +140,7 @@
     return {};
   }
 
+  // Flow VMR-013
   function positionDisplayLabel(slot, component) {
     if (component.display_label) return component.display_label;
     const name = cleanString(component.name || component.label);
@@ -177,6 +159,7 @@
     return `Slot ${slot}`;
   }
 
+  // Flow VMR-014
   function normalizeMechanismList(rows) {
     return (Array.isArray(rows) ? rows : [])
       .filter((row) => row && typeof row === 'object')
@@ -228,10 +211,12 @@
       });
   }
 
+  // Flow VMR-015
   function normalizeIdentifier(value) {
     return cleanString(value).toLowerCase();
   }
 
+  // Flow VMR-016
   function normalizeTargetIds(value) {
     const items = Array.isArray(value) ? value : [value];
     const ids = [];
@@ -245,6 +230,7 @@
     return ids;
   }
 
+  // Flow VMR-017
   function normalizeEndpointType(value) {
     const normalized = normalizeIdentifier(value).replace(/[\s-]+/g, '_');
     if (!normalized) return 'detector';
@@ -253,6 +239,7 @@
     return normalized;
   }
 
+  // Flow VMR-018
   function normalizeTerminals(rows) {
     return (Array.isArray(rows) ? rows : [])
       .filter((row) => row && typeof row === 'object')
@@ -284,11 +271,13 @@
       });
   }
 
+  // Flow VMR-019
   function normalizeSplitters(rows) {
     return (Array.isArray(rows) ? rows : [])
       .filter((row) => row && typeof row === 'object')
       .map((splitter, index) => {
         const routes = routesFromObject(splitter);
+        // Flow VMR-020
         const buildBranch = (branch, branchIndex) => {
           const mode = cleanString(branch && branch.mode).toLowerCase() || (branchIndex === 0 ? 'transmitted' : 'reflected');
           let component = branch && branch.component && typeof branch.component === 'object' ? { ...branch.component } : null;
@@ -326,12 +315,14 @@
       });
   }
 
+  // Flow VMR-021
   function canonicalElements(rows) {
     return (Array.isArray(rows) ? rows : []).filter((row) => row && typeof row === 'object');
   }
 
   // A stage mechanism lists its positions once; its selector options are the
   // same positions, each as its own copy.
+  // Flow VMR-022
   function withPositionOptions(mechanism) {
     if (Array.isArray(mechanism.options)) return mechanism;
     const positions = Array.isArray(mechanism.positions) ? mechanism.positions : Object.values(mechanism.positions || {});
@@ -345,6 +336,7 @@
     };
   }
 
+  // Flow VMR-023
   function virtualMicroscopeProjection(payload, runtimeProjection) {
     if (runtimeProjection && typeof runtimeProjection === 'object') return runtimeProjection;
     const projections = payload && payload.projections && typeof payload.projections === 'object' ? payload.projections : {};
@@ -353,6 +345,7 @@
       : {};
   }
 
+  // Flow VMR-024
   function hasCanonicalDtoContract(payload) {
     if (!payload || typeof payload !== 'object') return false;
     return Array.isArray(payload.sources)
@@ -366,6 +359,7 @@
       );
   }
 
+  // Flow VMR-025
   function canonicalTopologyBindings(payload) {
     const sourceRoutes = new Map();
     const elementBindings = new Map();
@@ -373,6 +367,7 @@
     const splitterBranches = new Map();
     const routeCatalog = [];
 
+    // Flow VMR-026
     const addRoute = (map, id, routeId) => {
       const normalizedId = normalizeIdentifier(id);
       const normalizedRoute = normalizeIdentifier(routeId);
@@ -381,6 +376,7 @@
       map.get(normalizedId).add(normalizedRoute);
     };
 
+    // Flow VMR-027
     const ensureElementBinding = (id) => {
       const normalizedId = normalizeIdentifier(id);
       if (!normalizedId) return null;
@@ -394,6 +390,7 @@
       return elementBindings.get(normalizedId);
     };
 
+    // Flow VMR-028
     const ensureSplitterBinding = (elementId, selectionMode, routeId) => {
       const normalizedId = normalizeIdentifier(elementId);
       if (!normalizedId) return null;
@@ -411,6 +408,7 @@
       return binding;
     };
 
+    // Flow VMR-029
     const walkSequence = (sequence, routeId, phase, trail, routeRoutingContext) => {
       let previousElementId = normalizeIdentifier(trail);
       (Array.isArray(sequence) ? sequence : []).forEach((step, stepIndex) => {
@@ -524,12 +522,14 @@
     return { sourceRoutes, elementBindings, endpointRoutes, splitterBranches, routeCatalog };
   }
 
+  // Flow VMR-030
   function orderedRoutesFromSet(routeSet) {
     const routes = normalizeRouteTags(Array.from(routeSet || []));
     if (routes.length) return routes;
     return [];
   }
 
+  // Flow VMR-031
   function canonicalElementRoutes(element, topologyBindings) {
     const binding = topologyBindings && topologyBindings.elementBindings
       ? topologyBindings.elementBindings.get(normalizeIdentifier(element && element.id))
@@ -539,12 +539,14 @@
     return [];
   }
 
+  // Flow VMR-032
   function sortByRouteOccurrence(left, right) {
     const leftValue = Number.isFinite(left) ? left : Number.MAX_SAFE_INTEGER;
     const rightValue = Number.isFinite(right) ? right : Number.MAX_SAFE_INTEGER;
     return leftValue - rightValue;
   }
 
+  // Flow VMR-033
   function sequenceStepIds(sequence, key) {
     const ids = [];
     (Array.isArray(sequence) ? sequence : []).forEach((step) => {
@@ -563,6 +565,7 @@
     return ids.filter((id, index) => ids.indexOf(id) === index);
   }
 
+  // Flow VMR-034
   function sequenceBranchBlocks(sequence) {
     const blocks = [];
     (Array.isArray(sequence) ? sequence : []).forEach((step) => {
@@ -580,6 +583,7 @@
     return blocks;
   }
 
+  // Flow VMR-035
   function canonicalRouteTopology(payload, topologyBindings) {
     const routeUsageById = new Map(
       (Array.isArray(payload && payload.route_hardware_usage) ? payload.route_hardware_usage : [])
@@ -632,6 +636,7 @@
     };
   }
 
+  // Flow VMR-036
   function canonicalStagePayload(payload, topologyBindings, runtimeProjection) {
     const stageRoles = ['cube', 'excitation', 'dichroic', 'emission', 'analyzer'];
     const out = Object.fromEntries(stageRoles.map((stageRole) => [stageRole, []]));
@@ -640,6 +645,7 @@
       ? vmProjection.stages
       : null;
 
+    // Flow VMR-037
     function sequenceUseForElement(element) {
       const binding = topologyBindings && topologyBindings.elementBindings
         ? topologyBindings.elementBindings.get(normalizeIdentifier(element && element.id))
@@ -650,6 +656,7 @@
       };
     }
 
+    // Flow VMR-038
     function enrichMechanism(mechanism, stageRole) {
       const cloned = { ...(mechanism || {}), type: (mechanism && (mechanism.element_type || mechanism.type)) || 'mechanism' };
       const routes = routesFromObject(cloned).length
@@ -718,6 +725,7 @@
     return out;
   }
 
+  // Flow VMR-039
   function canonicalSourceMechanisms(payload, topologyBindings) {
     return canonicalElements(payload && payload.sources).map((source, index) => {
       const routes = orderedRoutesFromSet(
@@ -741,6 +749,7 @@
     });
   }
 
+  // Flow VMR-040
   function canonicalEndpointPayload(payload, topologyBindings) {
     return canonicalElements(payload && payload.endpoints).map((endpoint) => {
       const routes = orderedRoutesFromSet(
@@ -752,6 +761,7 @@
     });
   }
 
+  // Flow VMR-041
   function canonicalSplitterPayload(payload, topologyBindings, runtimeProjection) {
     const vmProjection = virtualMicroscopeProjection(payload, runtimeProjection);
     const projectionSplitters = Array.isArray(vmProjection.splitters) ? vmProjection.splitters : null;
@@ -803,6 +813,7 @@
         detection: [{ op: 'passthrough' }],
       },
     };
+    // Flow VMR-042
     const branchSequenceComponent = (step) => {
       if (!(step && typeof step === 'object')) return null;
       if (!(step.spectral_ops && typeof step.spectral_ops === 'object')) return null;
@@ -873,6 +884,7 @@
       });
   }
 
+  // Flow VMR-043
   function terminalsAsDetectorMechanisms(terminals) {
     return (Array.isArray(terminals) ? terminals : []).map((terminal, index) => {
       const routes = terminal.__routes || routesFromObject(terminal);
@@ -894,6 +906,7 @@
     });
   }
 
+  // Flow VMR-044
   function deriveStageGroupAdapters(payload, topologyBindings, runtimeProjection) {
     const normalizedTerminals = normalizeTerminals(canonicalEndpointPayload(payload, topologyBindings));
     const stageSource = canonicalStagePayload(payload, topologyBindings, runtimeProjection);
@@ -913,6 +926,7 @@
     };
   }
 
+  // Flow VMR-045
   function normalizeInstrumentPayload(rawPayload, options) {
     const inputPayload = rawPayload && typeof rawPayload === 'object' ? rawPayload : {};
     if (!hasCanonicalDtoContract(inputPayload)) {
@@ -929,19 +943,10 @@
     const derivedStageAdapters = deriveStageGroupAdapters(payload, topologyBindings, runtimeProjection);
     const normalized = {
       metadata: payload.metadata || {},
-      lightPaths: Array.isArray(payload.light_paths) ? payload.light_paths : [],
       // Authoritative downstream DTO surfaces.
       routeTopology,
-      hardwareInventory: Array.isArray(payload.hardware_inventory) ? payload.hardware_inventory : [],
-      hardwareIndexMap: payload.hardware_index_map && typeof payload.hardware_index_map === 'object'
-        ? payload.hardware_index_map
-        : {},
       routeHardwareUsage: Array.isArray(payload.route_hardware_usage) ? payload.route_hardware_usage : [],
-      normalizedEndpoints: Array.isArray(payload.endpoints) ? payload.endpoints : [],
-      opticalPathElements: canonicalElements(payload.optical_path_elements),
       // Derived compatibility adapters reconstructed from the authoritative payload.
-      stageAdapters: derivedStageAdapters,
-      derivedStageAdapters,
       lightSources: derivedStageAdapters.lightSources,
       cube: derivedStageAdapters.stages.cube,
       excitation: derivedStageAdapters.stages.excitation,
@@ -968,6 +973,7 @@
     return normalized;
   }
 
+  // Flow VMR-046
   function normalizePoints(rawPoints) {
     if (!Array.isArray(rawPoints)) return [];
     const points = rawPoints
@@ -985,6 +991,7 @@
     return points.map((point) => ({ x: point.x, y: point.y * scale }));
   }
 
+  // Flow VMR-047
   function normalizeResultsShape(data) {
     if (Array.isArray(data)) return data;
     if (Array.isArray(data && data.results)) return data.results;
@@ -993,11 +1000,13 @@
   }
 
 
+  // Flow VMR-048
   function defaultStateRecord(record) {
     const states = Array.isArray(record && record.states) ? record.states : [];
     return states.find((state) => Boolean(state && (state.is_default || state.default))) || states[0] || null;
   }
 
+  // Flow VMR-049
   function firstDefinedNumber(...values) {
     for (const value of values) {
       const numeric = numberOrNull(value);
@@ -1006,6 +1015,7 @@
     return null;
   }
 
+  // Flow VMR-050
   function findMaxima(record, fallback) {
     const state = defaultStateRecord(record);
     const exMax = firstDefinedNumber(
@@ -1024,6 +1034,7 @@
     };
   }
 
+  // Flow VMR-051
   function gaussianPointSeries(center, sigmaNm, minNm, maxNm, stepNm) {
     if (center === null || center === undefined) return [];
     const sigma = Math.max(8, numberOrNull(sigmaNm) ?? 35);
@@ -1038,6 +1049,7 @@
     return points;
   }
 
+  // Flow VMR-052
   function synthesizeSpectrumFromMaxima(kind, maximum) {
     const maxNm = numberOrNull(maximum);
     if (maxNm === null) return [];
@@ -1050,6 +1062,7 @@
     return gaussianPointSeries(maxNm, 34, maxNm - 130, maxNm + 110, 5);
   }
 
+  // Flow VMR-053
   function stateScalar(record, keys, fallback = null) {
     const state = defaultStateRecord(record);
     const candidates = [];
@@ -1062,6 +1075,7 @@
     return numeric ?? fallback;
   }
 
+  // Flow VMR-054
   function normalizeFPbaseSearchResults(data) {
     return normalizeResultsShape(data).map((protein, index) => {
       const maxima = findMaxima(protein, null);
@@ -1083,6 +1097,7 @@
     });
   }
 
+  // Flow VMR-055
   function normalizeTypeToken(spectrum) {
     const raw = [
       spectrum && spectrum.spectrum_type,
@@ -1101,6 +1116,7 @@
     return token;
   }
 
+  // Flow VMR-056
   function matchSpectrumType(token, aliases) {
     const normalizedToken = cleanString(token).toLowerCase();
     return aliases.some((alias) => {
@@ -1109,6 +1125,7 @@
     });
   }
 
+  // Flow VMR-057
   function pointsFromSpectrumRow(row) {
     if (Array.isArray(row)) return normalizePoints(row);
     return normalizePoints(
@@ -1116,6 +1133,7 @@
     );
   }
 
+  // Flow VMR-058
   function collectSpectraContainers(detail) {
     const containers = [];
     const visited = new Set();
@@ -1139,10 +1157,12 @@
     return containers;
   }
 
+  // Flow VMR-059
   function collectTopLevelSpectra(detail) {
     return collectSpectraContainers(detail).flatMap((collection) => collection);
   }
 
+  // Flow VMR-060
   function extractSpectra(detail, aliases) {
     for (const collection of collectSpectraContainers(detail)) {
       for (const spectrum of collection) {
@@ -1155,10 +1175,12 @@
     return [];
   }
 
+  // Flow VMR-061
   function spectrumFromAliases(spectra, aliases) {
     return extractSpectra({ spectra: Array.isArray(spectra) ? spectra : [] }, aliases);
   }
 
+  // Flow VMR-062
   function summarizeSpectrumSources(spectrumSources) {
     const preferredOrder = ['api', 'detail', 'bundled_cache', 'synthetic'];
     const seen = [];
@@ -1174,12 +1196,14 @@
     return seen.join('+') || 'none';
   }
 
+  // Flow VMR-063
   function normalizedStateName(state, index) {
     const rawName = cleanString(state && (state.name || state.label));
     if (/^default$/i.test(rawName)) return 'Default state';
     return rawName || (index === 0 ? 'Default state' : `State ${index + 1}`);
   }
 
+  // Flow VMR-064
   function spectrumRowCandidates(row) {
     const protein = row && (row.protein || row.fp || row.fluorophore || {});
     const state = row && (row.state || row.fp_state || {});
@@ -1198,8 +1222,10 @@
     return { proteinKeys, stateKeys };
   }
 
+  // Flow VMR-065
   function normalizeFPbaseSpectraResponse(data) {
     const rows = [];
+    // Flow VMR-066
     const enqueue = (row) => {
       if (!row || typeof row !== 'object') return;
       const points = pointsFromSpectrumRow(row);
@@ -1257,6 +1283,7 @@
     return rows;
   }
 
+  // Flow VMR-067
   function stateRecordFromRaw(state, index, detail, fallbackSummary) {
     const spectra = [];
     if (Array.isArray(state && state.spectra)) spectra.push(...state.spectra);
@@ -1304,6 +1331,7 @@
     };
   }
 
+  // Flow VMR-068
   function ensureStateList(detail, summary) {
     const rawStates = Array.isArray(detail && detail.states) && detail.states.length
       ? detail.states
@@ -1330,6 +1358,7 @@
     return states;
   }
 
+  // Flow VMR-069
   function matchStateRecord(states, row) {
     const aliases = new Set((row.stateKeys || []).map((item) => cleanString(item).toLowerCase()).filter(Boolean));
     let matched = null;
@@ -1339,6 +1368,7 @@
     return matched || states.find((state) => state.isDefault) || states[0] || null;
   }
 
+  // Flow VMR-070
   function injectExternalSpectra(states, spectraSeed, sourceOrigin) {
     const rows = normalizeFPbaseSpectraResponse(spectraSeed);
     const spectraOrigin = cleanString(sourceOrigin || (spectraSeed && spectraSeed.sourceOrigin)).toLowerCase() || 'api';
@@ -1361,6 +1391,7 @@
     });
   }
 
+  // Flow VMR-071
   function ensureUsableStateSpectra(states) {
     (Array.isArray(states) ? states : []).forEach((state) => {
       if (!Array.isArray(state.ex1p) || !state.ex1p.length) {
@@ -1375,6 +1406,7 @@
     });
   }
 
+  // Flow VMR-072
   function normalizeFluorophoreDetail(detail, summarySeed, spectraSeed) {
     const summary = summarySeed && typeof summarySeed === 'object'
       ? summarySeed
@@ -1413,6 +1445,7 @@
     };
   }
 
+  // Flow VMR-073
   function setFluorophoreState(fluorophore, stateKey) {
     const states = Array.isArray(fluorophore && fluorophore.states) ? fluorophore.states : [];
     const nextState = states.find((state) => state.key === stateKey) || states[0];
@@ -1435,36 +1468,8 @@
     };
   }
 
-  let bundledFallbackSearchCache = null;
 
-  function bundledFallbackFluorophores() {
-    if (bundledFallbackSearchCache) return bundledFallbackSearchCache.slice();
-    bundledFallbackSearchCache = BUNDLED_FALLBACK_FLUOROPHORE_BUNDLES.map((bundle, index) => {
-      const summarySeed = bundle && bundle.summary && typeof bundle.summary === 'object'
-        ? { ...bundle.summary, sourceOrigin: 'bundled_cache' }
-        : { key: `bundled_${index + 1}`, name: `Bundled ${index + 1}`, sourceOrigin: 'bundled_cache' };
-      const detail = bundle && bundle.detail && typeof bundle.detail === 'object' ? bundle.detail : summarySeed;
-      const spectra = bundle && bundle.spectra && typeof bundle.spectra === 'object'
-        ? { ...bundle.spectra, sourceOrigin: 'bundled_cache' }
-        : null;
-      const fluor = normalizeFluorophoreDetail(detail, summarySeed, spectra);
-      return { ...fluor, spectraSource: fluor.spectraSource || 'bundled_cache' };
-    });
-    return bundledFallbackSearchCache.slice();
-  }
-
-  function searchFallbackFluorophores(query) {
-    const normalized = cleanString(query).toLowerCase();
-    const library = bundledFallbackFluorophores();
-    if (!normalized) return library;
-    return library.filter((fluor) => {
-      const haystack = [fluor.name, fluor.slug, fluor.uuid, fluor.key, fluor.canonicalKey, fluor.activeStateName]
-        .map((value) => cleanString(value).toLowerCase())
-        .filter(Boolean);
-      return haystack.some((value) => value.includes(normalized));
-    });
-  }
-
+  // Flow VMR-074
   function fluorophoreSpectra(fluorophore, options) {
 
     const preferTwoPhoton = Boolean(options && options.preferTwoPhoton);
@@ -1477,6 +1482,7 @@
     return { ex: ex1p, em, exMode: '1p', stateName: fluorophore.activeStateName || '' };
   }
 
+  // Flow VMR-075
   function wavelengthGrid(metadata) {
     const gridMeta = metadata && metadata.wavelength_grid ? metadata.wavelength_grid : metadata;
     const min = numberOrNull(gridMeta && (gridMeta.min_nm ?? gridMeta.minNm)) ?? 350;
@@ -1490,6 +1496,7 @@
     return wavelengths;
   }
 
+  // Flow VMR-076
   function interpolatePoints(points, wavelength) {
     if (!Array.isArray(points) || points.length === 0) return 0;
     const normalized = normalizePoints(points);
@@ -1513,6 +1520,7 @@
     return 0;
   }
 
+  // Flow VMR-077
   function normalizeSpectrumForGrid(points, grid) {
     if (!Array.isArray(points) || !points.length) {
       return grid.map(() => 0);
@@ -1526,22 +1534,22 @@
     return grid.map((wavelength) => clamp(interpolatePoints(normalizedPoints, wavelength) / divisor, 0, 1));
   }
 
-  function mapArray(values, fn) {
-    return values.map((value, index) => fn(value, index));
-  }
-
+  // Flow VMR-078
   function addArrays(left, right) {
     return left.map((value, index) => value + (right[index] || 0));
   }
 
+  // Flow VMR-079
   function multiplyArrays(left, right) {
     return left.map((value, index) => value * (right[index] || 0));
   }
 
+  // Flow VMR-080
   function scaleArray(values, factor) {
     return values.map((value) => value * factor);
   }
 
+  // Flow VMR-081
   function integrateSpectrum(values, grid) {
     if (!Array.isArray(values) || !Array.isArray(grid) || values.length !== grid.length || values.length < 2) return 0;
     let area = 0;
@@ -1552,14 +1560,12 @@
     return area;
   }
 
+  // Flow VMR-082
   function safeRatio(numerator, denominator) {
     return denominator > 0 ? numerator / denominator : 0;
   }
 
-  function arrayMax(values) {
-    return Array.isArray(values) && values.length ? Math.max(...values) : 0;
-  }
-
+  // Flow VMR-083
   function smoothStep(value, edge, width) {
     const safeWidth = Math.max(1, width || 1);
     if (value <= edge - safeWidth) return 0;
@@ -1568,6 +1574,7 @@
   }
 
 
+  // Flow VMR-084
   function wavelengthToRGB(wavelength) {
     const wl = numberOrNull(wavelength);
     if (wl === null) return [0, 0, 0];
@@ -1598,10 +1605,12 @@
     if (wl < 420) factor = 0.3 + ((0.7 * (wl - 380)) / 40);
     else if (wl > 700) factor = 0.3 + ((0.7 * (780 - wl)) / 80);
     const gamma = 0.8;
+    // Flow VMR-085
     const channel = (value) => Math.round(255 * Math.pow(clamp(value * factor, 0, 1), gamma));
     return [channel(red), channel(green), channel(blue)];
   }
 
+  // Flow VMR-086
   function spectrumToCSSColor(spectrumArray, grid) {
     if (!Array.isArray(spectrumArray) || !Array.isArray(grid) || !spectrumArray.length || !grid.length) {
       return 'rgba(0,0,0,0)';
@@ -1647,6 +1656,7 @@
     return `rgb(${Math.round(outRed)}, ${Math.round(outGreen)}, ${Math.round(outBlue)})`;
   }
 
+  // Flow VMR-087
   function bandMask(grid, start, end, edgeWidth) {
     const low = Math.min(start, end);
     const high = Math.max(start, end);
@@ -1659,16 +1669,19 @@
     });
   }
 
+  // Flow VMR-088
   function gaussianSpectrum(grid, center, fwhm) {
     const sigma = Math.max((fwhm || 2) / 2.355, 0.5);
     return grid.map((wavelength) => Math.exp(-0.5 * ((wavelength - center) / sigma) ** 2));
   }
 
+  // Flow VMR-089
   function sumMasks(masks, grid) {
     if (!masks.length) return grid.map(() => 1);
     return masks.reduce((accumulator, mask, index) => (index === 0 ? mask : accumulator.map((value, i) => clamp(value + mask[i], 0, 1))), grid.map(() => 0));
   }
 
+  // Flow VMR-090
   function normalizedBandMasks(grid, bands) {
     const rows = Array.isArray(bands) ? bands : [];
     return rows
@@ -1681,6 +1694,7 @@
       .filter(Boolean);
   }
 
+  // Flow VMR-091
   function dichroicTransmitMask(grid, component) {
     const cutOn = numberOrNull(component && component.cut_on_nm);
     if (cutOn !== null) return grid.map((wavelength) => smoothStep(wavelength, cutOn, 2));
@@ -1704,6 +1718,7 @@
    * applies to any optical component.  This function is a pure mechanical
    * executor that maps an op specification to a wavelength mask.
    */
+  // Flow VMR-092
   function executeSingleSpectralOp(op, grid) {
     if (!op || typeof op !== 'object') return grid.map(() => 1);
     const kind = cleanString(op.op).toLowerCase();
@@ -1768,6 +1783,7 @@
    * Each op is applied multiplicatively in order.  The parser decides
    * the exact sequence; the runtime just executes it.
    */
+  // Flow VMR-093
   function executeSpectralOps(ops, grid) {
     if (!Array.isArray(ops) || !ops.length) return grid.map(() => 1);
     let mask = grid.map(() => 1);
@@ -1778,6 +1794,7 @@
     return mask;
   }
 
+  // Flow VMR-094
   function componentMask(component, grid, context) {
     if (!(component && component.spectral_ops && typeof component.spectral_ops === 'object')) {
       throw new Error('[VM] componentMask: component "' + cleanString(component && (component.id || component.display_label || component.label)) + '" is missing parser spectral_ops.');
@@ -1812,6 +1829,7 @@
     return executeSpectralOps(ops, grid);
   }
 
+  // Flow VMR-095
   function sourceCenters(source) {
     const chosen = numberOrNull(source && source.selected_wavelength_nm);
     if (chosen !== null) return [chosen];
@@ -1820,6 +1838,7 @@
     if (explicitCenter !== null) return [explicitCenter];
 
     const values = [];
+    // Flow VMR-096
     const pushCandidate = (value) => {
       const numeric = numberOrNull(value);
       if (numeric !== null && numeric >= 300 && numeric <= 2000) {
@@ -1850,6 +1869,7 @@
     return Array.from(new Set(values));
   }
 
+  // Flow VMR-097
   function broadbandSpectrum(grid, source) {
     const minNm = firstDefinedNumber(source && source.broadband_min_nm, source && source.min_nm, 380) ?? 380;
     const maxNm = firstDefinedNumber(source && source.broadband_max_nm, source && source.max_nm, 760) ?? 760;
@@ -1865,6 +1885,7 @@
     });
   }
 
+  // Flow VMR-098
   function sourceSpectrum(source, grid) {
     const centers = sourceCenters(source);
     const center = centers.length ? centers[0] : null;
@@ -1913,6 +1934,7 @@
     return grid.map(() => 0);
   }
 
+  // Flow VMR-099
   function sourceWeight(source) {
     const explicit = numberOrNull(source && source.user_weight);
     if (explicit !== null) return Math.max(0, explicit);
@@ -1923,6 +1945,7 @@
     return 1;
   }
 
+  // Flow VMR-100
   function fluorophoreBrightnessFactor(fluorophore) {
     const referenceBrightness = 55000 * 0.6;
     const explicitEc = numberOrNull(fluorophore && fluorophore.ec);
@@ -1939,6 +1962,7 @@
     return 1;
   }
 
+  // Flow VMR-101
   function sourceExcitationContribution(sourceSpectrumAtSample, excitationCurve, grid) {
     const overlapPower = integrateSpectrum(multiplyArrays(sourceSpectrumAtSample, excitationCurve), grid);
     const BASELINE_LASER_AREA = 2.12;
@@ -1946,6 +1970,7 @@
     return clamp(strength, 0, 1.5);
   }
 
+  // Flow VMR-102
   function dominantWavelength(spectrum, grid) {
     let max = -Infinity;
     let wavelength = null;
@@ -1959,6 +1984,7 @@
   }
 
 
+  // Flow VMR-103
   function detectorResponse(detector, grid) {
     const kind = cleanString(detector && detector.kind).toLowerCase();
     const className = detectorClass(kind || (detector && detector.endpoint_type));
@@ -2005,6 +2031,7 @@
     return gaussian.map((value) => clamp((floor + ((1 - floor) * value)) * peak, 0, 1.25));
   }
 
+  // Flow VMR-104
   function detectorCollectionBounds(detector) {
     const className = detector && detector.detector_class ? detector.detector_class : detectorClass(detector && (detector.kind || detector.endpoint_type));
     const explicitMin = firstDefinedNumber(
@@ -2033,6 +2060,7 @@
     return { min: center - halfWidth, max: center + halfWidth };
   }
 
+// Flow VMR-105
 function detectorCollectionMask(detector, grid) {
     const className = detector && detector.detector_class ? detector.detector_class : detectorClass(detector && (detector.kind || detector.endpoint_type));
     if (className === 'camera' || className === 'camera_port') return grid.map(() => 1);
@@ -2052,6 +2080,7 @@ function detectorCollectionMask(detector, grid) {
     return bandMask(grid, bounds.min, bounds.max, 8);
   }
 
+  // Flow VMR-106
   function leakageWarningLevel(leakageThroughput) {
     if (leakageThroughput >= 0.1) return 'high';
     if (leakageThroughput >= 0.03) return 'moderate';
@@ -2059,6 +2088,7 @@ function detectorCollectionMask(detector, grid) {
     return 'none';
   }
 
+  // Flow VMR-107
   function leakagePenalty(leakageThroughput) {
     const level = leakageWarningLevel(leakageThroughput);
     if (level === 'high') return 0.2;
@@ -2067,6 +2097,7 @@ function detectorCollectionMask(detector, grid) {
     return 1;
   }
 
+  // Flow VMR-108
   function detectorGatingFactor(detector) {
     if (!detector || detector.supports_time_gating !== true) return 1;
     const delay = numberOrNull(detector.default_gating_delay_ns) ?? 0;
@@ -2078,10 +2109,12 @@ function detectorCollectionMask(detector, grid) {
     return clamp((width + 1) / (width + delay + 1), 0.25, 1);
   }
 
+  // Flow VMR-109
   function applyMask(spectrum, mask) {
     return spectrum.map((value, index) => value * (mask[index] || 0));
   }
 
+  // Flow VMR-110
   function applyComponentSeries(inputSpectrum, components, grid, contextFactory) {
     return (Array.isArray(components) ? components : []).reduce((spectrum, component, index) => {
       if (!component || typeof component !== 'object') return spectrum;
@@ -2099,10 +2132,12 @@ function detectorCollectionMask(detector, grid) {
     }, inputSpectrum.slice());
   }
 
+  // Flow VMR-111
   function branchTargetIds(branch) {
     return normalizeTargetIds(branch && branch.target_ids);
   }
 
+  // Flow VMR-112
   function selectedBranchIdsForSplitter(splitter, branchDefs) {
     const selected = new Set(normalizeTargetIds(splitter && (splitter.selected_branch_ids || splitter.selectedBranchIds || splitter.active_branch_ids || splitter.activeBranchIds)));
     if (!selected.size && splitter && splitter.branch_selection_required && Array.isArray(branchDefs) && branchDefs.length) {
@@ -2111,6 +2146,7 @@ function detectorCollectionMask(detector, grid) {
     return selected;
   }
 
+  // Flow VMR-113
   function applyBranchSequenceSpectrum(inputSpectrum, branchDef, normalizedInstrument, grid) {
     const sequenceComponents = (Array.isArray(branchDef && branchDef.sequence) ? branchDef.sequence : []).map((step) => {
       if (!(step && typeof step === 'object')) return null;
@@ -2140,6 +2176,7 @@ function detectorCollectionMask(detector, grid) {
     return applyComponentSeries(inputSpectrum, sequenceComponents, grid, { mode: 'emission' });
   }
 
+  // Flow VMR-114
   function propagateSplitters(inputSpectrum, splitters, normalizedInstrument, grid) {
     let branches = [{ id: 'main', label: 'Main Path', spectrum: inputSpectrum.slice(), targetIds: [] }];
     (Array.isArray(splitters) ? splitters : []).forEach((splitter, splitterIndex) => {
@@ -2189,6 +2226,7 @@ function detectorCollectionMask(detector, grid) {
     return branches;
   }
 
+  // Flow VMR-115
   function evaluateStedPair(fluorophore, excitationSources, depletionSources, grid) {
     if (!Array.isArray(depletionSources) || depletionSources.length === 0) {
       return {
@@ -2248,11 +2286,13 @@ function detectorCollectionMask(detector, grid) {
     };
   }
 
+  // Flow VMR-116
   function pickPositionValue(mechanism, slot) {
     const positions = mechanism && mechanism.positions ? mechanism.positions : {};
     return positions[String(slot)] || positions[slot] || null;
   }
 
+  // Flow VMR-117
   function mechanismOptionsForRoute(mechanism, route) {
     if (!mechanism || typeof mechanism !== 'object') return [];
     const options = Array.isArray(mechanism.options) && mechanism.options.length
@@ -2265,22 +2305,26 @@ function detectorCollectionMask(detector, grid) {
     return options.filter((option) => routeMatches((option.value && option.value.__routes) || mechanism.__routes, route));
   }
 
+  // Flow VMR-118
   function routeMechanismsForOptimization(rows, route) {
     return (Array.isArray(rows) ? rows : []).filter((mechanism) => routeMatches(mechanism.__routes, route));
   }
 
+  // Flow VMR-119
   function positionValuesForRoute(mechanism, route) {
     return Object.values((mechanism && mechanism.positions) || {}).filter((entry) =>
       routeMatches((entry && entry.__routes) || (mechanism && mechanism.__routes), route)
     );
   }
 
+  // Flow VMR-120
   function pointMaskScore(component, wavelengths, mode) {
     if (!component || !Array.isArray(wavelengths) || !wavelengths.length) return 0;
     const min = Math.floor(Math.min(...wavelengths) - 20);
     const max = Math.ceil(Math.max(...wavelengths) + 20);
     const grid = wavelengthGrid({ min_nm: min, max_nm: max, step_nm: 2 });
     const mask = componentMask(component, grid, { mode });
+    // Flow VMR-121
     const sampleAt = (target) => {
       const idx = grid.reduce((best, wavelength, index) => Math.abs(wavelength - target) < Math.abs(grid[best] - target) ? index : best, 0);
       return mask[idx] || 0;
@@ -2288,6 +2332,7 @@ function detectorCollectionMask(detector, grid) {
     return wavelengths.reduce((sum, target) => sum + sampleAt(target), 0) / wavelengths.length;
   }
 
+  // Flow VMR-122
   function nearestSourceDistance(source, target) {
     const targetNm = numberOrNull(target);
     if (targetNm === null) return Infinity;
@@ -2302,6 +2347,7 @@ function detectorCollectionMask(detector, grid) {
     return Infinity;
   }
 
+  // Flow VMR-123
   function tunedSourceForTarget(source, target) {
     const clone = { ...(source || {}) };
     const targetNm = numberOrNull(target);
@@ -2316,6 +2362,7 @@ function detectorCollectionMask(detector, grid) {
     return clone;
   }
 
+  // Flow VMR-124
   function uniqueByKey(entries, keyFn) {
     const seen = new Set();
     return (Array.isArray(entries) ? entries : []).filter((entry) => {
@@ -2326,6 +2373,7 @@ function detectorCollectionMask(detector, grid) {
     });
   }
 
+  // Flow VMR-125
   function sourceCandidateSetsForRoute(normalizedInstrument, fluorophores, route) {
     const candidates = [];
     const mechanisms = routeMechanismsForOptimization(normalizedInstrument.lightSources, route);
@@ -2360,6 +2408,7 @@ function detectorCollectionMask(detector, grid) {
     return sets.slice(0, 16);
   }
 
+  // Flow VMR-126
   function topMechanismOptions(mechanisms, route, scorer, limit = 3) {
     return routeMechanismsForOptimization(mechanisms, route).map((mechanism) => {
       const scored = mechanismOptionsForRoute(mechanism, route)
@@ -2370,6 +2419,7 @@ function detectorCollectionMask(detector, grid) {
     });
   }
 
+  // Flow VMR-127
   function combineMechanismSelections(groups) {
     const rows = Array.isArray(groups) ? groups : [];
     if (!rows.length) return [[]];
@@ -2384,6 +2434,7 @@ function detectorCollectionMask(detector, grid) {
     return out;
   }
 
+  // Flow VMR-128
   function detectorCandidatesForRoute(normalizedInstrument, fluorophores, route) {
     const emTargets = (Array.isArray(fluorophores) ? fluorophores : []).map((fluor) => numberOrNull(fluor && fluor.emMax)).filter((value) => value !== null);
     const scored = [];
@@ -2408,6 +2459,7 @@ function detectorCollectionMask(detector, grid) {
     return sets;
   }
 
+  // Flow VMR-129
   function splitterSelectionsForRoute(normalizedInstrument, route) {
     const splitters = routeMechanismsForOptimization(normalizedInstrument.splitters, route);
     if (!splitters.length) return [[]];
@@ -2438,6 +2490,7 @@ function detectorCollectionMask(detector, grid) {
 
   const TRAVERSAL_MASKABLE_STAGE_KEYS = new Set(['cube', 'excitation', 'dichroic', 'emission', 'analyzer']);
 
+  // Flow VMR-130
   function selectedRouteStepsForRecord(routeRecord) {
     const record = routeRecord && typeof routeRecord === 'object'
       ? routeRecord
@@ -2453,6 +2506,7 @@ function detectorCollectionMask(detector, grid) {
     return [];
   }
 
+  // Flow VMR-131
   function selectedComponentForMechanism(mechanism, slot) {
     if (!mechanism || slot === undefined || slot === null) return null;
     const option = mechanismOptionsForRoute(mechanism, null).find((entry) => {
@@ -2478,6 +2532,7 @@ function detectorCollectionMask(detector, grid) {
     };
   }
 
+  // Flow VMR-132
   function mechanismSelectionsFromSelection(normalizedInstrument, selection) {
     const catalog = new Map();
     ['cube', 'excitation', 'dichroic', 'emission', 'analyzer'].forEach((stageKey) => {
@@ -2496,12 +2551,14 @@ function detectorCollectionMask(detector, grid) {
     );
   }
 
+  // Flow VMR-133
   function resolveTraversalExecution(selectedRouteSteps, mechanismSelections) {
     if (!Array.isArray(selectedRouteSteps)) return [];
     const byMechanism = mechanismSelections && typeof mechanismSelections === 'object'
       ? mechanismSelections
       : {};
 
+    // Flow VMR-134
     function resolveStep(step) {
       if (!(step && typeof step === 'object')) return step;
 
@@ -2558,6 +2615,7 @@ function detectorCollectionMask(detector, grid) {
     return selectedRouteSteps.map(resolveStep);
   }
 
+  // Flow VMR-135
   function orderedTraversalComponentsFromExecution(resolvedSteps, phase) {
     if (!Array.isArray(resolvedSteps)) return [];
     const mode = phase === 'illumination' ? 'excitation' : 'emission';
@@ -2596,6 +2654,7 @@ function detectorCollectionMask(detector, grid) {
     return ordered;
   }
 
+  // Flow VMR-136
   function materializeTraversalSelection(instrument, selection, options) {
     const normalizedInstrument = instrument
       && typeof instrument === 'object'
@@ -2626,6 +2685,7 @@ function detectorCollectionMask(detector, grid) {
     };
   }
 
+  // Flow VMR-137
   function evaluateConfigurationScore(simulation, fluorophores, tolerance) {
     if (!simulation || simulation.validSelection === false || !Array.isArray(simulation.results) || !simulation.results.length) {
       return null;
@@ -2684,6 +2744,7 @@ function detectorCollectionMask(detector, grid) {
     };
   }
 
+  // Flow VMR-138
   function computeCrosstalkMatrix(results) {
     const rows = Array.isArray(results) ? results : [];
     const bestChannelByFluor = new Map();
@@ -2716,6 +2777,7 @@ function detectorCollectionMask(detector, grid) {
     return matrix;
   }
 
+  // Flow VMR-139
   function optimizeLightPath(fluorophores, instrument, options) {
     const normalizedInstrument = normalizeInstrumentPayload(instrument);
     const fluorList = Array.isArray(fluorophores) ? fluorophores.filter(Boolean) : [];
@@ -2905,6 +2967,7 @@ function detectorCollectionMask(detector, grid) {
     return sharedResult;
   }
 
+  // Flow VMR-140
   function selectionIsValid(validPaths, selectionMap) {
     if (!Array.isArray(validPaths) || !validPaths.length) return true;
     const requiredEntries = Object.entries(selectionMap || {}).filter(([, value]) => Number.isFinite(value));
@@ -2913,6 +2976,7 @@ function detectorCollectionMask(detector, grid) {
   }
 
 
+  // Flow VMR-141
   function knownDetectorCatalog(normalizedInstrument) {
     const catalog = [];
     (Array.isArray(normalizedInstrument && normalizedInstrument.detectors) ? normalizedInstrument.detectors : []).forEach((mechanism) => {
@@ -2938,6 +3002,7 @@ function detectorCollectionMask(detector, grid) {
     });
   }
 
+  // Flow VMR-142
   function detectorIdentifiers(detector) {
     const ids = new Set();
     [
@@ -2954,6 +3019,7 @@ function detectorCollectionMask(detector, grid) {
     return ids;
   }
 
+  // Flow VMR-143
   function hydrateDetectorSelection(detector, normalizedInstrument) {
     const catalog = knownDetectorCatalog(normalizedInstrument);
     const ids = detectorIdentifiers(detector);
@@ -2982,6 +3048,7 @@ function detectorCollectionMask(detector, grid) {
     };
   }
 
+  // Flow VMR-144
   function branchAcceptsDetector(branch, detector) {
     if (!branch || !branch.splitterId) return true;
     const targets = Array.isArray(branch && branch.targetIds) ? branch.targetIds : branchTargetIds(branch);
@@ -2990,6 +3057,7 @@ function detectorCollectionMask(detector, grid) {
     return targets.some((target) => ids.has(normalizeIdentifier(target)));
   }
 
+  // Flow VMR-145
   function simulateInstrument(instrument, selection, fluorophores, options) {
     const normalizedInstrument = normalizeInstrumentPayload(instrument, options);
     const activeRoute = cleanString(options && options.currentRoute).toLowerCase()
@@ -3044,8 +3112,10 @@ function detectorCollectionMask(detector, grid) {
       throw new Error('[VM] simulateInstrument: selection is missing ordered traversal components from parser route steps.');
     }
     const illuminationOrderedRaw = illuminationOrdered.map((entry) => entry.component);
+    // Flow VMR-146
     const illuminationOrderedCtx = (component, index) => ({ mode: illuminationOrdered[index].mode });
     const detectionOrderedRaw = detectionOrdered.map((e) => e.component);
+    // Flow VMR-147
     const detectionOrderedCtx = (component, index) => ({ mode: detectionOrdered[index].mode });
 
     [
@@ -3064,6 +3134,7 @@ function detectorCollectionMask(detector, grid) {
     // mechanism position. This is authoritative installation metadata, unlike a
     // wavelength guess from incomplete spectra. Reject a selected position when
     // none of the selected sources is recorded as compatible.
+    // Flow VMR-148
     const hardwareId = (value) => {
       const raw = cleanString(value);
       if (!raw) return '';
@@ -3313,6 +3384,7 @@ function detectorCollectionMask(detector, grid) {
       }
     });
 
+    // Flow VMR-149
     const pairwiseCrosstalkForTargetRow = (targetRow) => {
       const targetSignal = Math.max((targetRow && targetRow.detectorWeightedIntensity) || 0, 1e-12);
       return results.reduce((sum, sourceRow) => {
@@ -3377,7 +3449,6 @@ function detectorCollectionMask(detector, grid) {
 
   return {
     normalizeRouteTags,
-    routeLabel,
 
     routesFromObject,
     routeMatches,
@@ -3395,7 +3466,6 @@ function detectorCollectionMask(detector, grid) {
     normalizeFPbaseSpectraResponse,
     normalizeFluorophoreDetail,
     setFluorophoreState,
-    searchFallbackFluorophores,
     fluorophoreSpectra,
     normalizePoints,
     wavelengthGrid,

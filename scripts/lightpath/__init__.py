@@ -17,7 +17,6 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "parse_strict_canonical_light_path_model": ("scripts.lightpath.parse_canonical", "parse_strict_canonical_light_path_model"),
     "has_legacy_light_path_input": ("scripts.lightpath.legacy_import", "has_legacy_light_path_input"),
     "import_legacy_light_path_model": ("scripts.lightpath.legacy_import", "import_legacy_light_path_model"),
-    "migrate_instrument_to_light_path_v2": ("scripts.lightpath.legacy_import", "migrate_instrument_to_light_path_v2"),
     "validate_light_path": ("scripts.lightpath.validate_contract", "validate_light_path"),
     "validate_light_path_warnings": ("scripts.lightpath.validate_contract", "validate_light_path_warnings"),
     "validate_filter_cube_warnings": ("scripts.lightpath.validate_contract", "validate_filter_cube_warnings"),
@@ -33,6 +32,7 @@ __all__ = sorted(_EXPORTS)
 
 
 def __getattr__(name: str) -> Any:
+    """(Flow LP-001)"""
     if name not in _EXPORTS:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     module_name, attr_name = _EXPORTS[name]
@@ -43,4 +43,5 @@ def __getattr__(name: str) -> Any:
 
 
 def __dir__() -> list[str]:
+    """(Flow LP-002)"""
     return sorted([*globals(), *_EXPORTS])

@@ -21,7 +21,7 @@ from scripts.validation.vocabulary import Vocabulary, build_repository_vocabular
 
 @dataclass
 class InstrumentBuildContext:
-    """Single source build context for one instrument.
+    """Single source build context for one instrument.  (Flow BC-001)
 
     Fields are intentionally separated between canonical DTOs, derived view DTOs,
     export payloads, and diagnostics.
@@ -42,6 +42,7 @@ class InstrumentBuildContext:
 
 
 def _diag(*, severity: str, code: str, path: str, message: str, source: str, affected_export: str) -> dict[str, str]:
+    """(Flow BC-002)"""
     return {
         "severity": severity,
         "code": code,
@@ -56,7 +57,7 @@ def _build_vm_payload_from_canonical_lightpath(
     canonical_lightpath_dto: dict[str, Any],
     diagnostics: list[dict[str, str]],
 ) -> dict[str, Any]:
-    """Build VM export payload strictly from canonical light-path DTO.
+    """Build VM export payload strictly from canonical light-path DTO.  (Flow BC-003)
 
     VM payload source-of-truth is canonical light-path DTO only. Dashboard optical
     path view DTOs (`hardware.optical_path`, `route_renderables`, etc.) are
@@ -86,7 +87,7 @@ def build_instrument_context(
     build_methods_view_dto,
     build_llm_inventory_record,
 ) -> InstrumentBuildContext:
-    """Construct a single build context for one already-validated instrument.
+    """Construct a single build context for one already-validated instrument.  (Flow BC-004)
 
     The context is built once and may be passed to dashboard rendering, methods
     export, LLM export, VM export, and audit/report code to avoid divergent data
@@ -191,6 +192,7 @@ def build_instrument_context(
 
 
 def _normalized_light_source_payload(light_source: dict[str, Any], get_val: Any) -> dict[str, Any]:
+    """(Flow BC-005)"""
     return {
         "id": get_val(light_source, "id"),
         "kind": get_val(light_source, "kind"),
@@ -215,6 +217,7 @@ def _normalized_light_source_payload(light_source: dict[str, Any], get_val: Any)
 
 
 def _normalized_detector_payload(detector: dict[str, Any], get_val: Any) -> dict[str, Any]:
+    """(Flow BC-006)"""
     return {
         "id": get_val(detector, "id"),
         "kind": get_val(detector, "kind"),
@@ -241,6 +244,7 @@ def _normalized_detector_payload(detector: dict[str, Any], get_val: Any) -> dict
 
 
 def clean_text(value: Any) -> str:
+    """(Flow BC-007)"""
     if not isinstance(value, str):
         return ""
 
@@ -254,13 +258,15 @@ INSTRUMENT_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def is_valid_instrument_id(value: str) -> bool:
+    """(Flow BC-008)"""
     return bool(INSTRUMENT_ID_PATTERN.fullmatch(value))
 
 
 def strip_empty_values(data: Any) -> Any:
-    """Recursively remove empty optional values while preserving False/0."""
+    """Recursively remove empty optional values while preserving False/0.  (Flow BC-009)"""
 
     def is_empty(value: Any) -> bool:
+        """(Flow BC-010)"""
         if value is None:
             return True
         if isinstance(value, str):
@@ -294,6 +300,7 @@ _DEFAULT_REPOSITORY_VOCABULARY: Vocabulary | None = None
 
 
 def _default_repository_vocabulary() -> Vocabulary:
+    """(Flow BC-011)"""
     global _DEFAULT_REPOSITORY_VOCABULARY
     if _DEFAULT_REPOSITORY_VOCABULARY is None:
         _DEFAULT_REPOSITORY_VOCABULARY = build_repository_vocabulary(Path(__file__).resolve().parents[1])
@@ -301,10 +308,11 @@ def _default_repository_vocabulary() -> Vocabulary:
 
 
 def normalize_software(raw: Any, *, vocabulary: Vocabulary | None = None) -> list[dict[str, str]]:
-    """Normalize software metadata through the authoritative role vocabulary."""
+    """Normalize software metadata through the authoritative role vocabulary.  (Flow BC-012)"""
     vocabulary = vocabulary or _default_repository_vocabulary()
 
     def normalize_role(value: Any, fallback: str = "other") -> str:
+        """(Flow BC-013)"""
         role = clean_text(value)
         if not role:
             return fallback
@@ -355,6 +363,7 @@ def normalize_software(raw: Any, *, vocabulary: Vocabulary | None = None) -> lis
 
 
 def normalize_software_status(raw: Any) -> str:
+    """(Flow BC-014)"""
     value = clean_text(raw).lower()
     if value in {"documented", "not_applicable", "unknown"}:
         return value
@@ -362,11 +371,12 @@ def normalize_software_status(raw: Any) -> str:
 
 
 def normalize_hardware(raw: Any) -> dict[str, Any]:
-    """Normalize hardware into schema-native canonical keys and strip empty values."""
+    """Normalize hardware into schema-native canonical keys and strip empty values.  (Flow BC-015)"""
     if not isinstance(raw, dict):
         return {}
 
     def get_val(data: dict[str, Any], *keys: str) -> Any:
+        """(Flow BC-016)"""
         for key in keys:
             if key in data:
                 return data.get(key)
@@ -462,6 +472,7 @@ def normalize_hardware(raw: Any) -> dict[str, Any]:
 
 
 def _derive_capabilities_from_legacy_modalities(modalities: list[str]) -> dict[str, list[str]]:
+    """(Flow BC-017)"""
     imaging = {'confocal_point','confocal_spinning_disk','widefield_fluorescence','tirf','multiphoton','light_sheet','sim','sted','resolft','smlm','ism'}
     contrast = {'transmitted_brightfield','reflected_brightfield','phase_contrast','differential_phase_contrast','dic','darkfield','polarized_light','optical_sectioning'}
     readouts = {'spectral_imaging','flim','fcs','fret'}
@@ -480,6 +491,7 @@ def _derive_capabilities_from_legacy_modalities(modalities: list[str]) -> dict[s
 
 
 def _normalize_light_paths(light_paths_raw: Any) -> list[dict[str, Any]]:
+    """(Flow BC-018)"""
     routes=[]
     if not isinstance(light_paths_raw,list):
         return routes
@@ -496,7 +508,7 @@ def _normalize_light_paths(light_paths_raw: Any) -> list[dict[str, Any]]:
         routes.append(route)
     return routes
 def normalize_instrument_dto(payload: dict[str, Any], source_file: Path, *, retired: bool) -> dict[str, Any] | None:
-    """Build canonical instrument DTO used by dashboard templates and exports."""
+    """Build canonical instrument DTO used by dashboard templates and exports.  (Flow BC-019)"""
     inst_section = payload.get("instrument")
     if not isinstance(inst_section, dict):
         inst_section = {}
@@ -692,6 +704,7 @@ def normalize_instrument_dto(payload: dict[str, Any], source_file: Path, *, reti
 
 def _discover_image_filename(instrument_id: str) -> str:
     # prefer local jpg/png assets if present
+    """(Flow BC-020)"""
     for ext in (".jpg", ".jpeg", ".png", ".webp", ".svg"):
         candidate = Path("assets/images") / f"{instrument_id}{ext}"
         if candidate.exists():

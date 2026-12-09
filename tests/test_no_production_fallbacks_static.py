@@ -25,7 +25,6 @@ LEGACY_IMPORT_WHITELIST = {
     "scripts/lightpath/__init__.py",
     "scripts/lightpath/vm_payload.py",
     "scripts/lightpath/validate_contract.py",
-    "scripts/migrate_light_paths.py",
     "scripts/full_audit.py",
     "scripts/validate.py",
     "scripts/validation/instrument.py",

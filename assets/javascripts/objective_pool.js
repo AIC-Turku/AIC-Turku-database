@@ -1,6 +1,7 @@
 /* Progressive enhancement only: inventory facts and warnings come from the validated view. */
 (function () {
   'use strict';
+  // Flow OPJ-001
   function init() {
     const root = document.getElementById('objective-pool');
     if (!root || root.dataset.initialized) return;
@@ -15,6 +16,7 @@
     const instrument = root.querySelector('#pool-instrument');
     const installation = root.querySelector('#pool-installation');
     const linkFeedback = root.querySelector('#pool-link-feedback');
+    // Flow OPJ-002
     function reconcileControls(changed) {
       if (changed === instrument && instrument.value) {
         view.value = 'instrument';
@@ -25,8 +27,10 @@
       instrument.disabled = poolOnly;
       installation.disabled = poolOnly;
     }
+    // Flow OPJ-003
     const normal = value => String(value).normalize('NFKC').toLowerCase()
       .replace(/[\u2010-\u2015]/g, '-').replace(/\u00d7/g, 'x').replace(/(\d),(\d)/g, '$1.$2');
+    // Flow OPJ-004
     function apply() {
       const tokens = normal(search.value).trim().split(/\s+/).filter(Boolean);
       let count = 0;
@@ -47,6 +51,7 @@
       root.querySelector('#pool-count').textContent = `Showing ${count} of ${items.length} records.`;
       root.querySelector('#pool-no-results').hidden = count !== 0;
     }
+    // Flow OPJ-005
     function reset() {
       search.value = '';
       filters.forEach(filter => { filter.value = ''; });
@@ -84,6 +89,7 @@
         }
       });
     });
+    // Flow OPJ-006
     function revealLinkedRecord() {
       let id;
       try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (error) { return; }

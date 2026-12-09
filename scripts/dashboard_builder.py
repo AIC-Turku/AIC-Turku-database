@@ -18,10 +18,12 @@ def main(
     strict: bool = True,
     allowed_record_types: tuple[str, ...] = DEFAULT_ALLOWED_RECORD_TYPES,
 ) -> int:
+    """(Flow DB-001)"""
     return render_site(strict=strict, allowed_record_types=allowed_record_types)
 
 
 def _parse_args() -> argparse.Namespace:
+    """(Flow DB-002)"""
     parser = argparse.ArgumentParser(description="Build MkDocs Material dashboard pages from YAML ledgers.")
     strict_group = parser.add_mutually_exclusive_group()
     strict_group.add_argument(

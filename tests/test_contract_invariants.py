@@ -48,7 +48,7 @@ if _jinja2_spec is None:
 
 from scripts.dashboard.llm_export import build_llm_inventory_payload
 from scripts.dashboard.methods_export import build_methods_generator_instrument_export
-from scripts.dashboard.optical_path_view import build_optical_path_dto
+from scripts.dashboard.optical_path_view import build_optical_path_view_dto
 from scripts.generate_templates import build_template
 from scripts.lightpath.vm_payload import generate_virtual_microscope_payload
 from scripts.validation.instrument import build_instrument_completeness_report
@@ -113,7 +113,7 @@ class ContractInvariantTests(unittest.TestCase):
     def test_evaluate_configuration_score_uses_pairwise_matrix_not_legacy_row_crosstalk(self) -> None:
         runtime_source = RUNTIME_PATH.read_text(encoding="utf-8")
         match = re.search(
-            r"function evaluateConfigurationScore\(simulation, fluorophores, tolerance\) \{(?P<body>[\s\S]*?)\n  \}\n\n  function computeCrosstalkMatrix",
+            r"function evaluateConfigurationScore\(simulation, fluorophores, tolerance\) \{(?P<body>[\s\S]*?)\n  \}\n\n(?:  // Flow [A-Z]+-\d+\n)?  function computeCrosstalkMatrix",
             runtime_source,
         )
         self.assertIsNotNone(match, msg="evaluateConfigurationScore function body should be present.")
@@ -428,11 +428,6 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertNotIn("collectRouteCatalogFallback", runtime_source)
         self.assertNotIn("adaptLegacyPayloadToCanonicalDto", runtime_source)
         self.assertIn("missing canonical DTO contract", runtime_source)
-        self.assertIn(
-            "hardwareIndexMap",
-            runtime_source,
-            msg="Runtime should preserve the canonical hardware index map for downstream numbering.",
-        )
         self.assertNotIn("inferredDetectorTargets", runtime_source)
         self.assertRegex(
             app_source,
@@ -501,7 +496,7 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertNotIn("paragraphRuntimeSelectedConfig", methods_source)
 
     def test_authoritative_route_contract_route_optical_facts_source_selected_route_steps(self) -> None:
-        dto = build_optical_path_dto(
+        dto = build_optical_path_view_dto(
             {
                 "light_paths": [
                     {

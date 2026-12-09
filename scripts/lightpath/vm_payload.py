@@ -52,15 +52,17 @@ from scripts.lightpath.spectral_ops import (
 
 
 def _json_clone(value: Any) -> Any:
-    """Return a JSON-compatible deep copy matching the monolith behavior."""
+    """Return a JSON-compatible deep copy matching the monolith behavior.  (Flow VP-001)"""
     return json.loads(json.dumps(value))
 
 
 def _is_missing_vocab_label(value: Any) -> bool:
+    """(Flow VP-002)"""
     return isinstance(value, str) and "missing vocabulary translation" in value.lower()
 
 
 def _normalize_splitter_runtime_contract(splitter_payload: dict[str, Any]) -> None:
+    """(Flow VP-003)"""
     branches = [b for b in (splitter_payload.get("branches") or []) if isinstance(b, dict)]
     for index, branch in enumerate(branches, start=1):
         branch_id = _clean_identifier(branch.get("id") or branch.get("branch_id"))
@@ -107,7 +109,7 @@ def generate_virtual_microscope_payload(
     vocab: VocabLookup | None = None,
     compatibility_mode: bool = False,
 ) -> dict:
-    """Build the authoritative canonical DTO plus explicit downstream projections.
+    """Build the authoritative canonical DTO plus explicit downstream projections.  (Flow VP-004)
 
     Top-level DTO fields are the canonical contract consumed across the
     repository:
@@ -141,7 +143,7 @@ def _generate_virtual_microscope_payload_inner(
     include_inferred_terminals: bool = False,
     compatibility_mode: bool = False,
 ) -> dict:
-    """Inner implementation; caller is responsible for active vocab context."""
+    """Inner implementation; caller is responsible for active vocab context.  (Flow VP-005)"""
     parser_input = instrument_dict if isinstance(instrument_dict, dict) else {}
 
     canonical = (
@@ -229,6 +231,7 @@ def _generate_virtual_microscope_payload_inner(
     }
 
     def terminal_from_endpoint(endpoint: dict[str, Any], index: int) -> dict[str, Any]:
+        """(Flow VP-006)"""
         payload_row = _terminal_payload_from_endpoint(index, endpoint)
 
         modalities = _normalize_routes(endpoint.get("routes"))
@@ -273,7 +276,7 @@ def _generate_virtual_microscope_payload_inner(
         *,
         route_owned: bool,
     ) -> dict[str, Any]:
-        """Build one runtime splitter from a route-owned branch block or a legacy element."""
+        """Build one runtime splitter from a route-owned branch block or a legacy element.  (Flow VP-007)"""
         candidate_terminals = _candidate_terminals_for_routes(payload["terminals"], routes)
         raw_splitter: dict[str, Any] = {
             "name": source.get("name") or source.get("display_label") or f"Splitter {index + 1}",

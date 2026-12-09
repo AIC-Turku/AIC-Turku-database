@@ -50,6 +50,7 @@ from scripts.validate import (
 
 
 def _as_serializable(value: Any) -> Any:
+    """(Flow FA-001)"""
     if is_dataclass(value):
         return asdict(value)
     if isinstance(value, dict):
@@ -60,10 +61,12 @@ def _as_serializable(value: Any) -> Any:
 
 
 def _collect_yaml_error_dicts(load_errors: list[YamlLoadError]) -> list[dict[str, str]]:
+    """(Flow FA-002)"""
     return [{"path": item.path, "message": item.message} for item in load_errors]
 
 
 def _issue_dict(issue: Any) -> dict[str, str]:
+    """(Flow FA-003)"""
     return {
         "code": getattr(issue, "code", "unknown"),
         "path": getattr(issue, "path", ""),
@@ -72,28 +75,33 @@ def _issue_dict(issue: Any) -> dict[str, str]:
 
 
 def _issue_counter(issues: list[Any]) -> dict[str, int]:
+    """(Flow FA-004)"""
     counter = Counter(getattr(issue, "code", "unknown") for issue in issues)
     return dict(sorted(counter.items(), key=lambda item: (-item[1], item[0])))
 
 
 def _top_items(counter_map: Counter | dict[str, int], limit: int = 10) -> list[dict[str, Any]]:
+    """(Flow FA-005)"""
     counter = Counter(counter_map)
     return [{"name": name, "count": count} for name, count in counter.most_common(limit)]
 
 
 def _coerce_component_list(value: Any) -> list[dict[str, Any]]:
+    """(Flow FA-006)"""
     if isinstance(value, list):
         return [item for item in value if isinstance(item, dict)]
     return []
 
 
 def _is_non_spectral_routing_control_step(step: dict[str, Any]) -> bool:
+    """(Flow FA-007)"""
     stage_role = str(step.get("stage_role") or "").strip().lower()
     component_type = str(step.get("component_type") or "").strip().lower()
     return stage_role in {"splitter", "port_selector"} or component_type in {"splitter", "port_selector"}
 
 
 def _source_readiness_issue(index: int, source: dict[str, Any]) -> list[dict[str, str]]:
+    """(Flow FA-008)"""
     label = source.get("model") or source.get("manufacturer") or source.get("name") or f"source_{index + 1}"
     issues: list[dict[str, str]] = []
     if not source.get("kind"):
@@ -137,6 +145,7 @@ def _source_readiness_issue(index: int, source: dict[str, Any]) -> list[dict[str
 
 
 def _detector_readiness_issue(index: int, detector: dict[str, Any], vocabulary: Vocabulary) -> list[dict[str, str]]:
+    """(Flow FA-009)"""
     label = detector.get("model") or detector.get("manufacturer") or detector.get("name") or f"detector_{index + 1}"
     issues: list[dict[str, str]] = []
     if not detector.get("kind"):
@@ -165,6 +174,7 @@ def _detector_readiness_issue(index: int, detector: dict[str, Any], vocabulary: 
 
 
 def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: Vocabulary | None = None) -> dict[str, Any]:
+    """(Flow FA-010)"""
     vocabulary = vocabulary or build_repository_vocabulary(Path(__file__).resolve().parents[1])
     canonical = instrument.get("canonical") if isinstance(instrument.get("canonical"), dict) else {}
     hardware = canonical.get("hardware") if isinstance(canonical.get("hardware"), dict) else {}
@@ -454,6 +464,7 @@ def audit_virtual_microscope_instrument(instrument: dict[str, Any], vocabulary: 
 
 
 def audit_fpbase_runtime_contract(repo_root: Path) -> dict[str, Any]:
+    """(Flow FA-011)"""
     runtime_path = repo_root / "scripts" / "templates" / "virtual_microscope_runtime.js"
     fixture_path = repo_root / "tests" / "fixtures" / "fpbase_mcherry_bundle.json"
     if not runtime_path.exists():
@@ -524,7 +535,7 @@ def audit_fpbase_runtime_contract(repo_root: Path) -> dict[str, Any]:
 
 
 def audit_js_runtime_authority(repo_root: Path) -> dict[str, Any]:
-    """Verify JS templates consume parser-selected execution directly, not reconstructed optics.
+    """Verify JS templates consume parser-selected execution directly, not reconstructed optics.  (Flow FA-012)
 
     This checks that:
     1. App JS uses resolvedExecution/orderedComponentsFromExecution — not DOM-derived order
@@ -663,6 +674,7 @@ def generate_full_audit(
     include_retired: bool = True,
     allowed_record_types: tuple[str, ...] = DEFAULT_ALLOWED_RECORD_TYPES,
 ) -> dict[str, Any]:
+    """(Flow FA-013)"""
     cwd_before = Path.cwd()
     repo_root = repo_root.resolve()
     try:
@@ -828,6 +840,7 @@ def generate_full_audit(
 
 
 def render_markdown_report(report: dict[str, Any]) -> str:
+    """(Flow FA-014)"""
     lines = [
         "# Repository Audit",
         "",
@@ -963,6 +976,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """(Flow FA-015)"""
     parser = argparse.ArgumentParser(description="Run a full repository audit.")
     parser.add_argument("--repo-root", default=".", help="Repository root to audit.")
     parser.add_argument("--json-out", default="audit/full_audit.json", help="Path for JSON audit output, relative to repo root unless absolute.")
@@ -977,6 +991,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _resolve_output_path(repo_root: Path, raw_path: str) -> Path:
+    """(Flow FA-016)"""
     candidate = Path(raw_path)
     if candidate.is_absolute():
         return candidate
@@ -984,6 +999,7 @@ def _resolve_output_path(repo_root: Path, raw_path: str) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """(Flow FA-017)"""
     args = parse_args(argv)
     repo_root = Path(args.repo_root).resolve()
     allowed_record_types = tuple(item.strip() for item in args.allowed_record_types.split(",") if item.strip()) or DEFAULT_ALLOWED_RECORD_TYPES

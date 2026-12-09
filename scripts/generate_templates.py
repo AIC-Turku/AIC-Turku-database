@@ -14,6 +14,7 @@ import subprocess
 
 @dataclass
 class Rule:
+    """(Flow GT-001)"""
     path: str
     title: str
     rationale: str
@@ -27,6 +28,7 @@ class Rule:
 
 @dataclass
 class Node:
+    """(Flow GT-002)"""
     kind: str = "mapping"  # mapping | list | object_map | scalar
     children: dict[str, "Node"] = field(default_factory=dict)
     item: "Node" | None = None
@@ -41,6 +43,7 @@ SCHEMA_TARGETS = (
 
 
 def _load_yaml(path: Path) -> dict:
+    """(Flow GT-003)"""
     try:
         import yaml  # type: ignore
 
@@ -63,16 +66,19 @@ def _load_yaml(path: Path) -> dict:
 
 
 def _default_title(path: str) -> str:
+    """(Flow GT-004)"""
     leaf = path.split(".")[-1].replace("[]", "").replace("{}", "")
     return leaf.replace("_", " ").strip().title() or path
 
 
 def _default_group(path: str) -> str:
+    """(Flow GT-005)"""
     top = path.split(".")[0].replace("[]", "").replace("{}", "")
     return top.replace("_", " ").strip().title()
 
 
 def _extract_rules(schema: dict) -> list[Rule]:
+    """(Flow GT-006)"""
     rules: list[Rule] = []
     seen_paths: set[str] = set()
 
@@ -130,6 +136,7 @@ def _extract_rules(schema: dict) -> list[Rule]:
 
 
 def _load_vocab_values(schema: dict) -> dict[str, list[str]]:
+    """(Flow GT-007)"""
     registry = schema.get("vocab_registry")
     if not isinstance(registry, dict):
         return {}
@@ -162,6 +169,7 @@ def _load_vocab_values(schema: dict) -> dict[str, list[str]]:
 
 
 def _ensure_child(mapping_node: Node, key: str, kind: str = "mapping") -> Node:
+    """(Flow GT-008)"""
     if key not in mapping_node.children:
         mapping_node.children[key] = Node(kind=kind)
         return mapping_node.children[key]
@@ -182,13 +190,14 @@ def _ensure_child(mapping_node: Node, key: str, kind: str = "mapping") -> Node:
 
 
 def _rule_leaf_kind(rule: Rule) -> str:
+    """(Flow GT-009)"""
     if rule.value_type in {"mapping", "object"}:
         return "mapping"
     return "list" if rule.value_type == "list" else "scalar"
 
 
 def _insert_rule(root: Node, rule: Rule) -> None:
-    """Insert a schema rule into the template tree.
+    """Insert a schema rule into the template tree.  (Flow GT-010)
 
     Path token suffixes map to structure semantics:
     - ``[]`` => list item wildcard
@@ -238,6 +247,7 @@ def _insert_rule(root: Node, rule: Rule) -> None:
 
 
 def _rule_default_value(rule: Rule | None) -> object:
+    """(Flow GT-011)"""
     if rule is None:
         return ""
 
@@ -256,6 +266,7 @@ def _rule_default_value(rule: Rule | None) -> object:
 
 
 def _yaml_scalar(value: object) -> str:
+    """(Flow GT-012)"""
     if value is None:
         return "null"
     if isinstance(value, bool):
@@ -266,10 +277,12 @@ def _yaml_scalar(value: object) -> str:
 
 
 def _top_key(path: str) -> str:
+    """(Flow GT-013)"""
     return path.split(".")[0].replace("[]", "").replace("{}", "")
 
 
 def _build_group_lookup(rules: list[Rule]) -> dict[str, str]:
+    """(Flow GT-014)"""
     pretty_names = {
         "instrument": "Instrument",
         "modalities": "Imaging Modalities",
@@ -285,11 +298,13 @@ def _build_group_lookup(rules: list[Rule]) -> dict[str, str]:
 
 
 def _banner(title: str) -> list[str]:
+    """(Flow GT-015)"""
     clean = title.strip().upper() or "SECTION"
     return ["# -----------------------------------------------------------------------------", f"# {clean}", "# -----------------------------------------------------------------------------"]
 
 
 def _allowed_values_comment(rule: Rule, vocab_values: dict[str, list[str]]) -> str | None:
+    """(Flow GT-016)"""
     if rule.allowed_values:
         return "Allowed values: " + ", ".join(str(v) for v in rule.allowed_values)
     if rule.vocab and rule.vocab in vocab_values and vocab_values[rule.vocab]:
@@ -298,6 +313,7 @@ def _allowed_values_comment(rule: Rule, vocab_values: dict[str, list[str]]) -> s
 
 
 def _inline_comment(rule: Rule | None, vocab_values: dict[str, list[str]]) -> str:
+    """(Flow GT-017)"""
     if rule is None:
         return ""
 
@@ -319,6 +335,7 @@ def _render_node(
     top_key_groups: dict[str, str],
     top_level: bool = False,
 ) -> list[str]:
+    """(Flow GT-018)"""
     lines: list[str] = []
     prefix = " " * indent
 
@@ -354,6 +371,7 @@ def _render_node(
 
 
 def _render_list(node: Node, indent: int, vocab_values: dict[str, list[str]], top_key_groups: dict[str, str]) -> list[str]:
+    """(Flow GT-019)"""
     prefix = " " * indent
 
     item = node.item or Node(kind="scalar", rule=node.rule)
@@ -366,6 +384,7 @@ def _render_list(node: Node, indent: int, vocab_values: dict[str, list[str]], to
 
 
 def _render_object_map(node: Node, indent: int, vocab_values: dict[str, list[str]], top_key_groups: dict[str, str]) -> list[str]:
+    """(Flow GT-020)"""
     prefix = " " * indent
     entry_key = node.rule.example_key if node.rule and node.rule.example_key else "example_key"
     item = node.item or Node(kind="mapping")
@@ -379,6 +398,7 @@ def _render_object_map(node: Node, indent: int, vocab_values: dict[str, list[str
 
 
 def build_template(schema_path: Path) -> str:
+    """(Flow GT-021)"""
     schema = _load_yaml(schema_path)
     rules = _extract_rules(schema)
 
@@ -400,6 +420,7 @@ def build_template(schema_path: Path) -> str:
 
 
 def main() -> int:
+    """(Flow GT-022)"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if generated output differs from templates on disk.")
     args = parser.parse_args()

@@ -14,7 +14,7 @@ from scripts.dashboard.instrument_view import vocab_label
 
 
 class ObjectiveCatalogueError(ValueError):
-    """Catalogue input cannot be represented faithfully."""
+    """Catalogue input cannot be represented faithfully.  (Flow OC-001)"""
 
 
 INSTALLATION_LABELS = {
@@ -25,7 +25,7 @@ INSTALLATION_LABELS = {
 
 
 def _exclusion_ids(values, known_ids: set[str], setting: str) -> set[str]:
-    """Validate one authored exclusion list; never infer from model names."""
+    """Validate one authored exclusion list; never infer from model names.  (Flow OC-002)"""
     if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
         raise ObjectiveCatalogueError(f"{setting} must be a list of instrument IDs")
     if len(values) != len(set(values)) or set(values) - known_ids:
@@ -34,7 +34,7 @@ def _exclusion_ids(values, known_ids: set[str], setting: str) -> set[str]:
 
 
 def excluded_instruments(facility: dict, known_ids: set[str]) -> set[str]:
-    """Explicit presentation exclusions, never inferred from model names.
+    """Explicit presentation exclusions, never inferred from model names.  (Flow OC-003)
 
     A record withheld from the whole public site is necessarily withheld from
     the catalogue, so `facility.non_public_instrument_ids` is honoured here
@@ -62,10 +62,12 @@ def excluded_instruments(facility: dict, known_ids: set[str]) -> set[str]:
 
 
 def _text(value) -> str:
+    """(Flow OC-004)"""
     return str(value).strip() if value is not None else ""
 
 
 def _number(value) -> float | None:
+    """(Flow OC-005)"""
     if isinstance(value, bool) or value is None or value == "":
         return None
     try:
@@ -77,12 +79,13 @@ def _number(value) -> float | None:
 
 def instrument_catalogue_link(instrument_id: str) -> str:
     # Keep the existing public path so previously shared pool links continue working.
+    """(Flow OC-006)"""
     return "../../objective_pool.md?instrument=" + quote(instrument_id, safe="")
 
 
 def build_objective_catalogue_view(pool: dict, instruments: list[dict], vocabulary,
                                   facility: dict | None = None) -> dict:
-    """Join validated views, preserving each source record and boolean/null state.
+    """Join validated views, preserving each source record and boolean/null state.  (Flow OC-007)
 
     `instruments` are loader/build records containing their canonical instrument DTO.
     A product code is deliberately never used as a record key or deduplication key.
@@ -192,6 +195,7 @@ def build_objective_catalogue_view(pool: dict, instruments: list[dict], vocabula
             "working_distance_verification_note", "working_distance_verification_source"))
 
     def options(key, label_key):
+        """(Flow OC-008)"""
         labels = {}
         for row in rows:
             labels.setdefault(row[key], row[label_key])

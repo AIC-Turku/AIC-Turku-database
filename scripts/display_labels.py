@@ -19,7 +19,7 @@ from typing import Any, Protocol
 
 
 class VocabLookup(Protocol):
-    """Minimal interface expected from the ``Vocabulary`` class in *validate.py*."""
+    """Minimal interface expected from the ``Vocabulary`` class in *validate.py*.  (Flow DL-001)"""
 
     terms_by_vocab: dict[str, dict[str, Any]]
 
@@ -38,7 +38,7 @@ def resolve_display_label(
     *,
     explicit_label: str | None = None,
 ) -> str:
-    """Return the best available display label for *raw_value*.
+    """Return the best available display label for *raw_value*.  (Flow DL-002)
 
     Lookup order:
     1. *explicit_label* (already attached to the source data / DTO).
@@ -66,7 +66,7 @@ def resolve_vocab_label(
     vocab_name: str,
     raw_value: str | None,
 ) -> str:
-    """Shorthand: look up a single vocabulary term and return its label.
+    """Shorthand: look up a single vocabulary term and return its label.  (Flow DL-003)
 
     Falls back to the raw value with the missing marker when the vocabulary
     does not contain the term.
@@ -82,7 +82,7 @@ def resolve_route_label(
     *,
     explicit_name: str | None = None,
 ) -> str:
-    """Return a display label for a light-path route identifier."""
+    """Return a display label for a light-path route identifier.  (Flow DL-004)"""
     return resolve_display_label(
         route_id,
         vocab_name="optical_routes",
@@ -95,7 +95,7 @@ def resolve_component_type_label(
     component_type: str,
     vocab: VocabLookup | None = None,
 ) -> str:
-    """Return a display label for an optical component type."""
+    """Return a display label for an optical component type.  (Flow DL-005)"""
     return resolve_display_label(
         component_type,
         vocab_name="optical_component_types",
@@ -107,7 +107,7 @@ def resolve_endpoint_type_label(
     endpoint_type: str | None,
     vocab: VocabLookup | None = None,
 ) -> str:
-    """Return a display label for an endpoint type."""
+    """Return a display label for an endpoint type.  (Flow DL-006)"""
     if not endpoint_type:
         return ""
     return resolve_display_label(
@@ -121,7 +121,7 @@ def resolve_stage_role_label(
     stage_role: str | None,
     vocab: VocabLookup | None = None,
 ) -> str:
-    """Return a display label for an optical path stage role."""
+    """Return a display label for an optical path stage role.  (Flow DL-007)"""
     if not stage_role:
         return ""
     return resolve_display_label(
@@ -135,7 +135,7 @@ def resolve_light_source_kind_label(
     kind: str | None,
     vocab: VocabLookup | None = None,
 ) -> str:
-    """Return a display label for a light source kind."""
+    """Return a display label for a light source kind.  (Flow DL-008)"""
     if not kind:
         return ""
     return resolve_display_label(
@@ -149,7 +149,7 @@ def resolve_element_type_label(
     element_type: str | None,
     vocab: VocabLookup | None = None,
 ) -> str:
-    """Return a display label for an optical path element type."""
+    """Return a display label for an optical path element type.  (Flow DL-009)"""
     if not element_type:
         return ""
     return resolve_display_label(
@@ -163,7 +163,7 @@ def resolve_inventory_class_label(
     inventory_class: str | None,
     vocab: VocabLookup | None = None,
 ) -> str:
-    """Return a display label for an inventory class.
+    """Return a display label for an inventory class.  (Flow DL-010)
 
     There is no dedicated vocabulary for inventory classes so the resolver
     tries several related vocabularies in order and falls back to the raw
@@ -206,7 +206,7 @@ _SECTION_TITLE_ACRONYMS = {"qc"}
 
 
 def resolve_vocab_section_title(vocab_name: str) -> str:
-    """Return a presentable section title for a vocabulary name.
+    """Return a presentable section title for a vocabulary name.  (Flow DL-011)
 
     Vocabulary *names* are not themselves controlled vocabulary terms, so
     there is no vocab-backed label.  This function converts snake_case

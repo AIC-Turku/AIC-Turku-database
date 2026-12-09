@@ -6,14 +6,17 @@ from typing import Any, Iterable
 import yaml
 
 def _is_non_empty_string(value: Any) -> bool:
+    """(Flow VIO-001)"""
     return isinstance(value, str) and bool(value.strip())
 
 
 def _is_number(value: Any) -> bool:
+    """(Flow VIO-002)"""
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _iter_yaml_files(base_dir: Path) -> Iterable[Path]:
+    """(Flow VIO-003)"""
     if not base_dir.exists() or not base_dir.is_dir():
         return []
     return [p for p in sorted(base_dir.rglob("*")) if p.is_file() and p.suffix.lower() in {".yaml", ".yml"}]
@@ -22,6 +25,7 @@ def _iter_yaml_files(base_dir: Path) -> Iterable[Path]:
 def _load_yaml(
     path: Path, *, reject_duplicate_keys: bool = False
 ) -> tuple[dict[str, Any] | None, str | None]:
+    """(Flow VIO-004)"""
     safe_loader = getattr(yaml, "SafeLoader", None)
     if safe_loader is None:
         if reject_duplicate_keys:
@@ -39,11 +43,13 @@ def _load_yaml(
     loader = safe_loader
     if reject_duplicate_keys:
         class UniqueKeyLoader(safe_loader):
+            """(Flow VIO-005)"""
             pass
 
         def construct_unique_mapping(
             active_loader: yaml.SafeLoader, node: yaml.nodes.MappingNode, deep: bool = False
         ) -> dict[Any, Any]:
+            """(Flow VIO-006)"""
             mapping: dict[Any, Any] = {}
             for key_node, value_node in node.value:
                 key = active_loader.construct_object(key_node, deep=deep)

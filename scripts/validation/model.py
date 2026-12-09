@@ -7,6 +7,7 @@ from typing import Any
 
 @dataclass
 class ValidationIssue:
+    """(Flow VMD-001)"""
     code: str
     path: str
     message: str
@@ -14,6 +15,7 @@ class ValidationIssue:
 
 @dataclass
 class VocabularyTerm:
+    """(Flow VMD-002)"""
     id: str
     label: str
     description: str
@@ -21,17 +23,20 @@ class VocabularyTerm:
     metadata: dict[str, Any]
 
     def tags(self) -> dict[str, Any]:
+        """(Flow VMD-003)"""
         raw_tags = self.metadata.get("tags")
         if isinstance(raw_tags, dict):
             return raw_tags
         return {}
 
     def tag_value(self, key: str, default: Any = None) -> Any:
+        """(Flow VMD-004)"""
         return self.tags().get(key, default)
 
 
 @dataclass
 class PolicyRule:
+    """(Flow VMD-005)"""
     path: str
     status: str
     field_type: str
@@ -51,6 +56,7 @@ class PolicyRule:
 
 @dataclass
 class ResolvedNode:
+    """(Flow VMD-006)"""
     value: Any
     path: str
     context_item: dict[str, Any] | None
@@ -58,6 +64,7 @@ class ResolvedNode:
 
 @dataclass
 class InstrumentPolicy:
+    """(Flow VMD-007)"""
     policy_path: Path
     vocab_registry: dict[str, dict[str, Any]]
     rules: list[PolicyRule]
@@ -65,6 +72,7 @@ class InstrumentPolicy:
 
 @dataclass
 class EventPolicy:
+    """(Flow VMD-008)"""
     policy_path: Path
     record_type: str
     vocab_registry: dict[str, dict[str, Any]]
@@ -75,6 +83,7 @@ class EventPolicy:
 
 @dataclass
 class EventValidationReport:
+    """(Flow VMD-009)"""
     errors: list[ValidationIssue]
     warnings: list[ValidationIssue]
     migration_notices: list[ValidationIssue]
@@ -82,6 +91,7 @@ class EventValidationReport:
 
 @dataclass
 class InstrumentCompletenessReport:
+    """(Flow VMD-010)"""
     sections: list[dict[str, Any]]
     missing_required: list[dict[str, Any]]
     missing_conditional: list[dict[str, Any]]

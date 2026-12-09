@@ -34,11 +34,9 @@ from scripts.lightpath.model import (
     _format_numeric,
     _is_positive_number,
     _normalize_endpoint_type,
-    _normalize_light_source_kind,
     _normalize_routes,
     _resolve_component_type_label,
     _resolve_cube_link_label,
-    _resolve_light_source_kind,
     _vocab_context,
     get_active_vocab,
 )
@@ -61,7 +59,7 @@ FLUORESCENCE_STAGE_ROLES = {"excitation", "emission", "cube"}
 
 
 def is_fluorescence_band_position(component_type: str, stage_role: str) -> bool:
-    """True when a recorded position exists to select a fluorescence band.
+    """True when a recorded position exists to select a fluorescence band.  (Flow SO-001)
 
     A position selects a fluorescence band only when both its component type
     shapes a passband (bandpass/longpass/shortpass/notch, including multiband
@@ -75,6 +73,7 @@ def is_fluorescence_band_position(component_type: str, stage_role: str) -> bool:
 
 
 def _band_strings(component: dict[str, Any], key: str) -> list[str]:
+    """(Flow SO-002)"""
     raw_bands = component.get(key)
     if not isinstance(raw_bands, list):
         return []
@@ -94,6 +93,7 @@ def _band_strings(component: dict[str, Any], key: str) -> list[str]:
 
 
 def _build_label(component: dict[str, Any]) -> str:
+    """(Flow SO-003)"""
     component_type = component.get("component_type", "unknown")
 
     if component_type in {"bandpass", "notch", "multiband_bandpass"}:
@@ -174,6 +174,7 @@ def _build_label(component: dict[str, Any]) -> str:
 
 
 def _render_kind(component: dict[str, Any]) -> str:
+    """(Flow SO-004)"""
     component_type = str(component.get("component_type", "unknown")).lower()
 
     if component_type in {"laser", "light_source", "led"}:
@@ -199,6 +200,7 @@ def _render_kind(component: dict[str, Any]) -> str:
 
 
 def _build_details(component: dict[str, Any]) -> str:
+    """(Flow SO-005)"""
     manufacturer = component.get("manufacturer")
     model = component.get("model")
     product_code = component.get("product_code")
@@ -217,6 +219,7 @@ def _normalize_component_numeric_fields(
     component_payload: dict[str, Any],
     source: dict[str, Any],
 ) -> None:
+    """(Flow SO-006)"""
     for key in (
         "center_nm",
         "width_nm",
@@ -300,7 +303,7 @@ def _normalize_component_numeric_fields(
 
 
 def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]:
-    """Extract the raw dichroic spectral specification fields from a component."""
+    """Extract the raw dichroic spectral specification fields from a component.  (Flow SO-007)"""
     data: dict[str, Any] = {}
 
     if isinstance(component.get("transmission_bands"), list) and component["transmission_bands"]:
@@ -322,6 +325,7 @@ def _extract_dichroic_spectral_data(component: dict[str, Any]) -> dict[str, Any]
 
 
 def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
+    """(Flow SO-008)"""
     if isinstance(component.get("cutoffs_nm"), list) and component["cutoffs_nm"]:
         return (
             "dichroic records only edge wavelengths (cutoffs_nm); "
@@ -336,7 +340,7 @@ def _dichroic_unsupported_reason(component: dict[str, Any]) -> str:
 
 
 def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """Compute parser-authoritative spectral operations keyed by phase.
+    """Compute parser-authoritative spectral operations keyed by phase.  (Flow SO-009)
 
     Every mechanism position and component payload receives this field so the
     browser runtime never has to interpret component types to decide spectral
@@ -543,7 +547,7 @@ def _spectral_ops_for_component(component: dict[str, Any]) -> dict[str, list[dic
 
 
 def spectral_ops_are_unsupported(ops: dict[str, list[dict[str, Any]]]) -> bool:
-    """True when any op in either phase stands in for a filter it cannot simulate.
+    """True when any op in either phase stands in for a filter it cannot simulate.  (Flow SO-010)
 
     A filter cube is three filters in one position. One part that cannot be
     simulated (an exciter with no bands, a dichroic recorded only by its edges)
@@ -557,7 +561,7 @@ def spectral_ops_are_unsupported(ops: dict[str, list[dict[str, Any]]]) -> bool:
 
 
 def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """Compute phase-aware spectral ops for a filter cube.
+    """Compute phase-aware spectral ops for a filter cube.  (Flow SO-011)
 
     In illumination:
     - excitation_filter
@@ -570,20 +574,6 @@ def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, An
     exc = component.get("excitation_filter")
     di = component.get("dichroic")
     em = component.get("emission_filter")
-
-    linked_components = component.get("linked_components")
-    if not isinstance(linked_components, dict):
-        linked_components = {}
-
-    if isinstance(exc, dict):
-        linked_components.setdefault("excitation_filter", exc)
-    if isinstance(di, dict):
-        linked_components.setdefault("dichroic", di)
-    if isinstance(em, dict):
-        linked_components.setdefault("emission_filter", em)
-
-    if linked_components:
-        component["linked_components"] = linked_components
 
     if component.get("_cube_incomplete"):
         reason = "filter_cube_incomplete_reconstruction"
@@ -665,6 +655,7 @@ def _component_payload(
     default_name: str = "",
     branch_mode: str | None = None,
 ) -> dict[str, Any]:
+    """(Flow SO-012)"""
     payload: dict[str, Any] = dict(component)
 
     component_type = _clean_string(component.get("component_type")).lower()
@@ -703,7 +694,7 @@ def _component_payload(
 
 
 def infer_light_source_role(source: dict[str, Any]) -> str:
-    """SIMULATOR-ONLY fallback role inference.
+    """SIMULATOR-ONLY fallback role inference.  (Flow SO-013)
 
     This helper is intentionally non-authoritative and must not be used to
     populate canonical/production role fields. Canonical role must come from
@@ -725,6 +716,7 @@ _BROADBAND_SOURCE_KINDS = {"arc_lamp", "halogen_lamp", "metal_halide"}
 
 
 def _source_behavior_kind(kind: str) -> str:
+    """(Flow SO-014)"""
     vocabulary = _vocab_context()
     classify = getattr(vocabulary, "classify_canonical", None)
     if callable(classify):
@@ -735,7 +727,7 @@ def _source_behavior_kind(kind: str) -> str:
 
 
 def source_spectrum_assumption(source: dict[str, Any]) -> str | None:
-    """Why a source's simulated spectrum is an assumption, or None when it is recorded.
+    """Why a source's simulated spectrum is an assumption, or None when it is recorded.  (Flow SO-015)
 
     A laser with a wavelength is a line and a lamp is broadband: that is what the
     kinds mean. An LED with only a peak wavelength, or a source with no spectral
@@ -766,6 +758,7 @@ def _terminal_payload_from_endpoint(
     *,
     default_name: str | None = None,
 ) -> dict[str, Any]:
+    """(Flow SO-016)"""
     endpoint_type = _normalize_endpoint_type(endpoint.get("endpoint_type"))
     terminal_id = _clean_identifier(endpoint.get("id")) or f"terminal_{endpoint_type}_{index}"
     kind = _clean_string(endpoint.get("kind") or endpoint_type).lower() or endpoint_type
@@ -847,6 +840,7 @@ def _candidate_terminals_for_routes(
     terminals: list[dict[str, Any]],
     routes: list[str],
 ) -> list[dict[str, Any]]:
+    """(Flow SO-017)"""
     from scripts.lightpath.model import _routes_overlap
 
     return [
@@ -867,6 +861,7 @@ def _resolve_target_ids(
     raw_targets: Any,
     terminals: list[dict[str, Any]],
 ) -> list[str]:
+    """(Flow SO-018)"""
     values = raw_targets if isinstance(raw_targets, list) else [raw_targets]
 
     terminals_by_id: dict[str, str] = {}
@@ -904,6 +899,7 @@ def _append_inferred_terminal(
     path: str | None = None,
     default_enabled: bool = False,
 ) -> None:
+    """(Flow SO-019)"""
     payload = _terminal_payload_from_endpoint(
         len(terminals) + 1,
         {
@@ -923,6 +919,7 @@ def _infer_default_terminals(
     splitters: list[dict[str, Any]],
     terminals: list[dict[str, Any]],
 ) -> None:
+    """(Flow SO-020)"""
     instrument_meta = (
         instrument_dict.get("instrument", {})
         if isinstance(instrument_dict.get("instrument"), dict)
@@ -932,6 +929,7 @@ def _infer_default_terminals(
     has_digital = any(bool(terminal.get("is_digital")) for terminal in terminals)
 
     def has_endpoint(endpoint_type: str) -> bool:
+        """(Flow SO-021)"""
         return any(
             _normalize_endpoint_type(terminal.get("endpoint_type")) == endpoint_type
             for terminal in terminals
@@ -996,6 +994,7 @@ def _mechanism_payload(
     index: int,
     mechanism: dict[str, Any],
 ) -> dict[str, Any]:
+    """(Flow SO-022)"""
     from scripts.lightpath.route_graph import _iter_element_positions, _resolve_position_candidate_payload
 
     positions: list[dict[str, Any]] = []
@@ -1122,6 +1121,7 @@ def _mechanism_payload(
 
 
 def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, Any]:
+    """(Flow SO-023)"""
     from scripts.lightpath.route_graph import _iter_element_positions
 
     positions: list[dict[str, Any]] = []
@@ -1170,7 +1170,6 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
             "label": cube_label,
             "display_label": cube_label,
             "details": _build_details(cube_position),
-            "linked_components": linked_components,
             "excitation_filter": linked_components.get("excitation_filter"),
             "dichroic": linked_components.get("dichroic"),
             "emission_filter": linked_components.get("emission_filter"),
@@ -1198,7 +1197,6 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
                 if isinstance(part, dict):
                     tagged = {**part, "routes": routes, "path": routes[0]}
                     position_payload[link_key] = tagged
-                    position_payload["linked_components"][link_key] = tagged
 
         positions.append(position_payload)
 
@@ -1232,6 +1230,7 @@ def _splitter_payload(
     splitter: dict[str, Any],
     terminals: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
+    """(Flow SO-024)"""
     name = splitter.get("name", f"Splitter {index + 1}")
     dichroic_component = (
         splitter.get("dichroic", {}).copy()
@@ -1256,6 +1255,7 @@ def _splitter_payload(
         default_name: str,
         branch_mode: str,
     ) -> dict[str, Any]:
+        """(Flow SO-025)"""
         component = (
             raw_branch.get("emission_filter")
             if isinstance(raw_branch.get("emission_filter"), dict)
@@ -1271,6 +1271,7 @@ def _splitter_payload(
         )
 
     def branch_targets(raw_branch: dict[str, Any]) -> list[str]:
+        """(Flow SO-026)"""
         return _resolve_target_ids(
             raw_branch.get("targets")
             or raw_branch.get("target_ids")

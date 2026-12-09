@@ -79,10 +79,12 @@
     byIdPromise: null,
   };
 
+  // Flow VMA-001
   function cleanString(value) {
     return typeof value === 'string' ? value.trim() : '';
   }
 
+  // Flow VMA-002
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => {
       switch (char) {
@@ -96,6 +98,7 @@
     });
   }
 
+  // Flow VMA-003
   function numberOrNull(value) {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string') {
@@ -105,10 +108,12 @@
     return null;
   }
 
+  // Flow VMA-004
   function componentLabel(component, fallback) {
     return (component && (component.display_label || component.name)) || fallback;
   }
 
+  // Flow VMA-005
   function rgbaFromHex(hex, alpha) {
     const cleaned = String(hex || '').replace('#', '');
     if (cleaned.length !== 6) return `rgba(59, 130, 246, ${alpha})`;
@@ -118,6 +123,7 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
+  // Flow VMA-006
   function colorHex(wavelength) {
     const wl = numberOrNull(wavelength) ?? 520;
     let r = 0;
@@ -146,6 +152,7 @@
     } else if (wl > 780) {
       r = 0.5;
     }
+    // Flow VMA-007
     const toHex = (value) => Math.round(Math.max(0, Math.min(1, value)) * 255).toString(16).padStart(2, '0');
     return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
@@ -161,14 +168,17 @@
     'multiphoton',
   ]);
 
+  // Flow VMA-008
   function simulatorRouteIsExcluded(routeId) {
     return !VIRTUAL_MICROSCOPE_ROUTE_TYPES.has(cleanString(routeId).toLowerCase());
   }
 
+  // Flow VMA-009
   function stagePipeKey(leftStage, rightStage) {
     return `${leftStage}->${rightStage}`;
   }
 
+  // Flow VMA-010
   function pipelineSpectrumForStep(stepId, stepSpectra, fallbackSpectra) {
     if (stepSpectra.has(stepId)) return stepSpectra.get(stepId);
     const normalized = cleanString(stepId).toLowerCase();
@@ -180,6 +190,7 @@
     return fallbackSpectra.empty;
   }
 
+  // Flow VMA-011
   function buildPipelineStages(topology) {
     const stages = [];
     const routeRecord = topology && topology.routeRecord ? topology.routeRecord : null;
@@ -236,12 +247,14 @@
     return stages;
   }
 
+  // Flow VMA-012
   function setStatusMessage(message, tone = 'info') {
     if (!DOM.autoConfigStatus) return;
     DOM.autoConfigStatus.textContent = cleanString(message);
     DOM.autoConfigStatus.dataset.tone = tone;
   }
 
+  // Flow VMA-013
   function persistSelectedConfiguration() {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return;
@@ -257,6 +270,7 @@
     }
   }
 
+  // Flow VMA-014
   function renderSequentialAcquisitionPlan(steps, activeStepIndex = null) {
     if (!DOM.autoConfigStatus) return;
     const planSteps = Array.isArray(steps) ? steps.filter((entry) => entry && entry.configuration) : [];
@@ -300,6 +314,7 @@
     DOM.autoConfigStatus.appendChild(list);
   }
 
+  // Flow VMA-015
   function setInlineStatus(node, message, tone = 'info') {
     if (!node) return;
     node.textContent = cleanString(message);
@@ -307,12 +322,14 @@
     else delete node.dataset.tone;
   }
 
+  // Flow VMA-016
   function stageDisplayName(stage) {
     const normalized = cleanString(stage).toLowerCase();
     if (!normalized) return 'optical stage';
     return normalized.replace(/_/g, ' ');
   }
 
+  // Flow VMA-017
   function maskIssueSummary(issue) {
     if (!issue || typeof issue !== 'object') return 'Unnamed optical component';
     const mechanism = cleanString(issue.mechanismName) || cleanString(issue.componentLabel) || 'Unnamed optical component';
@@ -320,10 +337,12 @@
     return `${mechanism} (${stage})`;
   }
 
+  // Flow VMA-018
   function missingSpectralOpsMessage(issue) {
     return `Missing parser spectral_ops for ${maskIssueSummary(issue)}.`;
   }
 
+  // Flow VMA-019
   function safeComponentMask(component, grid, options = {}, context = {}) {
     const fallbackMode = cleanString(context.fallbackMode).toLowerCase();
     const issue = {
@@ -336,6 +355,7 @@
     const fallbackMask = fallbackMode === 'passthrough'
       ? (Array.isArray(grid) ? grid.map(() => 1) : [])
       : null;
+    // Flow VMA-020
     const warnMissingOps = (error = null) => {
       const warning = {
         ...issue,
@@ -372,11 +392,13 @@
     }
   }
 
+  // Flow VMA-021
   function formatNumericNm(value) {
     const numeric = numberOrNull(value);
     return numeric === null ? null : `${Math.round(numeric)} nm`;
   }
 
+  // Flow VMA-022
   function formatComponentMetadata(component, context = {}) {
     if (!component || typeof component !== 'object') return [];
     const type = cleanString(component.component_type || component.type || context.stage || '').replace(/_/g, ' ');
@@ -395,6 +417,7 @@
     if (Array.isArray(component.cutoffs_nm) && component.cutoffs_nm.length) {
       rows.push(`Cutoffs: ${component.cutoffs_nm.map((value) => formatNumericNm(value)).filter(Boolean).join(', ')}`);
     }
+    // Flow VMA-023
     const renderBandList = (bands, defaultLabel) => (Array.isArray(bands) ? bands : []).map((band) => {
       const center = numberOrNull(band && band.center_nm);
       const width = numberOrNull(band && band.width_nm);
@@ -440,12 +463,14 @@
     return rows;
   }
 
+  // Flow VMA-024
   function createMetadataBlock() {
     const meta = document.createElement('div');
     meta.className = 'vm-component-meta';
     return meta;
   }
 
+  // Flow VMA-025
   function splitterBranchSelectionKey(mechanism) {
     return [
       currentInstrumentId || 'scope',
@@ -454,6 +479,7 @@
     ].join('::');
   }
 
+  // Flow VMA-026
   function emptyRouteTopology(route) {
     return {
       route: cleanString(route).toLowerCase() || null,
@@ -468,6 +494,7 @@
     };
   }
 
+  // Flow VMA-027
   function safeDeriveRouteTopology(instrument, route) {
     try {
       return deriveRouteTopology(instrument, route);
@@ -480,6 +507,7 @@
     }
   }
 
+  // Flow VMA-028
   function updateMetadataBlock(metaNode, component, context = {}) {
     if (!metaNode) return;
   
@@ -500,6 +528,7 @@
     });
   }
 
+  // Flow VMA-029
   function parseJsonValue(value) {
     try {
       return value ? JSON.parse(value) : null;
@@ -508,6 +537,7 @@
     }
   }
 
+  // Flow VMA-030
   function createLinkedStageNote(titleText, message, component) {
     const wrap = document.createElement('div');
     wrap.className = 'vm-linked-note';
@@ -527,28 +557,7 @@
     return wrap;
   }
 
-  function appendLinkedCubeNotes(panel, kind, titlePrefix, description) {
-    const cubeSelects = Array.from(DOM.graph.querySelectorAll('select[data-stage="cube"]'));
-    cubeSelects.forEach((cubeSelect, index) => {
-      const cubeValue = parseJsonValue(cubeSelect && cubeSelect.value);
-      // JS cube-linked notes consume only canonical parser-authored field names.
-      const linked = cubeValue && (
-        kind === 'dichroic'
-          ? cubeValue.dichroic
-          : cubeValue.emission_filter
-      );
-      if (linked) {
-        panel.appendChild(
-          createLinkedStageNote(
-            `${titlePrefix} ${cubeSelects.length > 1 ? index + 1 : ''}`.trim(),
-            description,
-            linked
-          )
-        );
-      }
-    });
-  }
-
+  // Flow VMA-031
   function createPipelineBadge(stageId, label, inspectorStage) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -560,6 +569,7 @@
     return button;
   }
 
+  // Flow VMA-032
   function createPipeSegment(pipeKey) {
     const pipe = document.createElement('div');
     pipe.className = 'optical-pipe';
@@ -571,6 +581,7 @@
     return pipe;
   }
 
+  // Flow VMA-033
   function createInspectorPanel(stageId, label, subtitle = '') {
     const panel = document.createElement('div');
     panel.className = 'vm-stage-panel';
@@ -588,6 +599,7 @@
     return panel;
   }
 
+  // Flow VMA-034
   function setInspectorStage(stageId, activeBadgeId) {
     state.activeInspectorStage = stageId;
     Array.from(DOM.graph.querySelectorAll('.vm-stage-tab')).forEach((button) => {
@@ -602,6 +614,7 @@
     });
   }
 
+  // Flow VMA-035
   function setPipeSpectrumColor(pipeKey, spectrum, grid) {
     if (!pipeKey || typeof pipeKey !== 'string') return;
     const light = DOM.graph.querySelector(`.flowing-light[data-pipe-key="${CSS.escape(pipeKey)}"]`);
@@ -611,14 +624,17 @@
     light.dataset.empty = color === 'rgba(0,0,0,0)' ? 'true' : 'false';
   }
 
+  // Flow VMA-036
   function emptySpectrumForGrid(grid) {
     return Array.isArray(grid) ? grid.map(() => 0) : [];
   }
 
+  // Flow VMA-037
   function spectrumHasMeaningfulThroughput(spectrum) {
     return Array.isArray(spectrum) && spectrum.some((value) => Number(value || 0) > 1e-9);
   }
 
+  // Flow VMA-038
   function updatePipelineBeamColors(selection, simulation) {
     const grid = Array.isArray(simulation && simulation.grid)
       ? simulation.grid
@@ -667,6 +683,7 @@
     });
   }
 
+  // Flow VMA-039
   function buildStepSpectra(selection, grid, sourceMixed, generatedEmission, simulation) {
     const resolvedSimulation = simulation || state.lastSimulation || null;
     const emptySpectrum = emptySpectrumForGrid(grid);
@@ -683,6 +700,7 @@
       };
     }
 
+    // Flow VMA-040
     function componentForStep(step) {
       return step._resolved_component || {
         id: step.component_id,
@@ -694,6 +712,7 @@
       };
     }
 
+    // Flow VMA-041
     function stepHasUnsupportedOptics(step) {
       if (!(step && typeof step === 'object') || step.kind !== 'optical_component') return false;
       const component = componentForStep(step);
@@ -711,6 +730,7 @@
       );
     }
 
+    // Flow VMA-042
     function applyStepComponent(spectrum, step, mode) {
       const component = componentForStep(step);
       // Beam coloring must fail closed when parser-authored optics are absent.
@@ -785,45 +805,7 @@
     };
   }
 
-  function activeFilterMaskDatasets(selection, grid) {
-    const datasets = [];
-    const overlayWarnings = [];
-    const addMaskSet = (components, stage, color, alpha) => {
-      (Array.isArray(components) ? components : []).forEach((component, index) => {
-        const label = component.display_label || component.label || `${stage} ${index + 1}`;
-        const mode = stage === 'excitation' ? 'excitation' : 'emission';
-        const result = safeComponentMask(component, grid, { mode }, {
-          stage,
-          mechanismName: component && component._maskMechanismName,
-          fallbackMode: 'none',
-        });
-        if (!result.ok && result.reason === 'missing_spectral_ops') {
-          overlayWarnings.push(result.issue);
-          return;
-        }
-        const values = result.mask;
-        if (!Array.isArray(values) || !values.some((value) => value > 1e-6)) return;
-        datasets.push(chartDatasetFromGrid(`${label} mask`, grid, asPercentArray(values, 1), {
-          borderColor: color,
-          backgroundColor: alpha,
-          borderDash: [6, 4],
-          borderWidth: 1.4,
-          fill: true,
-          tension: 0,
-          pointRadius: 0,
-          order: -20,
-        }));
-      });
-    };
-    addMaskSet(selection.excitation, 'excitation', 'rgba(37, 99, 235, 0.75)', 'rgba(37, 99, 235, 0.08)');
-    addMaskSet(selection.dichroic, 'dichroic', 'rgba(168, 85, 247, 0.75)', 'rgba(168, 85, 247, 0.07)');
-    addMaskSet(selection.emission, 'emission', 'rgba(5, 150, 105, 0.75)', 'rgba(5, 150, 105, 0.08)');
-    if (overlayWarnings.length) {
-      console.warn(`[VM] Skipping chart overlays for unsupported parser payloads: ${overlayWarnings.map((issue) => maskIssueSummary(issue)).join('; ')}`);
-    }
-    return datasets;
-  }
-
+  // Flow VMA-043
   function applyOptimizedConfiguration(config) {
     if (!config || !state.activeInstrument) return false;
     const instrument = state.activeInstrument;
@@ -883,6 +865,7 @@
     return true;
   }
 
+  // Flow VMA-044
   function unsupportedTraversalIssues(selection) {
     const resolvedExecution = Array.isArray(selection && selection.resolvedExecution) ? selection.resolvedExecution : [];
     return resolvedExecution.reduce((issues, step) => {
@@ -924,6 +907,7 @@
     }, []);
   }
 
+  // Flow VMA-045
   function runAutoConfigure() {
     if (!state.activeInstrumentRaw || !state.loadedProteins.size) {
       setStatusMessage('Load at least one fluorophore before auto-configuring.', 'warning');
@@ -1008,18 +992,22 @@
     );
   }
 
+  // Flow VMA-046
   function mapToArray(map) {
     return Array.from(map.values());
   }
 
+  // Flow VMA-047
   function routeSelectionIsExplicit() {
     return Boolean(state.activeInstrument && Array.isArray(state.activeInstrument.routeOptions) && state.activeInstrument.routeOptions.length > 1);
   }
 
+  // Flow VMA-048
   function strictHardwareTruthMode() {
     return Boolean(state.activeInstrument && state.activeInstrument.strictHardwareTruth);
   }
 
+  // Flow VMA-049
   function uniqueTexts(values) {
     return Array.from(new Set((Array.isArray(values) ? values : [])
       .map((value) => cleanString(value))
@@ -1027,6 +1015,7 @@
   }
 
   
+  // Flow VMA-050
   function sourceSettingKey(source) {
     const routes = normalizeSourceRoutes(source).join('|') || 'any-route';
     const stableId =
@@ -1049,6 +1038,7 @@
     ].join('::');
   }
 
+  // Flow VMA-051
   function ensureSplitterBranchSelection(mechanism) {
     const key = splitterBranchSelectionKey(mechanism);
     if (!state.splitterBranchSelections.has(key)) {
@@ -1066,6 +1056,7 @@
     return state.splitterBranchSelections.get(key);
   }
 
+  // Flow VMA-052
   function autoSelectBranchForDetector(detector) {
     if (!detector || !state.activeInstrument) return;
     const detectorId = cleanString(detector.id || detector.terminal_id || detector.display_label || detector.name).toLowerCase();
@@ -1086,6 +1077,7 @@
     });
   }
 
+  // Flow VMA-053
   function knownEndpointEntries() {
     const entries = [];
     mechanismsForRoute(state.activeInstrument && state.activeInstrument.detectors, null).forEach((mechanism) => {
@@ -1113,6 +1105,7 @@
     });
   }
 
+  // Flow VMA-054
   function endpointLabelForTargetId(targetId) {
     const normalized = cleanString(targetId).toLowerCase();
     if (!normalized) return 'Endpoint';
@@ -1120,6 +1113,7 @@
     return match ? match.label : targetId;
   }
 
+  // Flow VMA-055
   function ensureSourceSetting(source) {
     const key = sourceSettingKey(source);
     if (!state.sourceSettings.has(key)) {
@@ -1137,6 +1131,7 @@
   }
 
 
+  // Flow VMA-056
   function parseCollectionWindow(textValue) {
     const text = cleanString(textValue);
     if (!text) return { min: null, max: null };
@@ -1153,6 +1148,7 @@
     return { min: null, max: null };
   }
 
+  // Flow VMA-057
   function defaultDetectorCollection(detector) {
     const parsed = [detector && detector.channel_name, detector && detector.display_label, detector && detector.name]
       .map(parseCollectionWindow)
@@ -1168,6 +1164,7 @@
     return { min: center - halfWidth, max: center + halfWidth };
   }
 
+  // Flow VMA-058
   function detectorSettingKey(mechanism, detector) {
     const mechanismId = cleanString(mechanism && (mechanism.id || mechanism.name || mechanism.display_label)) || 'detector-group';
     const detectorId =
@@ -1177,6 +1174,7 @@
     return [currentInstrumentId || 'scope', mechanismId, detectorId, slot].join('::');
   }
 
+  // Flow VMA-059
   function ensureDetectorSetting(mechanism, detector) {
     const key = detectorSettingKey(mechanism, detector);
     if (!state.detectorSettings.has(key)) {
@@ -1193,10 +1191,12 @@
     return state.detectorSettings.get(key);
   }
 
+  // Flow VMA-060
   function mechanismsForRoute(mechanisms, activeRoute) {
     return (Array.isArray(mechanisms) ? mechanisms : []).filter((mechanism) => VM.routeMatches(mechanism.__routes, activeRoute));
   }
 
+  // Flow VMA-061
   function positionsForRoute(mechanism, activeRoute) {
     const entries = Object.entries(mechanism && mechanism.positions ? mechanism.positions : {});
     return Object.fromEntries(
@@ -1204,6 +1204,7 @@
     );
   }
 
+  // Flow VMA-062
   function normalizeRouteRecord(entry) {
     if (!entry || typeof entry !== 'object') return null;
     const record = entry.record && typeof entry.record === 'object' ? entry.record : entry;
@@ -1219,6 +1220,7 @@
     };
   }
 
+  // Flow VMA-063
   function routeRecordForInstrument(instrument, route) {
     const routeId = cleanString(route).toLowerCase();
     const routes = (instrument && instrument.routeTopology && Array.isArray(instrument.routeTopology.routes))
@@ -1241,6 +1243,7 @@
     return explicit;
   }
 
+  // Flow VMA-064
   function detectorMechanismsForEndpointIds(instrument, endpointIds, route) {
     const wanted = new Set((Array.isArray(endpointIds) ? endpointIds : []).map((value) => cleanString(value).toLowerCase()).filter(Boolean));
     const mechanisms = mechanismsForRoute(instrument && instrument.detectors, route);
@@ -1248,6 +1251,7 @@
     return mechanisms.filter((mechanism) => Object.values(positionsForRoute(mechanism, route)).some((detector) => wanted.has(cleanString(detector && (detector.id || detector.terminal_id)).toLowerCase())));
   }
 
+  // Flow VMA-065
   function sourceMechanismsForSourceIds(instrument, sourceIds, route) {
     const wanted = new Set((Array.isArray(sourceIds) ? sourceIds : []).map((value) => cleanString(value).toLowerCase()).filter(Boolean));
     const mechanisms = mechanismsForRoute(instrument && instrument.lightSources, route);
@@ -1255,6 +1259,7 @@
     return mechanisms.filter((mechanism) => Object.values(positionsForRoute(mechanism, route)).some((source) => wanted.has(cleanString(source && source.id).toLowerCase())));
   }
 
+  // Flow VMA-066
   function opticalMechanismCatalog(instrument, route) {
     const catalog = new Map();
     ['cube', 'excitation', 'dichroic', 'emission', 'analyzer', 'splitters'].forEach((key) => {
@@ -1267,12 +1272,14 @@
     return catalog;
   }
 
+  // Flow VMA-067
   function authoritativeRouteSteps(routeRecord) {
     const selectedExecution = routeRecord && routeRecord.record && routeRecord.record.selected_execution;
     const selectedRouteSteps = Array.isArray(selectedExecution && selectedExecution.selected_route_steps) ? selectedExecution.selected_route_steps : [];
     return selectedRouteSteps;
   }
 
+  // Flow VMA-068
   function buildRouteTraversalEntries(instrument, routeRecord, route) {
     const catalog = opticalMechanismCatalog(instrument, route);
     const seenControlIds = new Set();
@@ -1280,6 +1287,7 @@
     if (!routeSteps.length) {
       throw new Error('[VM] buildRouteTraversalEntries: active route has no selected_route_steps.');
     }
+    // Flow VMA-069
     const buildResolvedTraversal = (steps, phase, prefix, requireStepId) => (Array.isArray(steps) ? steps : []).flatMap((step, index) => {
       if (!(step && typeof step === 'object')) return [];
       const parserStepId = cleanString(step.step_id);
@@ -1353,20 +1361,7 @@
     return result;
   }
 
-  function endpointIdsFromSequence(sequence) {
-    const ids = [];
-    (Array.isArray(sequence) ? sequence : []).forEach((step) => {
-      if (!(step && typeof step === 'object')) return;
-      if (step.endpoint_id) ids.push(step.endpoint_id);
-      if (step.branches && typeof step.branches === 'object') {
-        (Array.isArray(step.branches.items) ? step.branches.items : []).forEach((branch) => {
-          ids.push(...endpointIdsFromSequence(branch && branch.sequence));
-        });
-      }
-    });
-    return ids;
-  }
-
+  // Flow VMA-070
   function deriveRouteTopology(instrument, route) {
     const routeRecord = routeRecordForInstrument(instrument, route);
     const routeSteps = authoritativeRouteSteps(routeRecord);
@@ -1409,21 +1404,7 @@
     };
   }
 
-  function routeGraphNodeLabel(node) {
-    return cleanString(node && (node.label || node.display_label || node.id)) || 'Route node';
-  }
-
-  function stageGroupForNodeKind(kindLabel) {
-    const kind = cleanString(kindLabel).toLowerCase();
-    if (kind.includes('source') || kind.includes('laser') || kind.includes('led') || kind.includes('lamp')) return 'sources';
-    if (kind.includes('excitation') || kind.includes('cube')) return 'illumination';
-    if (kind.includes('dichroic')) return 'illumination';
-    if (kind.includes('emission') || kind.includes('splitter')) return 'detection';
-    if (kind.includes('detector') || kind.includes('camera') || kind.includes('pmt') || kind.includes('apd') || kind.includes('hyd') || kind.includes('eyepiece') || kind.includes('endpoint')) return 'detectors';
-    if (kind === 'sample') return 'sample';
-    return null;
-  }
-  
+  // Flow VMA-071
   function buildDerivedControlGroups(inst, topology, route) {
     const lightSourceMechanisms = topology && Array.isArray(topology.sourceMechanisms)
       ? topology.sourceMechanisms
@@ -1510,6 +1491,7 @@
     return groups;
   }
 
+  // Flow VMA-072
   function activeRouteOrder() {
     if (!Array.isArray(state.activeInstrument && state.activeInstrument.routeOptions)) return [];
     return state.activeInstrument.routeOptions
@@ -1517,6 +1499,7 @@
       .filter(Boolean);
   }
 
+  // Flow VMA-073
   function inferRouteFromSourceSettings() {
     const tags = new Set();
     mechanismsForRoute(state.activeInstrument && state.activeInstrument.lightSources, null).forEach((mechanism) => {
@@ -1532,6 +1515,7 @@
     return null;
   }
 
+  // Flow VMA-074
   function normalizeRouteLabel(route) {
     if (!route) return 'Any compatible route';
     const routeId = cleanString(route).toLowerCase();
@@ -1541,6 +1525,7 @@
     return cleanString(match && match.label) || routeId;
   }
 
+  // Flow VMA-075
   function describeSpectraSource(sourceId) {
     const sourceMap = {
       api: 'FPbase spectra API',
@@ -1558,6 +1543,7 @@
     return sourceMap[cleanString(sourceId)] || cleanString(sourceId) || 'Unknown source';
   }
 
+  // Flow VMA-076
   function seedSettingsFromInstrument() {
     state.sourceSettings.clear();
     state.detectorSettings.clear();
@@ -1570,6 +1556,7 @@
     });
   }
 
+  // Flow VMA-077
   function populateScopeSelector() {
     DOM.scopeSel.innerHTML = '';
     Object.entries(state.allInstruments || {}).forEach(([id, payload]) => {
@@ -1580,6 +1567,7 @@
     });
   }
 
+  // Flow VMA-078
   function initInstrumentList() {
     const entries = Object.entries(state.allInstruments || {});
     if (!entries.length) return;
@@ -1590,6 +1578,7 @@
     loadInstrument();
   }
 
+  // Flow VMA-079
   function init() {
     initCharts();
 
@@ -1638,6 +1627,7 @@
     initInstrumentList();
   }
 
+  // Flow VMA-080
   function loadInstrument() {
     state.activeInstrumentRaw = state.allInstruments[currentInstrumentId] || {};
     state.activeInstrument = VM.normalizeInstrumentPayload(state.activeInstrumentRaw);
@@ -1650,6 +1640,7 @@
     refreshOutputs();
   }
 
+  // Flow VMA-081
   function renderRouteSelector() {
     const explicitOptions = Array.isArray(state.activeInstrument && state.activeInstrument.routeOptions)
       ? state.activeInstrument.routeOptions
@@ -1695,6 +1686,7 @@
   }
 
 
+  // Flow VMA-082
   function snapshotStageSelections() {
     return Array.from(DOM.graph.querySelectorAll('select[data-stage]')).map((select) => ({
       stage: select.dataset.stage,
@@ -1703,6 +1695,7 @@
     }));
   }
 
+  // Flow VMA-083
   function restoreStageSelections(snapshot) {
     (Array.isArray(snapshot) ? snapshot : []).forEach((saved) => {
       const selector = `select[data-stage="${saved.stage}"][data-mechanism-id="${CSS.escape(saved.mechanismId || '')}"]`;
@@ -1714,11 +1707,13 @@
     });
   }
 
+  // Flow VMA-084
   function normalizeSourceRoutes(source) {
 
     return VM.normalizeRouteTags(source.routes || source.path || source.__routes || []);
   }
 
+  // Flow VMA-085
   function pruneConflictingSources() {
     if (routeSelectionIsExplicit()) return;
     const chosenRoute = inferRouteFromSourceSettings();
@@ -1734,6 +1729,7 @@
     });
   }
 
+  // Flow VMA-086
   function appendTraversalEntries(panel, entries) {
     (Array.isArray(entries) ? entries : []).forEach((entry, index) => {
       if (entry.kind === 'control') {
@@ -1758,6 +1754,7 @@
     });
   }
 
+  // Flow VMA-087
   function renderGraphFlow() {
     const snapshot = snapshotStageSelections();
     DOM.graph.innerHTML = '';
@@ -1826,6 +1823,7 @@
     setInspectorStage(preferredDerivedGroup);
   }
 
+  // Flow VMA-088
   function createLightSourceControl(mechanism) {
 
     const block = document.createElement('div');
@@ -1922,6 +1920,7 @@
         powerReadout.textContent = `Relative source power: ${Math.round(Number(powerSlider.value) * 100)}%`;
         refreshOutputs();
       });
+      // Flow VMA-089
       const syncPowerDisabled = () => {
         powerSlider.disabled = !setting.enabled;
       };
@@ -1945,16 +1944,19 @@
     return block;
   }
 
+  // Flow VMA-090
   function spectralMechanismKey(stageKey, mechanism, index) {
     return `${currentInstrumentId || 'scope'}::${stageKey}::${mechanism && (mechanism.id || mechanism.name || index)}`;
   }
 
+  // Flow VMA-091
   function spectralArrayBounds(mechanism) {
     const min = numberOrNull(mechanism && (mechanism.band_min_nm ?? mechanism.min_nm)) ?? 350;
     const max = numberOrNull(mechanism && (mechanism.band_max_nm ?? mechanism.max_nm)) ?? 800;
     return { min, max: Math.max(max, min + 5) };
   }
 
+  // Flow VMA-092
   function defaultSpectralBand(mechanism, idx) {
     const bounds = spectralArrayBounds(mechanism);
     const width = Math.max(5, numberOrNull(mechanism && mechanism.default_band_width_nm) ?? 20);
@@ -1966,6 +1968,7 @@
     };
   }
 
+  // Flow VMA-093
   function getSpectralBands(stageKey, mechanism, index) {
     const key = spectralMechanismKey(stageKey, mechanism, index);
     if (!state.spectralBandsByMechanism.has(key)) {
@@ -1974,6 +1977,7 @@
     return { key, bands: state.spectralBandsByMechanism.get(key) || [] };
   }
 
+  // Flow VMA-094
   function createMechanismControl(stageKey, mechanism, index) {
     if (mechanism.control_kind === 'spectral_array') {
       return createSpectralArrayControl(stageKey, mechanism, index);
@@ -2004,6 +2008,7 @@
       maxInput.max = String(mechanism.max_nm ?? 800);
       maxInput.value = String(mechanism.default_max_nm ?? mechanism.max_nm ?? 550);
   
+      // Flow VMA-095
       const update = () => {
         let minVal = Number(minInput.value);
         let maxVal = Number(maxInput.value);
@@ -2081,6 +2086,7 @@
     });
   
     const metadata = createMetadataBlock();
+    // Flow VMA-096
     const syncMetadata = () => updateMetadataBlock(metadata, parseJsonValue(select.value), { stage: stageKey });
   
     select.addEventListener('change', () => {
@@ -2097,71 +2103,7 @@
   }
 
 
-  function createSplitterControl(mechanism) {
-    const block = document.createElement('div');
-    block.className = 'tunable-control vm-splitter-card';
-    block.dataset.stage = 'splitters';
-    block.dataset.mechanismId = mechanism.id || '';
-
-    const title = document.createElement('div');
-    title.className = 'vm-stage-panel-title';
-    title.style.fontSize = '12px';
-    title.style.textTransform = 'none';
-    title.textContent = mechanism.control_label || mechanism.display_label || mechanism.name || 'Splitter';
-    block.appendChild(title);
-
-    if (mechanism.notes) {
-      const notes = document.createElement('div');
-      notes.className = 'vm-mini';
-      notes.textContent = mechanism.notes;
-      block.appendChild(notes);
-    }
-
-    const metadata = createMetadataBlock();
-    updateMetadataBlock(metadata, (mechanism.dichroic && mechanism.dichroic.positions && (mechanism.dichroic.positions[1] || mechanism.dichroic.positions['1'])) || { label: 'No splitter dichroic declared.' }, { stage: 'splitter' });
-    block.appendChild(metadata);
-
-    const branches = Array.isArray(mechanism.branches) ? mechanism.branches : [];
-    const branchList = document.createElement('div');
-    branchList.className = 'vm-branch-list';
-
-    branches.forEach((branch) => {
-      const row = document.createElement('div');
-      row.className = 'vm-branch-row';
-      const heading = document.createElement('div');
-      heading.className = 'vm-info-row';
-      const titleCell = document.createElement('strong');
-      titleCell.textContent = branch.label || branch.name || 'Branch';
-      heading.appendChild(titleCell);
-      const modeCell = document.createElement('span');
-      modeCell.className = 'vm-mini';
-      modeCell.textContent = cleanString(branch.mode) || 'branch';
-      heading.appendChild(modeCell);
-      row.appendChild(heading);
-
-      const componentMeta = document.createElement('div');
-      componentMeta.className = 'vm-mini';
-      componentMeta.textContent = (branch.component && (branch.component.display_label || branch.component.label))
-        ? `Filter: ${branch.component.display_label || branch.component.label}`
-        : 'No branch filter declared';
-      row.appendChild(componentMeta);
-
-      const targetIds = Array.isArray(branch.target_ids) ? branch.target_ids : [];
-      const targetText = targetIds.length
-        ? targetIds.map((targetId) => endpointLabelForTargetId(targetId)).join(', ')
-        : 'Manual branch selection';
-      const targetMeta = document.createElement('div');
-      targetMeta.className = 'vm-mini';
-      targetMeta.textContent = `Targets: ${targetText}`;
-      row.appendChild(targetMeta);
-     
-      branchList.appendChild(row);
-    });
-
-    block.appendChild(branchList);
-    return block;
-  }
-
+  // Flow VMA-097
   function buildSpectralArrayComponent(mechanismName, bands) {
     const mappedBands = (Array.isArray(bands) ? bands : [])
       .map((band) => {
@@ -2190,6 +2132,7 @@
     };
   }
   
+  // Flow VMA-098
   function createSpectralArrayControl(stageKey, mechanism, index) {
     const block = document.createElement('div');
     block.className = 'tunable-control';
@@ -2270,6 +2213,7 @@
       maxInput.max = String(bounds.max);
       maxInput.value = String(band.max_nm ?? (Number(minInput.value) + 20));
 
+      // Flow VMA-099
       const updateBand = (source) => {
         let minVal = Number(minInput.value);
         let maxVal = Number(maxInput.value);
@@ -2315,12 +2259,14 @@
   }
 
 
+  // Flow VMA-100
   function createDetectorControls(mechanism) {
     return Object.values(positionsForRoute(mechanism, state.activeRoute)).map((detector) =>
       createDetectorControl(mechanism, detector)
     );
   }
 
+  // Flow VMA-101
   function createDetectorControl(mechanism, detector) {
     if (!detector) return document.createElement('div');
     const setting = ensureDetectorSetting(mechanism, detector);
@@ -2358,6 +2304,7 @@
     meta.textContent = `${endpointType}${detector.supports_time_gating ? ' • time-gated' : ''}`;
     block.appendChild(meta);
     const metadata = createMetadataBlock();
+    // Flow VMA-102
     const syncDetectorMetadata = () => updateMetadataBlock(metadata, {
       ...detector,
       detector_class: detectorClass,
@@ -2460,6 +2407,7 @@
     return block;
   }
 
+  // Flow VMA-103
   function buildSelectionMapFromDom() {
     const selectionMap = {};
     Array.from(DOM.graph.querySelectorAll('select[data-stage][data-mechanism-id]')).forEach((select) => {
@@ -2472,6 +2420,7 @@
     return selectionMap;
   }
 
+  // Flow VMA-104
   function enforceValidStageOptions() {
     if (!state.activeInstrument || !Array.isArray(state.activeInstrument.validPaths) || !state.activeInstrument.validPaths.length) {
       return;
@@ -2504,6 +2453,7 @@
     }
   }
 
+  // Flow VMA-105
   function expandCubeSelection(cubePosition, mechanismName) {
     // The parser is the single source of truth for cube expansion.
     // This function extracts the already-expanded sub-components using
@@ -2524,6 +2474,7 @@
     return expanded;
   }
 
+  // Flow VMA-106
   function collectRuntimeSelection() {
     const topology = state.routeTopology || safeDeriveRouteTopology(state.activeInstrument, state.activeRoute);
     const selectedSteps = authoritativeRouteSteps(topology && topology.routeRecord);
@@ -2563,6 +2514,7 @@
       });
     });
 
+    // Flow VMA-107
     const pushStageComponent = (stage, name, component) => {
       if (!component || typeof component !== 'object') return;
       const enriched = {
@@ -2679,6 +2631,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return selection;
   }
 
+  // Flow VMA-108
   function buildSelectedConfiguration(selection, simulation) {
     if (!selection || !state.activeInstrument) return null;
     const inst = state.activeInstrument;
@@ -2770,12 +2723,14 @@ if (block.dataset.mechanismType === 'spectral_array') {
    *   (selection_state becomes 'user_resolved', spectral_ops populated).
    */
 
+  // Flow VMA-109
   function resolveSelectedExecution(selectedRouteSteps, mechanismSelections) {
     if (!Array.isArray(selectedRouteSteps)) return [];
     const byMechanism = (mechanismSelections && typeof mechanismSelections === 'object')
       ? mechanismSelections
       : {};
   
+    // Flow VMA-110
     function resolveStep(step) {
       if (!(step && typeof step === 'object')) return step;
   
@@ -2838,12 +2793,15 @@ if (block.dataset.mechanismType === 'spectral_array') {
   }
     
 
+  // Flow VMA-111
   function orderedComponentsFromExecution(resolvedSteps, phase, splitterSelections = new Map()) {
     if (!Array.isArray(resolvedSteps)) return [];
+    // Flow VMA-112
     const branchIdentifier = (branch) => cleanString(branch && (branch.branch_id || branch.id)).toLowerCase();
     const mode = phase === 'illumination' ? 'excitation' : 'emission';
     const ordered = [];
 
+    // Flow VMA-113
     function collect(steps) {
       (Array.isArray(steps) ? steps : []).forEach((step) => {
         if (!(step && typeof step === 'object')) return;
@@ -2923,6 +2881,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
   }
 
 
+  // Flow VMA-114
   function initLineChart(canvas, yTitle) {
     return new Chart(canvas, {
       type: 'line',
@@ -2946,6 +2905,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     });
   }
 
+  // Flow VMA-115
   function renderHtmlLegend(container, chart) {
     if (!container || !chart) return;
     container.innerHTML = '';
@@ -2968,6 +2928,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     });
   }
 
+  // Flow VMA-116
   function initBarChart(canvas) {
     return new Chart(canvas, {
       type: 'bar',
@@ -2987,6 +2948,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     });
   }
 
+  // Flow VMA-117
   function initCharts() {
     // Chart.js is loaded from a CDN. If that request fails, the route selector,
     // hardware view and path summary are still useful, so keep the charts null
@@ -3002,6 +2964,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     detectionChart = initBarChart(DOM.detectionChart);
   }
 
+  // Flow VMA-118
   function chartDatasetFromGrid(label, grid, values, style) {
     return {
       label,
@@ -3014,11 +2977,13 @@ if (block.dataset.mechanismType === 'spectral_array') {
     };
   }
 
+  // Flow VMA-119
   function maxWavelengthFromPoints(points) {
     if (!Array.isArray(points) || !points.length) return null;
     return Math.max(...points.map((point) => numberOrNull(point.x) ?? 0));
   }
 
+  // Flow VMA-120
   function determineChartMax(selection) {
     let maxWavelength = 800;
     selection.sources.forEach((source) => {
@@ -3040,16 +3005,13 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return Math.min(1700, Math.max(800, Math.ceil(maxWavelength / 50) * 50));
   }
 
-  function spectrumScale(curves) {
-    const globalMax = Math.max(0.001, ...curves.flatMap((values) => Array.isArray(values) ? values : []));
-    return globalMax;
-  }
-
+  // Flow VMA-121
   function asPercentArray(values, scale) {
     const denominator = Math.max(0.001, scale || 1);
     return (Array.isArray(values) ? values : []).map((value) => (Number(value || 0) / denominator) * 100);
   }
 
+  // Flow VMA-122
   function sumSpectra(entries, field, grid) {
     return (Array.isArray(entries) ? entries : []).reduce((accumulator, entry) => {
       const values = Array.isArray(entry && entry[field]) ? entry[field] : [];
@@ -3057,24 +3019,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     }, grid.map(() => 0));
   }
 
-  function aggregateSpectraByLabel(entries, field, grid, dedupeKeyField = null) {
-    const grouped = new Map();
-    const seenKeys = new Set();
-    (Array.isArray(entries) ? entries : []).forEach((entry) => {
-      const dedupeKey = dedupeKeyField ? cleanString(entry && entry[dedupeKeyField]) : '';
-      if (dedupeKeyField && dedupeKey && seenKeys.has(dedupeKey)) return;
-      if (dedupeKeyField && dedupeKey) seenKeys.add(dedupeKey);
-      const key = entry.pathLabel || entry.label || entry.detectorLabel || 'Path';
-      if (!grouped.has(key)) {
-        grouped.set(key, { label: key, values: grid.map(() => 0), entry });
-      }
-      const target = grouped.get(key);
-      const values = Array.isArray(entry && entry[field]) ? entry[field] : [];
-      target.values = target.values.map((current, index) => current + (values[index] || 0));
-    });
-    return Array.from(grouped.values());
-  }
-
+  // Flow VMA-123
   function combinedMask(components, grid, mode) {
     const issues = [];
     const mask = (Array.isArray(components) ? components : []).reduce((accumulator, component) => {
@@ -3092,6 +3037,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return { mask, issues };
   }
 
+  // Flow VMA-124
   function baselineMaskDataset(label, grid, maskValues, color, rowIndex = 0) {
     const baseline = 3 + (rowIndex * 4);
     return {
@@ -3110,6 +3056,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     };
   }
 
+  // Flow VMA-125
   function sourceReferenceDatasets(selection, grid, excitationMask) {
     const datasets = [];
     const sourceExcitationMask = Array.isArray(excitationMask) ? excitationMask : grid.map(() => 1);
@@ -3129,6 +3076,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return datasets;
   }
 
+  // Flow VMA-126
   function bestPathEntriesByFluorophore(simulation) {
     const pathEntries = Array.isArray(simulation && simulation.pathSpectra) ? simulation.pathSpectra : [];
     const results = Array.isArray(simulation && simulation.results) ? simulation.results : [];
@@ -3145,6 +3093,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     }).filter(Boolean);
   }
 
+  // Flow VMA-127
   function renderReferenceSpectra(selection, simulation) {
     if (!referenceChart) return;
     const chartMax = determineChartMax(selection);
@@ -3188,6 +3137,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     renderHtmlLegend(DOM.referenceLegend, referenceChart);
   }
 
+  // Flow VMA-128
   function renderPropagationPanel(selection, simulation) {
     if (!propagationChart) return;
     const chartMax = determineChartMax(selection);
@@ -3263,6 +3213,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     renderHtmlLegend(DOM.propagationLegend, propagationChart);
   }
 
+  // Flow VMA-129
   function averageSpectrumCurves(curves, grid) {
     if (!Array.isArray(curves) || !curves.length) return grid.map(() => 0);
     const sum = grid.map(() => 0);
@@ -3274,6 +3225,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return sum.map((value) => value / curves.length);
   }
 
+  // Flow VMA-130
   function currentSourceSpectrum(grid) {
     const spectra = [];
 
@@ -3295,6 +3247,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return sumSpectra(spectra, 'values', grid);
   }
 
+  // Flow VMA-131
   function meanFluorophoreCurve(grid, type) {
     const curves = mapToArray(state.loadedProteins).map((fluorophore) => {
       const spectra = VM.fluorophoreSpectra(fluorophore, { preferTwoPhoton: state.preferTwoPhoton });
@@ -3327,6 +3280,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return averageSpectrumCurves(normalized, grid);
   }
 
+  // Flow VMA-132
   function integrated(values, grid) {
     if (!Array.isArray(values) || values.length !== grid.length || values.length < 2) return 0;
     let area = 0;
@@ -3336,10 +3290,12 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return area;
   }
 
+  // Flow VMA-133
   function multiply(left, right) {
     return left.map((value, index) => value * (right[index] || 0));
   }
 
+  // Flow VMA-134
   function optionComponentsForStage(stage, optionValue, mechanismName) {
     if (!optionValue || typeof optionValue !== 'object') return [];
     if (stage === 'cube') {
@@ -3348,6 +3304,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return [{ ...optionValue, _maskStage: stage, _maskMechanismName: mechanismName }];
   }
 
+  // Flow VMA-135
   function applyComponentsToSpectrum(spectrum, components, grid, mode) {
     let values = spectrum.slice();
     const issues = [];
@@ -3370,6 +3327,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     };
   }
 
+  // Flow VMA-136
   function scoreStageOption(stage, mechanismName, optionValue, excitationSpectrum, emissionSpectrum, grid) {
     const components = optionComponentsForStage(stage, optionValue, mechanismName);
     if (!components.length) return -1;
@@ -3394,6 +3352,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return emissionScore + (excitationScore * 0.25);
   }
 
+  // Flow VMA-137
   function autoRepairBlockedPath(selection, simulation) {
     if (!state.activeInstrument || !state.loadedProteins.size || !selection.sources.length) return false;
     const noExcitation = !Array.isArray(simulation && simulation.excitationAtSample) || !simulation.excitationAtSample.some((value) => value > 1e-6);
@@ -3466,6 +3425,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
   }
 
 
+  // Flow VMA-138
   function renderSummary(selection, simulation) {
     const fluorText = mapToArray(state.loadedProteins).map((fluorophore) => {
       const stateSuffix = fluorophore.activeStateName && fluorophore.states && fluorophore.states.length > 1
@@ -3531,6 +3491,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     ].filter(Boolean).join('');
   }
 
+  // Flow VMA-139
   function renderDetectionChart(simulation) {
     if (!detectionChart) return;
     const results = Array.isArray(simulation && simulation.results) ? simulation.results : [];
@@ -3553,6 +3514,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     detectionChart.update();
   }
 
+  // Flow VMA-140
   function renderScoreboard(simulation) {
     DOM.scoreboard.innerHTML = '';
   
@@ -3624,12 +3586,14 @@ if (block.dataset.mechanismType === 'spectral_array') {
       });
   }
 
+  // Flow VMA-141
   function errorMessage(error) {
     const message = cleanString(error?.message);
     if (message) return message;
     return cleanString(String(error)) || 'Unknown error';
   }
 
+  // Flow VMA-142
   function refreshOutputs() {
     if (!state.activeInstrumentRaw || !state.activeInstrument) return;
   
@@ -3723,12 +3687,14 @@ if (block.dataset.mechanismType === 'spectral_array') {
     renderScoreboard(simulation);
   }
 
+  // Flow VMA-143
   async function requestJSON(url) {
     const response = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`Request failed (${response.status})`);
     return response.json();
   }
 
+  // Flow VMA-144
   async function requestJSONFirst(urls) {
     let lastError = null;
     for (const url of (Array.isArray(urls) ? urls : [])) {
@@ -3741,6 +3707,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     throw lastError || new Error('No FPbase endpoint could be reached.');
   }
 
+  // Flow VMA-145
   function dedupeFluorophoreResults(rows) {
     const byKey = new Map();
     (Array.isArray(rows) ? rows : []).forEach((row) => {
@@ -3750,6 +3717,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return Array.from(byKey.values());
   }
 
+  // Flow VMA-146
   function fpbaseSearchUrls(query) {
     const q = encodeURIComponent(query);
     return [
@@ -3761,10 +3729,12 @@ if (block.dataset.mechanismType === 'spectral_array') {
     ];
   }
 
+  // Flow VMA-147
   function proteinIdentifiers(protein) {
     return uniqueTexts([protein.slug, protein.uuid, protein.id, protein.name]);
   }
 
+  // Flow VMA-148
   function fpbaseDetailUrls(protein) {
     const urls = [];
     proteinIdentifiers(protein).forEach((identifier) => {
@@ -3781,6 +3751,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return uniqueTexts(urls);
   }
 
+  // Flow VMA-149
   function fpbaseSpectraUrls(protein) {
     const urls = [];
     if (protein.slug) {
@@ -3803,6 +3774,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return uniqueTexts(urls);
   }
 
+  // Flow VMA-150
   function normalizedLocalSummary(row) {
     if (!row || typeof row !== 'object') return null;
     return {
@@ -3824,6 +3796,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     };
   }
 
+  // Flow VMA-151
   async function loadLocalFluorophoreIndex() {
     if (Array.isArray(localLibraryCache.index)) return localLibraryCache.index;
     if (!localLibraryCache.indexPromise) {
@@ -3839,6 +3812,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return localLibraryCache.indexPromise;
   }
 
+  // Flow VMA-152
   async function loadLocalFluorophoreById() {
     if (localLibraryCache.byId && typeof localLibraryCache.byId === 'object') return localLibraryCache.byId;
     if (!localLibraryCache.byIdPromise) {
@@ -3854,6 +3828,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return localLibraryCache.byIdPromise;
   }
 
+  // Flow VMA-153
   function searchTokens(row) {
     return uniqueTexts([
       row && row.name,
@@ -3863,6 +3838,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     ]).map((value) => cleanString(value).toLowerCase()).filter(Boolean);
   }
 
+  // Flow VMA-154
   function renderSearchResultList(listNode, rows, onPick) {
     if (!listNode) return;
     listNode.innerHTML = '';
@@ -3875,6 +3851,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     listNode.style.display = rows.length ? 'block' : 'none';
   }
 
+  // Flow VMA-155
   async function searchLocalFluorophores(query) {
     const q = cleanString(query).toLowerCase();
     if (q.length < 1) return [];
@@ -3890,6 +3867,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
       .slice(0, 10);
   }
 
+  // Flow VMA-156
   async function searchLocalLibrary(query) {
     const q = cleanString(query);
     if (q.length < 1) {
@@ -3918,6 +3896,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     }
   }
 
+  // Flow VMA-157
   async function searchFPbase(query) {
     const q = cleanString(query);
     if (q.length < 2) {
@@ -3959,6 +3938,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     });
     setInlineStatus(DOM.searchStatus, `${results.length} candidate fluorophore${results.length === 1 ? '' : 's'} loaded from FPbase.`, 'success');
   }
+  // Flow VMA-158
   function exactMatchFromRows(rows, protein) {
     const slug = cleanString(protein && protein.slug).toLowerCase();
     const uuid = cleanString(protein && protein.uuid).toLowerCase();
@@ -3971,6 +3951,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
       || null;
   }
 
+  // Flow VMA-159
   async function fetchProteinBundle(protein) {
     let detail = null;
     let spectra = null;
@@ -4000,6 +3981,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
 
     return { detail, spectra };
   }
+  // Flow VMA-160
   async function loadLocalFluorophoreRecord(summary) {
     const slugMap = await loadLocalFluorophoreById();
     const candidates = [summary.slug, summary.id, summary.name].map((value) => cleanString(value).toLowerCase()).filter(Boolean);
@@ -4008,10 +3990,12 @@ if (block.dataset.mechanismType === 'spectral_array') {
     return requestJSON(`${LOCAL_FLUOROPHORE_BASE_URL}/${encodeURIComponent(slug)}.json`);
   }
 
+  // Flow VMA-161
   function fluorophoreIdentity(summary) {
     return cleanString(summary && (summary.slug || summary.id || summary.uuid || summary.name)).toLowerCase();
   }
 
+  // Flow VMA-162
   function hydrateLoadedFluorophore(fluorophore, summary) {
     const source = cleanString(summary && summary.source).toLowerCase() || 'fpbase';
     const identityKey = fluorophoreIdentity(summary || fluorophore);
@@ -4023,6 +4007,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     };
   }
 
+  // Flow VMA-163
   async function loadProtein(summary) {
     const source = cleanString(summary && summary.source).toLowerCase() || 'fpbase';
     const identityKey = fluorophoreIdentity(summary);
@@ -4072,6 +4057,7 @@ if (block.dataset.mechanismType === 'spectral_array') {
     }
   }
 
+  // Flow VMA-164
   function renderActiveDyes() {
 
     DOM.activeDyes.innerHTML = '';
@@ -4133,8 +4119,10 @@ if (block.dataset.mechanismType === 'spectral_array') {
     });
   }
 
+  // Flow VMA-165
   function debounce(fn, wait) {
     let timeout = null;
+    // Flow VMA-166
     return function debounced(...args) {
       clearTimeout(timeout);
       timeout = setTimeout(() => fn.apply(this, args), wait);
@@ -4147,14 +4135,4 @@ if (block.dataset.mechanismType === 'spectral_array') {
     init();
   }
 
-  /**
-   * Public API: Returns the current exact selected-configuration object.
-   * External consumers (e.g., methods generator) can call this to get the
-   * precise optical settings the user has chosen — cube positions, filters,
-   * splitter branches, detector windows, and identity metadata.
-   * Returns null if no instrument is loaded or no selection has been made.
-   */
-  window.getVirtualMicroscopeConfiguration = function getVirtualMicroscopeConfiguration() {
-    return state.lastSelectedConfiguration || null;
-  };
 })();

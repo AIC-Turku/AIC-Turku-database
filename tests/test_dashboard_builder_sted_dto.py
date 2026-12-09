@@ -12,7 +12,7 @@ from scripts.dashboard.methods_export import (
     build_methods_generator_instrument_export,
     build_methods_generator_page_config,
 )
-from scripts.dashboard.optical_path_view import build_optical_path_dto
+from scripts.dashboard.optical_path_view import build_optical_path_view_dto
 from scripts.dashboard.site_render import json_script_data
 from scripts.dashboard.loaders import load_instruments
 from scripts.validate import Vocabulary
@@ -357,7 +357,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             ],
         }
 
-        optical_path = build_optical_path_dto(lightpath_dto)
+        optical_path = build_optical_path_view_dto(lightpath_dto)
 
         self.assertEqual(optical_path["hardware_inventory_renderables"][0]["display_number"], 1)
         self.assertEqual(optical_path["hardware_index_map"]["by_inventory_id"]["source:src_488"], 1)
@@ -440,7 +440,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             ],
         }
 
-        optical_path = build_optical_path_dto(lightpath_dto)
+        optical_path = build_optical_path_view_dto(lightpath_dto)
 
         routes = optical_path["authoritative_route_contract"]["routes"]
         self.assertEqual([route["id"] for route in routes], ["epi", "confocal"])
@@ -954,7 +954,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "terminals": [],
         }
 
-        dto = build_optical_path_dto(lightpath_dto)
+        dto = build_optical_path_view_dto(lightpath_dto)
         route = dto["authoritative_route_contract"]["routes"][0]
         self.assertEqual(route["selected_execution"]["contract_version"], "selected_execution.v2")
         self.assertEqual(route["selected_execution"]["selected_route_steps"][0]["selected_position_key"], "Pos_2")
@@ -1008,7 +1008,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "terminals": [],
         }
 
-        dto = build_optical_path_dto(lightpath_dto)
+        dto = build_optical_path_view_dto(lightpath_dto)
         route_facts = dto["authoritative_route_contract"]["routes"][0]["route_optical_facts"]
         self.assertEqual(route_facts["selected_or_selectable_sources"][0]["id"], "src_488")
         self.assertEqual(
@@ -1051,7 +1051,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "terminals": [],
         }
 
-        dto = build_optical_path_dto(lightpath_dto)
+        dto = build_optical_path_view_dto(lightpath_dto)
         cube = dto["authoritative_route_contract"]["routes"][0]["route_optical_facts"]["selected_or_selectable_emission_filters"][0]
         self.assertEqual(cube["product_code"], "49002")
         self.assertEqual(cube["excitation_filter"]["center_nm"], 470)
@@ -1095,7 +1095,7 @@ class DashboardBuilderStedDtoTests(unittest.TestCase):
             "terminals": [],
         }
 
-        dto = build_optical_path_dto(lightpath_dto)
+        dto = build_optical_path_view_dto(lightpath_dto)
         cube = dto["authoritative_route_contract"]["routes"][0]["route_optical_facts"]["selected_or_selectable_excitation_filters"][0]
         self.assertTrue(cube["_cube_incomplete"])
         self.assertTrue(cube["_unsupported_spectral_model"])

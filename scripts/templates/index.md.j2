@@ -89,6 +89,7 @@ Need a particular objective? [Browse the objective catalogue](objective_pool.md)
   const resetEl = document.getElementById('aicResetFilters');
   const cards = Array.from(document.querySelectorAll('.aic-card'));
 
+  // Flow IDX-001
   function applyFilters() {
     const selectedCapability = (capabilityEl.value || 'all').toLowerCase();
     const q = (searchEl.value || '').trim().toLowerCase();
@@ -119,6 +120,7 @@ Need a particular objective? [Browse the objective catalogue](objective_pool.md)
     emptyEl.hidden = shown !== 0;
   }
 
+  // Flow IDX-002
   function resetFilters() {
     searchEl.value = '';
     capabilityEl.value = 'all';

@@ -28,7 +28,7 @@ class ValidationModuleBoundariesStaticTests(unittest.TestCase):
         for symbol in (
             "def load_policy", "def _load_instrument_policy", "def _load_event_policy", "def _resolve_path_nodes",
             "def _resolve_rule_nodes", "def _nodes_have_present_value", "def _context_item_alias_present",
-            "def _parent_path_from_list_path", "def _list_context_path", "def _build_item_field_vocab_index",
+            "def _list_context_path", "def _build_item_field_vocab_index",
             "def _evaluate_required_if", "def _evaluate_event_required_if", "def _get_software_roles",
         ):
             self.assertIn(symbol, text)
@@ -57,7 +57,7 @@ class ValidationModuleBoundariesStaticTests(unittest.TestCase):
             "DEFAULT_ALLOWED_RECORD_TYPES: tuple", "YEAR_PATTERN =", "ISO_YEAR_PATTERN =", "FILENAME_DATE_PATTERN =",
             "def _get_started_year", "def load_policy", "def _load_instrument_policy", "def _load_event_policy",
             "def _resolve_path_nodes", "def _resolve_rule_nodes", "def _nodes_have_present_value", "def _context_item_alias_present",
-            "def _parent_path_from_list_path", "def _list_context_path", "def _build_item_field_vocab_index",
+            "def _list_context_path", "def _build_item_field_vocab_index",
             "def _evaluate_required_if", "def _evaluate_event_required_if", "def _check_event_type", "def validate_event_ledgers",
             "INSTRUMENT_ID_PATTERN =", "def _is_valid_instrument_id", "def _is_non_empty_string", "def _is_number",
             "def _is_numeric_string", "def _is_positive_number", "def _is_positive_number_or_numeric_string",

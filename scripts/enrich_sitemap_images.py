@@ -15,6 +15,7 @@ IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".avif")
 
 
 def load_site_url(mkdocs_path: Path) -> str:
+    """(Flow ES-001)"""
     config = yaml.safe_load(mkdocs_path.read_text(encoding="utf-8")) or {}
     site_url = str(config.get("site_url") or "").strip()
     if not site_url.startswith(("https://", "http://")):
@@ -23,6 +24,7 @@ def load_site_url(mkdocs_path: Path) -> str:
 
 
 def primary_image(site_root: Path, relative_page: str) -> Path | None:
+    """(Flow ES-002)"""
     parts = [part for part in relative_page.strip("/").split("/") if part]
     if len(parts) != 2 or parts[0] not in {"instruments", "supervisors"}:
         return None
@@ -40,6 +42,7 @@ def primary_image(site_root: Path, relative_page: str) -> Path | None:
 
 
 def main() -> None:
+    """(Flow ES-003)"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--mkdocs", type=Path, default=Path("mkdocs.yml"))
     parser.add_argument("--site", type=Path, default=Path("site"))

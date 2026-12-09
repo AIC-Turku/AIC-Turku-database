@@ -321,10 +321,12 @@ AUTHORED_NOT_CANONICAL = [
 # --------------------------------------------------------------------------
 
 def load_policy() -> dict[str, Any]:
+    """(Flow LM-001)"""
     return yaml.safe_load(POLICY_PATH.read_text(encoding="utf-8")) or {}
 
 
 def canonical_rules(policy: dict[str, Any]) -> list[dict[str, Any]]:
+    """(Flow LM-002)"""
     for section in policy.get("sections") or []:
         if (section.get("name") or section.get("id")) == CANONICAL_SECTION:
             return list(section.get("rules") or [])
@@ -332,6 +334,7 @@ def canonical_rules(policy: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def all_rule_paths(policy: dict[str, Any]) -> set[str]:
+    """(Flow LM-003)"""
     paths: set[str] = set()
     for section in policy.get("sections") or []:
         for rule in section.get("rules") or []:
@@ -344,7 +347,7 @@ def all_rule_paths(policy: dict[str, Any]) -> set[str]:
 
 
 def rule_roots(rules: list[dict[str, Any]]) -> list[str]:
-    """Top-level subtrees the canonical section owns, in schema order."""
+    """Top-level subtrees the canonical section owns, in schema order.  (Flow LM-004)"""
     roots: list[str] = []
     for rule in rules:
         root = rule["path"].split("[")[0].split("{")[0]
@@ -354,7 +357,7 @@ def rule_roots(rules: list[dict[str, Any]]) -> list[str]:
 
 
 def exclusive_roots(policy: dict[str, Any], roots: list[str]) -> list[str]:
-    """Roots no other schema section also defines rules under."""
+    """Roots no other schema section also defines rules under.  (Flow LM-005)"""
     exclusive = []
     for root in roots:
         owned_elsewhere = any(
@@ -372,6 +375,7 @@ def exclusive_roots(policy: dict[str, Any], roots: list[str]) -> list[str]:
 # --------------------------------------------------------------------------
 
 def _resolve(record: Any, dotted: str) -> Any:
+    """(Flow LM-006)"""
     node: Any = record
     for part in dotted.split("."):
         if not isinstance(node, dict):
@@ -381,14 +385,16 @@ def _resolve(record: Any, dotted: str) -> Any:
 
 
 def authored_paths(roots: list[str], schema_paths: set[str]) -> dict[str, int]:
-    """Count how often each authored field appears, in schema path spelling."""
+    """Count how often each authored field appears, in schema path spelling.  (Flow LM-007)"""
     counts: dict[str, int] = {}
 
     def is_object_map(path: str) -> bool:
+        """(Flow LM-008)"""
         prefix = path + "{}"
         return any(candidate.startswith(prefix) for candidate in schema_paths)
 
     def walk(value: Any, path: str) -> None:
+        """(Flow LM-009)"""
         if isinstance(value, list):
             for item in value:
                 walk(item, path + "[]")
@@ -420,6 +426,7 @@ def authored_paths(roots: list[str], schema_paths: set[str]) -> dict[str, int]:
 # --------------------------------------------------------------------------
 
 def diagnostic_codes() -> list[str]:
+    """(Flow LM-010)"""
     codes: set[str] = set()
     for directory in DIAGNOSTIC_SOURCES:
         for source in sorted(directory.rglob("*.py")):
@@ -435,7 +442,7 @@ def diagnostic_codes() -> list[str]:
 # --------------------------------------------------------------------------
 
 def dto_shapes() -> dict[str, list[str]]:
-    """Union of keys the DTO builders emit across every instrument record."""
+    """Union of keys the DTO builders emit across every instrument record.  (Flow LM-011)"""
     from scripts.dashboard.optical_path_view import build_optical_path_view_dto
     from scripts.lightpath.vm_payload import generate_virtual_microscope_payload
 
@@ -449,6 +456,7 @@ def dto_shapes() -> dict[str, list[str]]:
     }
 
     def collect(bucket: str, value: Any) -> None:
+        """(Flow LM-012)"""
         if isinstance(value, dict):
             shapes[bucket].update(value.keys())
 
@@ -475,10 +483,12 @@ def dto_shapes() -> dict[str, list[str]]:
 # --------------------------------------------------------------------------
 
 def _cell(text: Any) -> str:
+    """(Flow LM-013)"""
     return re.sub(r"\s+", " ", str(text or "")).replace("|", "\\|").strip()
 
 
 def _status_cell(rule: dict[str, Any]) -> str:
+    """(Flow LM-014)"""
     status = rule.get("status") or "optional"
     if status != "conditional":
         return status
@@ -496,6 +506,7 @@ def _status_cell(rule: dict[str, Any]) -> str:
 
 
 def _type_cell(rule: dict[str, Any]) -> str:
+    """(Flow LM-015)"""
     value_type = rule.get("type") or ""
     item_type = rule.get("item_type")
     text = f"{value_type} of {item_type}" if item_type else str(value_type)
@@ -506,6 +517,7 @@ def _type_cell(rule: dict[str, Any]) -> str:
 
 
 def _vocab_cell(rule: dict[str, Any]) -> str:
+    """(Flow LM-016)"""
     vocab = rule.get("vocab")
     if not vocab:
         return "—"
@@ -515,11 +527,13 @@ def _vocab_cell(rule: dict[str, Any]) -> str:
 
 
 def _count_cell(counts: dict[str, int], path: str) -> str:
+    """(Flow LM-017)"""
     count = counts.get(path)
     return str(count) if count else "—"
 
 
 def render_group_table(rules: list[dict[str, Any]], counts: dict[str, int]) -> list[str]:
+    """(Flow LM-018)"""
     lines = [
         "| Field | Status | Type | Vocabulary | In records | What it records |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -539,6 +553,7 @@ def render_group_table(rules: list[dict[str, Any]], counts: dict[str, int]) -> l
 
 
 def render(policy: dict[str, Any]) -> str:
+    """(Flow LM-019)"""
     rules = canonical_rules(policy)
     schema_paths = all_rule_paths(policy)
     roots = rule_roots(rules)
@@ -736,6 +751,7 @@ def render(policy: dict[str, Any]) -> str:
 
 
 def main() -> int:
+    """(Flow LM-020)"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
                         help="Fail if docs/light_path_model.md no longer matches the schema and records.")

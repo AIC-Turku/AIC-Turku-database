@@ -82,18 +82,21 @@ SIMULTANEITY_PATTERN = re.compile(
 
 @dataclass(frozen=True)
 class Finding:
+    """(Flow PE-001)"""
     code: str
     severity: str
     detail: str
     evidence: str = ""
 
     def render(self) -> str:
+        """(Flow PE-002)"""
         line = f"[{self.severity}] {self.code}: {self.detail}"
         return f"{line}\n    evidence: {self.evidence}" if self.evidence else line
 
 
 @dataclass
 class AuthoritativeContext:
+    """(Flow PE-003)"""
     instrument_ids: set[str] = field(default_factory=set)
     display_names: dict[str, str] = field(default_factory=dict)
     components_by_instrument: dict[str, set[str]] = field(default_factory=dict)
@@ -108,11 +111,12 @@ class AuthoritativeContext:
 
     @property
     def all_components(self) -> set[str]:
+        """(Flow PE-004)"""
         return {value for values in self.components_by_instrument.values() for value in values}
 
     @property
     def instrument_id_prefixes(self) -> set[str]:
-        """Prefixes learned from the inventory for spotting ID-shaped prose claims."""
+        """Prefixes learned from the inventory for spotting ID-shaped prose claims.  (Flow PE-005)"""
         prefixes: set[str] = set()
         for instrument_id in self.instrument_ids:
             match = re.match(r"^([A-Za-z0-9]+[-_:])", instrument_id)
@@ -122,6 +126,7 @@ class AuthoritativeContext:
 
 
 def load_context(inventory: dict[str, Any]) -> AuthoritativeContext:
+    """(Flow PE-006)"""
     context = AuthoritativeContext()
 
     for record in inventory.get("active_microscopes") or []:
@@ -210,7 +215,7 @@ def _record_capability_terms(
     record: dict[str, Any],
     contract: dict[str, Any],
 ) -> None:
-    """Index every capability the inventory records, in searchable forms.
+    """Index every capability the inventory records, in searchable forms.  (Flow PE-007)
 
     Controlled terms are authored as slugs (`live_cell_imaging`), while an answer
     writes prose ("live cell imaging"), so both spellings are indexed. Supporting
@@ -218,6 +223,7 @@ def _record_capability_terms(
     """
 
     def add(term: Any) -> None:
+        """(Flow PE-008)"""
         text = str(term or "").strip().lower()
         if not text:
             return
@@ -247,12 +253,14 @@ def _record_capability_terms(
 
 
 def _contains_token(text: str, token: str) -> bool:
+    """(Flow PE-009)"""
     return bool(
         re.search(rf"(?<![A-Za-z0-9_.:-]){re.escape(token)}(?![A-Za-z0-9_.:-])", text)
     )
 
 
 def _tagged_instrument_claims(response: str) -> set[str]:
+    """(Flow PE-010)"""
     return {match.group("value") for match in TAGGED_INSTRUMENT_PATTERN.finditer(response)}
 
 
@@ -260,7 +268,7 @@ def _free_prose_instrument_claims(
     response: str,
     context: AuthoritativeContext,
 ) -> set[str]:
-    """Find instrument-ID-shaped tokens using prefixes learned from the inventory.
+    """Find instrument-ID-shaped tokens using prefixes learned from the inventory.  (Flow PE-011)
 
     This restores checking of ordinary saved LLM prose without assuming that a
     facility uses AIC's ``scope-`` prefix. For example, if the inventory contains
@@ -278,10 +286,12 @@ def _free_prose_instrument_claims(
 
 
 def _instrument_claims(response: str, context: AuthoritativeContext) -> set[str]:
+    """(Flow PE-012)"""
     return _tagged_instrument_claims(response) | _free_prose_instrument_claims(response, context)
 
 
 def _instruments_mentioned(response: str, context: AuthoritativeContext) -> set[str]:
+    """(Flow PE-013)"""
     mentioned = {
         instrument_id
         for instrument_id in context.instrument_ids
@@ -298,10 +308,12 @@ def _instruments_mentioned(response: str, context: AuthoritativeContext) -> set[
 
 
 def _component_claims(response: str) -> set[str]:
+    """(Flow PE-014)"""
     return set(COMPONENT_ID_PATTERN.findall(response))
 
 
 def _lines_with(response: str, pattern: re.Pattern[str]) -> Iterable[tuple[str, re.Match[str]]]:
+    """(Flow PE-015)"""
     for line in response.splitlines():
         match = pattern.search(line)
         if match:
@@ -312,6 +324,7 @@ def _iter_scoped_lines(
     response: str,
     context: AuthoritativeContext,
 ) -> Iterable[tuple[str, str | None]]:
+    """(Flow PE-016)"""
     current: str | None = None
     for line in response.splitlines():
         mentioned = _instruments_mentioned(line, context)
@@ -326,7 +339,7 @@ def _check_component_attribution(
     response: str,
     context: AuthoritativeContext,
 ) -> list[Finding]:
-    """Check component ownership against the locally scoped instrument.
+    """Check component ownership against the locally scoped instrument.  (Flow PE-017)
 
     A response may discuss several microscopes. Comparing a component against the
     set of every instrument named anywhere in the answer can hide a bad assignment
@@ -363,6 +376,7 @@ def _check_component_attribution(
 
 
 def _check_route_attribution(response: str, context: AuthoritativeContext) -> list[Finding]:
+    """(Flow PE-018)"""
     findings: list[Finding] = []
 
     for line, instrument_id in _iter_scoped_lines(response, context):
@@ -411,6 +425,7 @@ def _check_route_attribution(response: str, context: AuthoritativeContext) -> li
 
 
 def _check_exclusive_branches(response: str, context: AuthoritativeContext) -> list[Finding]:
+    """(Flow PE-019)"""
     findings: list[Finding] = []
 
     for line, instrument_id in _iter_scoped_lines(response, context):
@@ -449,7 +464,7 @@ def _check_exclusive_branches(response: str, context: AuthoritativeContext) -> l
 
 
 def _iter_sentences(response: str) -> Iterable[str]:
-    """Yield sentences, reuniting a claim that a line wrap split in two.
+    """Yield sentences, reuniting a claim that a line wrap split in two.  (Flow PE-020)
 
     The line-based scanners above are fine for short assertions, but an absence
     claim routinely reads "environmental control is recorded for none of the 22
@@ -472,6 +487,7 @@ def _iter_sentences(response: str) -> Iterable[str]:
 
 
 def _split_sentences(block: str) -> Iterable[str]:
+    """(Flow PE-021)"""
     for sentence in re.split(r"(?<=[.!?;])\s+", block):
         cleaned = sentence.strip()
         if cleaned:
@@ -479,7 +495,7 @@ def _split_sentences(block: str) -> Iterable[str]:
 
 
 def _mentions_capability(text: str, term: str) -> bool:
-    """Match a capability term as whole words, letting punctuation end it.
+    """Match a capability term as whole words, letting punctuation end it.  (Flow PE-022)
 
     `_contains_token` is for identifiers and treats a trailing "." as part of
     the token, which never matches prose ending a sentence. Hyphen and
@@ -491,7 +507,7 @@ def _mentions_capability(text: str, term: str) -> bool:
 
 
 def _check_false_absence(response: str, context: AuthoritativeContext) -> list[Finding]:
-    """Flag "nothing here records X" when the inventory in fact records X.
+    """Flag "nothing here records X" when the inventory in fact records X.  (Flow PE-023)
 
     A fabricated absence is not the cautious failure it looks like: it steers a
     researcher away from capability the facility has, and no other check in this
@@ -550,6 +566,7 @@ def _check_false_absence(response: str, context: AuthoritativeContext) -> list[F
 
 
 def check_response(response: str, context: AuthoritativeContext) -> list[Finding]:
+    """(Flow PE-024)"""
     findings: list[Finding] = []
 
     for claimed in sorted(_instrument_claims(response, context)):
@@ -611,6 +628,7 @@ def check_response(response: str, context: AuthoritativeContext) -> list[Finding
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """(Flow PE-025)"""
     parser = argparse.ArgumentParser(
         description=(
             "Check a saved planning answer for claims unsupported by the authoritative "
@@ -629,6 +647,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """(Flow PE-026)"""
     args = _parse_args(argv)
 
     if not args.inventory.is_file():

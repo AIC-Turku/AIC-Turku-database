@@ -43,16 +43,19 @@ _WORD_LABELS = {
 
 
 def _mappings(value: Any) -> list[dict[str, Any]]:
+    """(Flow QC-001)"""
     if not isinstance(value, list):
         return []
     return [item for item in value if isinstance(item, dict)]
 
 
 def _text(value: Any) -> str:
+    """(Flow QC-002)"""
     return value.strip() if isinstance(value, str) else ""
 
 
 def _number_text(value: Any) -> str:
+    """(Flow QC-003)"""
     if isinstance(value, bool):
         return str(value).lower()
     if isinstance(value, float):
@@ -61,6 +64,7 @@ def _number_text(value: Any) -> str:
 
 
 def _slug_token(value: Any, fallback: str = "unspecified") -> str:
+    """(Flow QC-004)"""
     raw = _number_text(value).strip().lower()
     raw = raw.replace("µ", "u").replace("%", "pct").replace("²", "2")
     token = re.sub(r"[^a-z0-9]+", "_", raw).strip("_")
@@ -68,17 +72,20 @@ def _slug_token(value: Any, fallback: str = "unspecified") -> str:
 
 
 def _unit_for_display(unit: Any) -> str:
+    """(Flow QC-005)"""
     value = _text(unit)
     return "" if value.lower() == "unitless" else value
 
 
 def _display_value(value: Any, unit: Any) -> str:
+    """(Flow QC-006)"""
     rendered = _number_text(value)
     rendered_unit = _unit_for_display(unit)
     return f"{rendered} {rendered_unit}" if rendered_unit else rendered
 
 
 def _segment_label(segment: str) -> str:
+    """(Flow QC-007)"""
     words = segment.split("_")
     return " ".join(
         _WORD_LABELS.get(word.lower(), word.capitalize())
@@ -88,11 +95,12 @@ def _segment_label(segment: str) -> str:
 
 
 def humanize_metric_id(metric_id: str) -> str:
-    """Return a readable fallback label without changing the canonical ID."""
+    """Return a readable fallback label without changing the canonical ID.  (Flow QC-008)"""
     return " · ".join(_segment_label(segment) for segment in metric_id.split("."))
 
 
 def _position_parts(laser_inputs: dict[str, Any]) -> tuple[str, str]:
+    """(Flow QC-009)"""
     position = _text(laser_inputs.get("measurement_position"))
     position_id = _POSITION_IDS.get(position, _slug_token(position))
     position_label = _POSITION_LABELS.get(
@@ -103,6 +111,7 @@ def _position_parts(laser_inputs: dict[str, Any]) -> tuple[str, str]:
 
 
 def _setpoint_parts(value: Any, units: Any) -> tuple[str, str]:
+    """(Flow QC-010)"""
     unit = _text(units)
     value_text = _number_text(value)
     value_token = _slug_token(value)
@@ -116,6 +125,7 @@ def _setpoint_parts(value: Any, units: Any) -> tuple[str, str]:
 
 
 def _laser_label(laser: Any) -> str:
+    """(Flow QC-011)"""
     value = _text(laser) or _number_text(laser)
     try:
         float(value)
@@ -134,6 +144,7 @@ def _metric_entry(
     source: str,
     label: str | None = None,
 ) -> dict[str, Any] | None:
+    """(Flow QC-012)"""
     if not isinstance(metric_id, str) or not metric_id.strip() or value is None:
         return None
 
@@ -159,6 +170,7 @@ def _modern_laser_entry(
     details: Any = "",
     time_s: Any | None = None,
 ) -> dict[str, Any] | None:
+    """(Flow QC-013)"""
     laser = measurement.get("laser")
     setpoint = measurement.get("setpoint")
     power = measurement.get("power")
@@ -202,6 +214,7 @@ def _modern_laser_entry(
 
 
 def _legacy_laser_entry(measurement: dict[str, Any]) -> dict[str, Any] | None:
+    """(Flow QC-014)"""
     wavelength = measurement.get("wavelength_nm")
     power = measurement.get("measured_power_mw")
     if wavelength is None or power is None:
@@ -226,7 +239,7 @@ def build_qc_metric_view(
     *,
     include_series: bool = True,
 ) -> list[dict[str, Any]]:
-    """Build one provenance-preserving measurement list for dashboard consumers.
+    """Build one provenance-preserving measurement list for dashboard consumers.  (Flow QC-015)
 
     Later sources replace identical metric IDs. This keeps structured laser
     single-point entries from duplicating matching series points, and lets a
@@ -322,7 +335,7 @@ def build_qc_metric_view(
 
 
 def build_qc_laser_context_view(payload: dict[str, Any]) -> list[dict[str, str]]:
-    """Build dashboard rows for laser measurement setup metadata."""
+    """Build dashboard rows for laser measurement setup metadata.  (Flow QC-016)"""
     laser_inputs = payload.get("laser_inputs_human") if isinstance(payload, dict) else None
     if not isinstance(laser_inputs, dict):
         return []
@@ -330,6 +343,7 @@ def build_qc_laser_context_view(payload: dict[str, Any]) -> list[dict[str, str]]
     rows: list[dict[str, str]] = []
 
     def add_row(label: str, value: Any) -> None:
+        """(Flow QC-017)"""
         clean_value = _text(value)
         if clean_value:
             rows.append({"label": label, "value": clean_value})
@@ -357,16 +371,8 @@ def build_qc_laser_context_view(payload: dict[str, Any]) -> list[dict[str, str]]
     return rows
 
 
-def metric_raw_lookup(payload: dict[str, Any]) -> dict[str, Any]:
-    """Return normalized metric IDs mapped to raw values for charting."""
-    return {
-        item["metric_id"]: item["value"]
-        for item in build_qc_metric_view(payload)
-    }
-
-
 def metric_display_lookup(payload: dict[str, Any]) -> dict[str, str]:
-    """Return normalized metric IDs mapped to unit-aware display values."""
+    """Return normalized metric IDs mapped to unit-aware display values.  (Flow QC-018)"""
     return {
         item["metric_id"]: item["display_value"]
         for item in build_qc_metric_view(payload)
@@ -374,7 +380,7 @@ def metric_display_lookup(payload: dict[str, Any]) -> dict[str, str]:
 
 
 def metric_name_lookup(payload: dict[str, Any]) -> dict[str, str]:
-    """Return normalized metric IDs mapped to readable dashboard labels."""
+    """Return normalized metric IDs mapped to readable dashboard labels.  (Flow QC-019)"""
     return {
         item["metric_id"]: item["label"]
         for item in build_qc_metric_view(payload)

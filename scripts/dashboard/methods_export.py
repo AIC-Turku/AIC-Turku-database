@@ -30,7 +30,7 @@ from scripts.display_labels import resolve_vocab_label
 
 
 class AcknowledgementConfigError(ValueError):
-    """`facility.acknowledgements` cannot be applied faithfully."""
+    """`facility.acknowledgements` cannot be applied faithfully.  (Flow ME-001)"""
 
 
 LEGACY_ACK_KEYS = ("xcelligence_addition",)
@@ -43,7 +43,7 @@ def _build_ack_data(
     ack: dict[str, Any],
     known_instrument_ids: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Normalize acknowledgement copy for frontend configuration.
+    """Normalize acknowledgement copy for frontend configuration.  (Flow ME-002)
 
     `standard` is added to every draft. Each `additional` entry is added only
     when one of its `instrument_ids` was used, so a funder or donor credit that
@@ -114,7 +114,7 @@ def build_methods_generator_page_config(
     repo_root: Path,
     known_instrument_ids: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Build frontend config for the methods generator page."""
+    """Build frontend config for the methods generator page.  (Flow ME-003)"""
     ack_override_path = repo_root / "acknowledgements.yaml"
 
     if ack_override_path.is_file():
@@ -154,7 +154,7 @@ def build_methods_generator_page_config(
 
 
 def build_plan_experiments_page_config(facility: dict[str, Any]) -> dict[str, Any]:
-    """Build frontend config for the experiment-planning page."""
+    """Build frontend config for the experiment-planning page.  (Flow ME-004)"""
     planner_config = (
         facility.get("plan_experiments", {})
         if isinstance(facility.get("plan_experiments"), dict)
@@ -200,7 +200,7 @@ _ROUTE_FIXED_SELECTION_STATES = frozenset({"selected", "resolved"})
 
 
 def _has_explicit_route_fact_selection(row: dict[str, Any], fact_key: str = "") -> bool:
-    """Return True only when a route fact records an item used for this acquisition.
+    """Return True only when a route fact records an item used for this acquisition.  (Flow ME-005)
 
     The route view intentionally contains `selected_or_selectable_*` collections.
     Those are useful for planning, but a Methods draft must not turn availability
@@ -239,7 +239,7 @@ def _has_explicit_route_fact_selection(row: dict[str, Any], fact_key: str = "") 
 
 
 def _strip_route_fact_alternatives(row: dict[str, Any]) -> dict[str, Any]:
-    """Remove availability collections from a fact that survived grounding.
+    """Remove availability collections from a fact that survived grounding.  (Flow ME-006)
 
     Publication prose must never enumerate positions that were not used, even
     alongside one that was.
@@ -250,7 +250,7 @@ def _strip_route_fact_alternatives(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _microscope_sentence(dto: dict[str, Any]) -> str:
-    """Name the microscope from every identity field the record holds.
+    """Name the microscope from every identity field the record holds.  (Flow ME-007)
 
     Manufacturer, model and stand orientation are canonical instrument facts, not
     acquisition settings, so a draft that drops them makes the instrument harder to
@@ -292,7 +292,7 @@ def _microscope_sentence(dto: dict[str, Any]) -> str:
 def _ground_methods_projection(
     dto: dict[str, Any], authoritative_route_contract: dict[str, Any]
 ) -> None:
-    """Constrain the methods projection to acquisition-safe deterministic facts.
+    """Constrain the methods projection to acquisition-safe deterministic facts.  (Flow ME-008)
 
     This is a boundary between a planning-capability DTO and publication prose.
     It deliberately removes route alternatives and generic advice that are useful
@@ -386,7 +386,7 @@ def _ground_methods_projection(
 def build_methods_generator_instrument_export(
     inst: dict[str, Any], *, vocabulary: Any = None
 ) -> dict[str, Any]:
-    """Build methods export DTO from canonical instrument + canonical light-path DTOs.
+    """Build methods export DTO from canonical instrument + canonical light-path DTOs.  (Flow ME-009)
 
     Methods export must not infer undocumented capabilities. Missing canonical fields
     are surfaced as diagnostics instead of invented fallback text. Identity and
@@ -574,13 +574,14 @@ _METHODS_PAGE_FIELDS: dict[str, Any] = {
 
 
 def _pick(value: Any, fields: dict[str, Any] | None) -> Any:
+    """(Flow ME-010)"""
     if fields is None or not isinstance(value, dict):
         return copy.deepcopy(value)
     return {key: _pick(item, fields[key]) for key, item in value.items() if key in fields}
 
 
 def methods_page_record(dto: dict[str, Any]) -> dict[str, Any]:
-    """Keep only the parts of a methods export DTO that the Methods page reads."""
+    """Keep only the parts of a methods export DTO that the Methods page reads.  (Flow ME-011)"""
     return _pick(dto, _METHODS_PAGE_FIELDS)
 
 

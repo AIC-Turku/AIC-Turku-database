@@ -28,21 +28,25 @@ INSTRUMENT_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
 
 
 def _is_valid_instrument_id(value: str) -> bool:
+    """(Flow VI-001)"""
     return bool(INSTRUMENT_ID_PATTERN.fullmatch(value))
 
 
 
 def _is_numeric_string(value: Any) -> bool:
+    """(Flow VI-002)"""
     return isinstance(value, str) and bool(re.fullmatch(r"\d+(?:\.\d+)?", value.strip()))
 
 
 
 def _is_positive_number(value: Any) -> bool:
+    """(Flow VI-003)"""
     return _is_number(value) and value > 0
 
 
 
 def _is_positive_number_or_numeric_string(value: Any) -> bool:
+    """(Flow VI-004)"""
     if _is_positive_number(value):
         return True
     if _is_numeric_string(value):
@@ -52,6 +56,7 @@ def _is_positive_number_or_numeric_string(value: Any) -> bool:
 
 
 def _is_valid_wavelength(value: Any) -> bool:
+    """(Flow VI-005)"""
     if _is_number(value):
         return value > 0
 
@@ -70,13 +75,14 @@ def _is_valid_wavelength(value: Any) -> bool:
 
 
 def _is_descriptive_wavelength(value: Any) -> bool:
+    """(Flow VI-006)"""
     return isinstance(value, str) and bool(value.strip()) and not _is_valid_wavelength(value)
 
 
 
 
 def build_instrument_completeness_report(payload: dict[str, Any]) -> InstrumentCompletenessReport:
-    """Build policy-driven completeness metadata for a single instrument payload."""
+    """Build policy-driven completeness metadata for a single instrument payload.  (Flow VI-007)"""
     policy, policy_error = _load_instrument_policy()
     if policy_error is not None or policy is None:
         return InstrumentCompletenessReport(
@@ -95,6 +101,7 @@ def build_instrument_completeness_report(payload: dict[str, Any]) -> InstrumentC
     alias_fallbacks: list[dict[str, Any]] = []
 
     def _missing_entry(rule: PolicyRule, *, alias_hits: list[str] | None = None, condition_triggered: bool = False) -> dict[str, Any]:
+        """(Flow VI-008)"""
         return {
             'path': rule.path,
             'title': rule.title or rule.path,
@@ -189,6 +196,7 @@ def build_instrument_completeness_report(payload: dict[str, Any]) -> InstrumentC
 
 
 def _check_type(value: Any, field_type: str) -> bool:
+    """(Flow VI-009)"""
     if field_type in {'string', 'text'}:
         return isinstance(value, str)
     if field_type == 'string_or_empty':
@@ -214,6 +222,7 @@ def _check_type(value: Any, field_type: str) -> bool:
 
 
 def _coerce_number(value: Any) -> float | None:
+    """(Flow VI-010)"""
     if _is_number(value):
         return float(value)
     if _is_numeric_string(value):
@@ -223,6 +232,7 @@ def _coerce_number(value: Any) -> float | None:
 
 
 def _check_rule_validation(value: Any, rule: PolicyRule) -> str | None:
+    """(Flow VI-011)"""
     if rule.validation is None:
         return None
 
@@ -290,7 +300,7 @@ def _append_name_model_redundancy_warnings(
     payload: dict[str, Any],
     instrument_file: Path,
 ) -> None:
-    """Warn when local display `name` duplicates structured `model`.
+    """Warn when local display `name` duplicates structured `model`.  (Flow VI-012)
 
     `name` is a local/display label while `model` is the primary structured identity.
     If both are present and identical, `name` is redundant and increases semantic drift.
@@ -327,7 +337,7 @@ def _append_name_model_redundancy_warnings(
 
 
 def _build_canonical_instrument_payload(payload: dict[str, Any]) -> dict[str, Any]:
-    """Overlay canonical v2 topology onto an instrument payload for cross-field checks."""
+    """Overlay canonical v2 topology onto an instrument payload for cross-field checks.  (Flow VI-013)"""
     canonical_model = canonicalize_light_path_model(payload if isinstance(payload, dict) else {})
     normalized = json.loads(json.dumps(payload))
     hardware = normalized.setdefault('hardware', {})
@@ -339,6 +349,7 @@ def _build_canonical_instrument_payload(payload: dict[str, Any]) -> dict[str, An
 
 
 def _legacy_instrument_topology_paths(payload: dict[str, Any]) -> list[str]:
+    """(Flow VI-014)"""
     return [path for path in _LEGACY_INSTRUMENT_TOPOLOGY_PATHS if _resolve_path_nodes(payload, path)]
 
 
@@ -347,12 +358,13 @@ def _append_product_code_redundancy_warnings(
     payload: dict[str, Any],
     instrument_file: Path,
 ) -> None:
-    """Warn when product_code duplicates model or name.
+    """Warn when product_code duplicates model or name.  (Flow VI-015)
 
     product_code should be a distinct catalog/SKU/reference code, not a mirror of model/name.
     """
 
     def _check_mapping(item: dict[str, Any], path: str) -> None:
+        """(Flow VI-016)"""
         product_code = item.get('product_code')
         if not isinstance(product_code, str) or not product_code.strip():
             return
@@ -390,12 +402,13 @@ def _append_authored_route_tag_issues(
     payload: dict[str, Any],
     instrument_file: Path,
 ) -> None:
-    """Reject per-component route tags: route membership comes from light_paths alone.
+    """Reject per-component route tags: route membership comes from light_paths alone.  (Flow VI-017)
 
     The parser ignores these keys, so without this check a tag would be dropped
     silently instead of telling the author that it has no effect.
     """
     def _walk(node: Any, path: str) -> None:
+        """(Flow VI-018)"""
         if isinstance(node, list):
             for index, item in enumerate(node):
                 _walk(item, f"{path}[{index}]")
@@ -432,6 +445,7 @@ def _append_light_path_route_warnings(
     is_retired_instrument: bool = False,
     allow_legacy_modalities: bool = False,
 ) -> None:
+    """(Flow VI-019)"""
     light_paths = payload.get('light_paths')
     if not isinstance(light_paths, list) or not light_paths:
         return
@@ -554,7 +568,7 @@ def _append_explicit_method_path_issues(
     vocabulary: Vocabulary,
     capabilities: dict[str, set[str]],
 ) -> None:
-    """Enforce explicit capability-to-light-path mappings for active instruments.
+    """Enforce explicit capability-to-light-path mappings for active instruments.  (Flow VI-020)
 
     `capabilities` declares what the instrument can do. `light_paths[].imaging_modes`
     and `light_paths[].contrast_methods` declare which physical path implements each
@@ -650,6 +664,7 @@ def validate_instrument_ledgers(
     *,
     instruments_dir: Path = Path('instruments'),
 ) -> tuple[set[str], list[ValidationIssue], list[ValidationIssue]]:
+    """(Flow VI-021)"""
     issues: list[ValidationIssue] = []
     warnings: list[ValidationIssue] = []
     instrument_ids: set[str] = set()

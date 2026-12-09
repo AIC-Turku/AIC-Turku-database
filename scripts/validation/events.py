@@ -16,6 +16,7 @@ FILENAME_DATE_PATTERN = re.compile(r"^(\d{4})-\d{2}-\d{2}(?:_|$)")
 
 
 def _get_started_year(payload: dict[str, Any], event_file: Path) -> str | None:
+    """(Flow VEV-001)"""
     started_utc = payload.get("started_utc")
     if isinstance(started_utc, str):
         started_match = ISO_YEAR_PATTERN.match(started_utc.strip())
@@ -31,6 +32,7 @@ def _get_started_year(payload: dict[str, Any], event_file: Path) -> str | None:
 
 
 def _check_event_type(value: Any, field_type: str) -> bool:
+    """(Flow VEV-002)"""
     if field_type in {'string', 'text'}:
         return isinstance(value, str)
     if field_type == 'integer':
@@ -65,6 +67,7 @@ def validate_event_ledgers(
     maintenance_base_dir: Path = Path("maintenance/events"),
     allowed_record_types: Iterable[str] = DEFAULT_ALLOWED_RECORD_TYPES,
 ) -> EventValidationReport:
+    """(Flow VEV-003)"""
     errors: list[ValidationIssue] = []
     warnings: list[ValidationIssue] = []
     migration_notices: list[ValidationIssue] = []

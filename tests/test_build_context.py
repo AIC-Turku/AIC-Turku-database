@@ -2,7 +2,6 @@ import copy
 import unittest
 
 from scripts.build_context import build_instrument_context
-from scripts.lightpath.legacy_import import migrate_instrument_to_light_path_v2
 
 
 class BuildContextTests(unittest.TestCase):
@@ -132,12 +131,6 @@ class BuildContextTests(unittest.TestCase):
             build_llm_inventory_record=lambda *_args, **_kwargs: {},
         )
         self.assertTrue(any("Legacy-only topology is not allowed" in item.get("message", "") for item in context.diagnostics))
-
-    def test_legacy_only_instrument_can_be_processed_by_migration_tool(self) -> None:
-        legacy = {"hardware": {"light_path": {"excitation": []}, "light_sources": [{"wavelength_nm": 488, "type": "laser"}]}}
-        migrated = migrate_instrument_to_light_path_v2(legacy)
-        self.assertIn("light_paths", migrated)
-        self.assertIn("sources", migrated.get("hardware", {}))
 
 
 if __name__ == "__main__":

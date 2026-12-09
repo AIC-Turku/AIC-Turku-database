@@ -10,10 +10,14 @@ from scripts.dashboard.qc_metrics import (
     build_qc_metric_view,
     metric_display_lookup,
     metric_name_lookup,
-    metric_raw_lookup,
 )
 from scripts.dashboard.site_render import _build_all_charts_data, build_event_display
 from scripts.validation.vocabulary import Vocabulary
+
+
+def metric_raw_lookup(payload):
+    """Raw metric values by metric ID, as the QC metric view carries them."""
+    return {item["metric_id"]: item["value"] for item in build_qc_metric_view(payload)}
 
 
 class DashboardQcMetricViewTests(unittest.TestCase):
