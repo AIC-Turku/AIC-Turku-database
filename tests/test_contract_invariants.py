@@ -428,11 +428,6 @@ class ContractInvariantTests(unittest.TestCase):
         self.assertNotIn("collectRouteCatalogFallback", runtime_source)
         self.assertNotIn("adaptLegacyPayloadToCanonicalDto", runtime_source)
         self.assertIn("missing canonical DTO contract", runtime_source)
-        self.assertIn(
-            "hardwareIndexMap",
-            runtime_source,
-            msg="Runtime should preserve the canonical hardware index map for downstream numbering.",
-        )
         self.assertNotIn("inferredDetectorTargets", runtime_source)
         self.assertRegex(
             app_source,

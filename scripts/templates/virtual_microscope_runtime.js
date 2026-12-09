@@ -929,19 +929,10 @@
     const derivedStageAdapters = deriveStageGroupAdapters(payload, topologyBindings, runtimeProjection);
     const normalized = {
       metadata: payload.metadata || {},
-      lightPaths: Array.isArray(payload.light_paths) ? payload.light_paths : [],
       // Authoritative downstream DTO surfaces.
       routeTopology,
-      hardwareInventory: Array.isArray(payload.hardware_inventory) ? payload.hardware_inventory : [],
-      hardwareIndexMap: payload.hardware_index_map && typeof payload.hardware_index_map === 'object'
-        ? payload.hardware_index_map
-        : {},
       routeHardwareUsage: Array.isArray(payload.route_hardware_usage) ? payload.route_hardware_usage : [],
-      normalizedEndpoints: Array.isArray(payload.endpoints) ? payload.endpoints : [],
-      opticalPathElements: canonicalElements(payload.optical_path_elements),
       // Derived compatibility adapters reconstructed from the authoritative payload.
-      stageAdapters: derivedStageAdapters,
-      derivedStageAdapters,
       lightSources: derivedStageAdapters.lightSources,
       cube: derivedStageAdapters.stages.cube,
       excitation: derivedStageAdapters.stages.excitation,
