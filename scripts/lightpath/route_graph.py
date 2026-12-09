@@ -44,11 +44,10 @@ def _route_tags(selection: dict[str, Any]) -> set[str]:
     if isinstance(path, str) and path.strip():
         tags.update(_normalize_routes(path))
 
-    linked_components = selection.get("linked_components")
-    if isinstance(linked_components, dict):
-        for linked in linked_components.values():
-            if isinstance(linked, dict):
-                tags.update(_route_tags(linked))
+    for link_key in CUBE_LINK_KEYS:
+        linked = selection.get(link_key)
+        if isinstance(linked, dict):
+            tags.update(_route_tags(linked))
     return tags
 
 
@@ -179,7 +178,6 @@ def _resolve_position_candidate_payload(
             _clean_string(position.get("display_label") or position.get("label") or position.get("name") or default_name),
         )
         component_payload.setdefault("details", _build_details(position))
-        component_payload["linked_components"] = linked_components
         for link_key, linked_component in linked_components.items():
             component_payload[link_key] = linked_component
 

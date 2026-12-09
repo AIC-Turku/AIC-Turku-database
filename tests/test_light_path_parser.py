@@ -1345,8 +1345,8 @@ class LightPathParserTests(unittest.TestCase):
         self.assertEqual(cube["dichroic"]["cutoffs_nm"], [570.0])
         self.assertEqual(cube["emission_filter"]["center_nm"], 605.0)
 
-    def test_filter_cube_with_explicit_linked_components_keeps_them(self) -> None:
-        """filter_cube should not override explicit linked_components."""
+    def test_filter_cube_keeps_its_explicit_filters(self) -> None:
+        """A cube's authored filters are carried as they are."""
         payload = generate_virtual_microscope_payload(
             {
                 "hardware": {
@@ -1402,7 +1402,7 @@ class LightPathParserTests(unittest.TestCase):
                     }
                 )
                 cube = _runtime_projection(payload)["stages"]["cube"][0]["positions"][0]
-                self.assertEqual(cube["linked_components"], {})
+                self.assertIsNone(cube.get("excitation_filter"))
                 self.assertIsNone(cube.get("dichroic"))
                 self.assertIsNone(cube.get("emission_filter"))
                 self.assertTrue(cube.get("_cube_incomplete"))

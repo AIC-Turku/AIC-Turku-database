@@ -571,20 +571,6 @@ def _cube_spectral_ops(component: dict[str, Any]) -> dict[str, list[dict[str, An
     di = component.get("dichroic")
     em = component.get("emission_filter")
 
-    linked_components = component.get("linked_components")
-    if not isinstance(linked_components, dict):
-        linked_components = {}
-
-    if isinstance(exc, dict):
-        linked_components.setdefault("excitation_filter", exc)
-    if isinstance(di, dict):
-        linked_components.setdefault("dichroic", di)
-    if isinstance(em, dict):
-        linked_components.setdefault("emission_filter", em)
-
-    if linked_components:
-        component["linked_components"] = linked_components
-
     if component.get("_cube_incomplete"):
         reason = "filter_cube_incomplete_reconstruction"
         return {
@@ -1170,7 +1156,6 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
             "label": cube_label,
             "display_label": cube_label,
             "details": _build_details(cube_position),
-            "linked_components": linked_components,
             "excitation_filter": linked_components.get("excitation_filter"),
             "dichroic": linked_components.get("dichroic"),
             "emission_filter": linked_components.get("emission_filter"),
@@ -1198,7 +1183,6 @@ def _cube_mechanism_payload(index: int, mechanism: dict[str, Any]) -> dict[str, 
                 if isinstance(part, dict):
                     tagged = {**part, "routes": routes, "path": routes[0]}
                     position_payload[link_key] = tagged
-                    position_payload["linked_components"][link_key] = tagged
 
         positions.append(position_payload)
 
