@@ -409,10 +409,10 @@ class ParserComponentMatrixTests(unittest.TestCase):
     def test_non_upgradeable_cubes_remain_identified(self) -> None:
         """YAMLs that could not be safely upgraded still emit cube warnings."""
         still_degraded = [
-            # 38 HE/43 HE are now documented; 76 HE/77 HE remain incomplete.
-            ("Zeiss TIRF.yaml", 2),
-            # Sets 38 HE/45/50 now carry the Zeiss prescription; set 49's G 365 width is unpublished.
-            ("Zeiss AxioZoom V16.yaml", 1),
+            # Zeiss TIRF (38 HE, 43 HE, 76 HE, 77 HE) and AxioZoom (38 HE, 45, 49, 50)
+            # sets are now complete from Zeiss's published spectra.
+            ("Zeiss TIRF.yaml", 0),
+            ("Zeiss AxioZoom V16.yaml", 0),
             ("xCELLigence RTCA eSight.yaml", 3),
             # Ti2-E: the TIRF cube has no recorded excitation passbands or in-cube emitter.
             ("Nikon Eclipse Ti2-E.yaml", 2),

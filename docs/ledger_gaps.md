@@ -11,7 +11,7 @@ Nothing here should be filled in by assumption. Where a field is genuinely not
 applicable, recording that explicitly is better than leaving it blank, because
 the tools can then stop asking.
 
-**131 open questions across 24 records.**
+**128 open questions across 24 records.**
 
 Regenerate with `python -m scripts.ledger_gaps` after changing any instrument
 ledger; `python -m scripts.ledger_gaps --check` fails when this file is stale.
@@ -164,14 +164,12 @@ For each position: what are the excitation bands, the dichroic's transmitted or 
 
 The Methods draft prints what a filter passes when the bands are recorded and only its catalogue number when they are not, and the virtual microscope cannot simulate a cube with a part missing. A dichroic's edge wavelengths alone are not enough: they do not say which side of each edge is transmitted.
 
-16 across 9 records:
+13 across 7 records:
 
 - **3i CSU-W1 Spinning Disk** — Yokogawa CSU-W Filter Turret / VIS quad-band confocal dichroic; Yokogawa CSU-W Filter Turret / NIR short-pass confocal dichroic; CSU-W NIR Beam Combiner / NIR beam combiner
 - **3i Marianas CSU-W1 Spinning Disk Med C** — Yokogawa CSU-W Filter Turret / Pos_1
 - **Agilent xCELLigence RTCA eSight** — Internal Filter Turret / Blue Channel (dichroic); Internal Filter Turret / Green Channel (dichroic); Internal Filter Turret / Red Channel (dichroic)
 - **Leica Thunder** — Filter Turret / CYR71010 (dichroic); Filter Turret / DFT51010 (dichroic)
 - **Nikon Ti2-E Crest V3** — MXR00547 V3 DualCam-GFP/mCherry 2 Bands Celesta Set / Pos_1
-- **Nikon Ti2-E TIRF/FRAP** — Upper filter turret (Turret 2) / Chroma TRF89901-EMv2 405/488/561/640 TIRF cube (excitation, emission); Upper filter turret (Turret 2) / 89006 - CFP/YFP/mCherry - ET (excitation, emission)
+- **Nikon Ti2-E TIRF/FRAP** — Upper filter turret (Turret 2) / Chroma TRF89901-EMv2 405/488/561/640 TIRF cube (emission); Upper filter turret (Turret 2) / 89006 - CFP/YFP/mCherry - ET (excitation, emission)
 - **Optics11 Life Pavone Nanoindenter** — Fluorescence Dichroic / Pos_1
-- **Zeiss AxioZoom.V16** — Fluorescence Turret / DAPI (Filter set 49) (excitation)
-- **Zeiss TIRF** — Filter Turret / Filter set 76 HE (CFP/GFP/DsRed) (excitation, dichroic); Filter Turret / Filter set 77 HE (GFP/mRFP/Alexa 633) (excitation, dichroic)

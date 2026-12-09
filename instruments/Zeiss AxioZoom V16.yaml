@@ -121,7 +121,12 @@ hardware:
         name: DAPI (Filter set 49)
         product_code: '49'
         component_type: filter_cube
-        notes: 'Zeiss filter set 49 (488049-9901-000): excitation G 365, beam splitter FT 395, emission BP 445/50 (Zeiss Filter Assistant). The G 365 bandwidth is not published there.'
+        notes: 'Zeiss filter set 49 (488049-9901-000): excitation G 365, beam splitter FT 395, emission BP 445/50 (Zeiss Filter Assistant). G 365 band from the Zeiss spectrum published on FPbase: half-maximum 325-378 nm, peak transmission about 59% at 352 nm.'
+        excitation_filter:
+          component_type: bandpass
+          name: G 365
+          center_nm: 351.5
+          width_nm: 53
         dichroic:
           component_type: dichroic
           name: FT 395

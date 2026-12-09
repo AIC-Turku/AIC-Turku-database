@@ -275,9 +275,17 @@ def test_med_c_semrock_led_cubes_carry_their_catalogue_prescription(index, ex, d
     assert ops['detection'][1]['center_nm'] == em[0]
     assert ops['detection'][1]['width_nm'] == em[1]
 
-def test_remaining_zeiss_multiband_cubes_are_not_falsely_completed():
+def test_zeiss_multiband_cubes_are_complete_from_the_published_spectra():
+    # Sets 76 HE and 77 HE: every part recorded, the beam splitter by the bands it
+    # transmits (its edges alone would not say which side transmits).
     for index in (2, 3):
-        assert position('Zeiss TIRF.yaml', 'cube', 'epi_turret', index).get('_cube_incomplete')
+        assert not position('Zeiss TIRF.yaml', 'cube', 'epi_turret', index).get('_cube_incomplete')
+    cubes = next(item for item in ledger('Zeiss TIRF.yaml')['hardware']['optical_path_elements']
+                 if item['id'] == 'epi_turret')['positions']
+    for key in ('Pos_3', 'Pos_4'):
+        assert len(cubes[key]['excitation_filter']['bands']) == 3
+        assert 'cutoffs_nm' not in cubes[key]['dichroic']
+        assert cubes[key]['dichroic']['transmission_bands']
 
 
 def test_filter_cube_spectra_live_only_on_its_parts():

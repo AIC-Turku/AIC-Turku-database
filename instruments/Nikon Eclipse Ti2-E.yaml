@@ -359,7 +359,19 @@ hardware:
         - laser_488
         - laser_561
         - laser_638
-        notes: 'Laser TIRF cube for Nikon Ti, installed October 2026, in physical slot 1 of the upper turret (staff). Labelled LF405/488/561/635-A in NIS-Elements; the spectral ranges NIS shows for that label belong to a different quad-band set, so the Chroma specification is kept here. Excitation ZET405/488/561/640xv2 (passbands not recorded). Dichroic ZT405/488/561/640rpcv2 reflects 380-410, 482-493, 556-566 and 630-647 nm (manufacturer specification). Whether the cube also holds an emitter is not recorded. The four matching single-band emitters (445/58, 525/50, 595/44, 706/95) were supplied with the upgrade but are not among the Em1 wheel positions configured in NIS-Elements.'
+        excitation_filter:
+          component_type: multiband_bandpass
+          name: ZET405/488/561/640xv2
+          bands:
+          - center_nm: 402
+            width_nm: 16
+          - center_nm: 487.5
+            width_nm: 13
+          - center_nm: 560.5
+            width_nm: 11
+          - center_nm: 638
+            width_nm: 18
+        notes: 'Laser TIRF cube for Nikon Ti, installed October 2026, in physical slot 1 of the upper turret (staff). Labelled LF405/488/561/635-A in NIS-Elements; the spectral ranges NIS shows for that label belong to a different quad-band set, so the Chroma specification is kept here. Excitation ZET405/488/561/640xv2: 50% transmission points of the Chroma spectrum. Dichroic ZT405/488/561/640rpcv2 reflects 380-410, 482-493, 556-566 and 630-647 nm (manufacturer specification). Whether the cube also holds the set''s quad emitter ZET405/488/561/640mv2 (Chroma spectrum: 416-472, 500-546, 573-615, 657-750 nm) is not recorded. The four matching single-band emitters (445/58, 525/50, 595/44, 706/95) were supplied with the upgrade but are not among the Em1 wheel positions configured in NIS-Elements.'
         dichroic:
           component_type: multiband_dichroic
           reflection_bands:
@@ -441,9 +453,10 @@ hardware:
         - spectra_x_440
         - spectra_x_475
         - spectra_x_575
-        notes: Chroma CFP/YFP/mCherry triple-band set. NIS-Elements lists only the mirror for this position (transmits 454-486, 518-559, 597-667 nm); emission is selected in the Em1 wheel.
+        notes: Chroma CFP/YFP/mCherry triple-band set (69008bs beamsplitter; exciters ET430/24x, ET500/20x, ET572/35x and emitters ET470/24m, ET535/30m, ET632/60m per Chroma). NIS-Elements lists only the mirror for this position (transmits 454-486, 518-559, 597-667 nm, matching Chroma's 69008bs spectrum); emission is selected in the Em1 wheel. Where the set's exciters are fitted is not recorded.
         dichroic:
           component_type: multiband_dichroic
+          product_code: 69008bs
           transmission_bands:
           - center_nm: 470
             width_nm: 32
