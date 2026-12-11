@@ -1,20 +1,39 @@
 {
-  "generated_at": "2026-03-13T17:52:40.944449Z",
+  "generated_at": "2026-12-11T16:51:35.569793Z",
   "generator": "scripts/build_local_spectra_index.py",
   "categories": {
     "fluorophores": {
-      "count": 10,
+      "count": 29,
       "files": [
         "af405.json",
         "af488.json",
+        "af546.json",
+        "af555.json",
+        "af568.json",
         "af594.json",
+        "af647.json",
         "af700.json",
+        "af750.json",
         "af790.json",
+        "atto425.json",
+        "atto488.json",
         "atto542.json",
+        "atto590.json",
+        "atto647.json",
         "atto647n.json",
+        "atto740.json",
+        "cf405s.json",
+        "cf430.json",
         "cy3.json",
         "cy5.json",
-        "ir800.json"
+        "cy55.json",
+        "cy7.json",
+        "dapi.json",
+        "fitc.json",
+        "ir800.json",
+        "pacificblue.json",
+        "texasred.json",
+        "tritc.json"
       ]
     },
     "filters": {
