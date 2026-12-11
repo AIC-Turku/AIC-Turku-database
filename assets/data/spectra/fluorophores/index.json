@@ -3,7 +3,12 @@
     "id": "af405",
     "slug": "af405",
     "name": "AF405",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 405",
+      "Alexa 405",
+      "A405",
+      "Tyramide 405"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 401,
@@ -14,7 +19,12 @@
     "id": "af488",
     "slug": "af488",
     "name": "AF488",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 488",
+      "Alexa 488",
+      "A488",
+      "Tyramide 488"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 490,
@@ -72,7 +82,12 @@
     "id": "af594",
     "slug": "af594",
     "name": "AF594",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 594",
+      "Alexa 594",
+      "A594",
+      "Tyramide 594"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 590,
@@ -99,7 +114,11 @@
     "id": "af700",
     "slug": "af700",
     "name": "AF700",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 700",
+      "Alexa 700",
+      "A700"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 702,
@@ -125,7 +144,11 @@
     "id": "af790",
     "slug": "af790",
     "name": "AF790",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 790",
+      "Alexa 790",
+      "A790"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 784,
@@ -164,7 +187,10 @@
     "id": "atto542",
     "slug": "atto542",
     "name": "ATTO542",
-    "aliases": [],
+    "aliases": [
+      "ATTO 542",
+      "Atto542"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 542,
@@ -203,7 +229,10 @@
     "id": "atto647n",
     "slug": "atto647n",
     "name": "ATTO647N",
-    "aliases": [],
+    "aliases": [
+      "ATTO 647N",
+      "Atto647N"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 647,
@@ -257,7 +286,10 @@
     "id": "cy3",
     "slug": "cy3",
     "name": "CY3",
-    "aliases": [],
+    "aliases": [
+      "Cy3",
+      "CY3"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 554,
@@ -268,7 +300,10 @@
     "id": "cy5",
     "slug": "cy5",
     "name": "CY5",
-    "aliases": [],
+    "aliases": [
+      "Cy5",
+      "CY5"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 649,
@@ -336,7 +371,10 @@
     "id": "ir800",
     "slug": "ir800",
     "name": "IR800",
-    "aliases": [],
+    "aliases": [
+      "IR800",
+      "IRDye 800"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 776,

@@ -2,7 +2,12 @@
   "id": "af405",
   "slug": "af405",
   "name": "AF405",
-  "aliases": [],
+  "aliases": [
+    "Alexa Fluor 405",
+    "Alexa 405",
+    "A405",
+    "Tyramide 405"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 401,

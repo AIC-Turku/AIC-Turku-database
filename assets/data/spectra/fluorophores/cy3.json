@@ -2,7 +2,10 @@
   "id": "cy3",
   "slug": "cy3",
   "name": "CY3",
-  "aliases": [],
+  "aliases": [
+    "Cy3",
+    "CY3"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 554,
