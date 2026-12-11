@@ -2,7 +2,11 @@
   "id": "af790",
   "slug": "af790",
   "name": "AF790",
-  "aliases": [],
+  "aliases": [
+    "Alexa Fluor 790",
+    "Alexa 790",
+    "A790"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 784,
