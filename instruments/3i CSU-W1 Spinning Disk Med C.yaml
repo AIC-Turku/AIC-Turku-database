@@ -141,6 +141,20 @@ hardware:
     notes: Correction collar for 0-1.5 mm glass. Without immersion.
     url: https://www.micro-shop.zeiss.com/en/us/shop/objectives/421350-9971-000/Objective-LD-Plan-Neofluar-20x-0.4-Corr-M27
     is_installed: true
+  - id: 25x_multi
+    manufacturer: Zeiss
+    model: LD LCI Plan-Apochromat 25x/0.8 Imm Corr DIC
+    product_code: 420852-9871-000
+    magnification: 25.0
+    numerical_aperture: 0.8
+    working_distance: 0.57 mm
+    immersion: multi
+    correction: plan_apochromat
+    specialties:
+    - correction_collar
+    notes: 'Multi-immersion correction-collar objective, newly bought and permanently installed. This is a separate unit from the spare 25x/0.8 Imm Korr listed in the objective pool. By default the correction collar is set for silicone oil immersion (n = 1.406, close to the refractive index of cells and tissue), which can help when imaging thick samples within the 0.57 mm working distance. The silicone oil bottle is kept in the cabinet in the room; clean the objective the same way as after other immersion oil. Users not trained on immersion objectives should ask facility staff for training. The objective carries a DIC designation, but the 100x alpha Plan-Apochromat remains the only objective recorded as set up for DIC on this microscope.'
+    url: https://www.micro-shop.zeiss.com/en/uk/shop/objectives/420852-9871-000/Objective-LD-LCI-Plan-Apochromat-25x-0.8-Imm-Corr-DIC-M27
+    is_installed: true
   - id: 40x_air
     manufacturer: Zeiss
     model: LD Plan-Neofluar 40x/0.6 NA Corr
