@@ -78,6 +78,13 @@ A new validator diagnostic appears in the table with a placeholder description
 until one is written into `DIAGNOSTIC_NOTES`. That placeholder is the reminder,
 not an acceptable committed state.
 
+## Maintenance and QC Records
+
+`python -m scripts.event_problems` fails when a maintenance or QC record has a new
+misspelt field, wrong value or missing required field. Repair the record, or ask staff
+for the missing fact. Do not add entries to `tools/event_problems_baseline.json`; after
+repairing an older record, run it with `--lower-baseline`.
+
 ## Duplicated and Oversized Code
 
 `python -m scripts.code_gates` runs MorphoBricks' duplicate-code scanner (G5) and its

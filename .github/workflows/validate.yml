@@ -75,6 +75,9 @@ jobs:
       - name: Validate YAML/schema/cross-references/naming
         run: python -m scripts.validate
 
+      - name: Invalid maintenance and QC records may only become fewer
+        run: python -m scripts.event_problems
+
       - name: Run complete test suite (including browser regressions)
         run: PYTHONPATH=. python -m pytest -q
 
