@@ -4,9 +4,13 @@ The MIT licence in the repository LICENSE file applies to the software and custo
 
 It does **not** grant a licence to photographs, logos, trademarks, or other third-party visual material.
 
+`REUSE.toml` lists these rules for each file, and `python tools/check_licences.py` checks that no file is missing.
+
 ## Photographs and other images
 
-Instrument and facility photographs remain copyright of their respective photographer or creator. They are **not licensed for reuse** unless an image-specific record explicitly says otherwise.
+The photographs of the microscopes that are listed in `assets/image_rights.json` are © AIC Turku, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+
+Other images remain copyright of their respective photographer or creator. They are **not licensed for reuse** unless an image-specific record explicitly says otherwise.
 
 Where a creator or copyright holder is known, the preferred notice is:
 

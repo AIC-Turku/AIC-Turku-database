@@ -18,7 +18,7 @@
 - Missing or null instrument metadata means unknown; do not infer it.
 - Instrument status is operational context, not booking or training availability.
 - Route-specific hardware membership must come from the authoritative route contract in the inventory.
-- Photographs are copyrighted and are not licensed for reuse unless an image-specific record explicitly says otherwise.
+- Photographs of the microscopes are © AIC Turku and licensed under CC BY-NC 4.0. Other images are not licensed for reuse unless assets/image_rights.json says otherwise.
 
 ## Licensing
 - Custom code: MIT.

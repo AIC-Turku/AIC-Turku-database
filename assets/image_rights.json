@@ -4,7 +4,140 @@
     "default_rights_status": "copyrighted",
     "default_reuse": "permission_required",
     "default_notice": "Copyright holder not recorded",
-    "note": "The site build enumerates every shipped image. Do not infer a photographer or copyright holder from filenames, instrument names, repository ownership, or EXIF data. When known, record a person-specific notice such as © Person Name. Missing attribution does not grant reuse permission."
+    "note": "The site build enumerates every shipped image. Do not infer a photographer or copyright holder from filenames, instrument names, repository ownership, or EXIF data. When known, record the holder and the licence of the image here and in REUSE.toml. Missing attribution does not grant reuse permission."
   },
-  "images": []
+  "images": [
+    {
+      "path": "assets/images/scope-1e33f909.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-3i-csu-w1-spinning-disk-med-c.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-3i-csu-w1-spinning-disk.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-agilent-rtca-esight.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-andor-bc43.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-deltavision-omx.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-evos-fl.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-lambert-flim-frequency-domain.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-leica-dm-irbe.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-leica-dm-rb.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-leica-dmre.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-leica-stellaris-8-falcon-flim-resonant.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-leica-thunder.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-msquared-aurora-airy-beam.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-nikon-crest-v3.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-nikon-eclipse-ti2-e.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-olympus-bx60.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-oni-nanoimager.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-zeiss-axiozoom-v16.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-zeiss-lsm-510-jpk-afm.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-zeiss-lsm-880-with-airyscan.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    },
+    {
+      "path": "assets/images/scope-zeiss-tirf.jpg",
+      "copyright_holder": "AIC Turku",
+      "reuse": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"
+    }
+  ]
 }

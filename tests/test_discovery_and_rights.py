@@ -1,10 +1,12 @@
 import json
+import subprocess
 from pathlib import Path
 
 from PIL import Image
 
 from scripts.dashboard.site_render import build_mkdocs_config
 from scripts.submit_indexnow import load_sitemap_urls
+from tools.check_licences import fits_part, project_files, read_parts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +29,12 @@ def test_generated_image_rights_cover_every_public_image(generated_dashboard):
     }
     assert published == expected
     assert all(row["rights_status"] == "copyrighted" for row in payload["images"])
-    assert all(row["reuse"] == "permission_required" for row in payload["images"])
+    licensed = set()
+    for row in payload["images"]:
+        if row["reuse"] != "permission_required":
+            assert row["creator_recorded"] and row["license_url"], row["path"]
+            licensed.add(row["path"])
+    assert {"assets/images/logo.svg", "assets/images/favicon.svg"}.isdisjoint(licensed)
     assert all(row["copyright_notice"] for row in payload["images"])
 
 
@@ -39,7 +46,25 @@ def test_generated_discovery_files_exist(generated_dashboard):
         (generated_dashboard / "assets" / "llm_inventory.json").read_text(encoding="utf-8")
     )
     assert inventory["metadata"]["code_license"] == "MIT"
-    assert inventory["metadata"]["image_reuse_policy"] == "copyrighted_permission_required"
+    assert inventory["metadata"]["image_reuse_policy"] == "per_image_see_image_rights"
+
+
+def test_both_lists_give_the_same_owner_and_licence():
+    """REUSE.toml and assets/image_rights.json must agree on every picture."""
+    images = json.loads((ROOT / "assets" / "image_rights.json").read_text(encoding="utf-8"))["images"]
+    parts = read_parts(ROOT)
+    recorded = {row["path"]: (row["copyright_holder"], row["reuse"]) for row in images}
+    for path in (ROOT / "assets" / "images").iterdir():
+        name = f"assets/images/{path.name}"
+        part = [part for part in parts if fits_part(name, part)][-1]
+        listed = (part["SPDX-FileCopyrightText"], part["SPDX-License-Identifier"])
+        assert recorded.get(name, ("unknown", "LicenseRef-Ask-First")) == listed, name
+
+
+def test_licence_check_sees_file_names_with_finnish_letters(tmp_path):
+    subprocess.check_call(["git", "clone", "-q", "--no-checkout", str(ROOT), str(tmp_path)])
+    (tmp_path / "Jääkäri kuva.png").touch()
+    assert project_files(tmp_path) == ["Jääkäri kuva.png"]
 
 
 def test_mkdocs_uses_discovery_override():

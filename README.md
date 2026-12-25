@@ -13,7 +13,11 @@ The project combines four related functions:
 
 The YAML records are the authored source of truth. Generated pages and browser tools use validated, normalized representations of those records and do not fill missing hardware metadata by assumption.
 
-## Licensing\n\nCustom code is distributed under the MIT License. Photographs, logos, trademarks, and other visual material are not relicensed by MIT; photographs remain © their respective photographer or creator and require permission for reuse unless explicitly stated otherwise. See `LICENSE-CONTENT.md` and the public licensing page.\n\n## Public tools
+## Licensing
+
+Custom code is distributed under the MIT License. Photographs, logos, trademarks, and other visual material are not relicensed by MIT; the photographs of the microscopes are © AIC Turku, licensed under CC BY-NC 4.0, and other images require permission for reuse unless explicitly stated otherwise. See `LICENSE-CONTENT.md` and the public licensing page.
+
+## Public tools
 
 ### Instrument catalogue
 
