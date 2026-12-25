@@ -1,5 +1,8 @@
 # AIC-Turku Database Dataflow Rules
 
+Read [README.md](README.md) for what the site offers and how it is built. This repository and its site are
+public: do not add private contact details, bookings or passwords.
+
 ## Authoritative Dataflow
 
 All production data should flow through this single authoritative path:
@@ -166,6 +169,29 @@ change that adds to either list should say why.
   - `node --check scripts/templates/virtual_microscope_runtime.js`
   - `node --check scripts/templates/virtual_microscope_app.js`
 - If full pytest is slow, run the narrowest relevant tests and report what was run.
+
+Before you open a pull request, run what `.github/workflows/validate.yml` runs. The quick checks:
+
+```bash
+python tools/check_shared.py
+python tools/check_licences.py
+python -m scripts.generate_templates --check
+python -m scripts.code_gates
+python -m scripts.dataflow_map --check
+python -m scripts.validate
+python -m scripts.event_problems
+python -m scripts.instrument_fields
+```
+
+Then the tests and the site:
+
+```bash
+PYTHONPATH=. python -m pytest -q
+python -m scripts.dashboard_builder --strict
+mkdocs build --strict
+```
+
+Do not loosen a check or a test to make it pass. Say what you changed, and what you could not check.
 
 ## Microscope inventory reviews
 
