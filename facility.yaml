@@ -22,8 +22,8 @@ facility:
       - text: "Testament funds from Henna Ruusunen also supported this work."
         instrument_ids: [scope-agilent-rtca-esight]
 branding:
-  logo: "assets/images/logo.svg"
-  favicon: "assets/images/favicon.svg"
+  logo: "assets/images/aic-letters.svg"
+  favicon: "assets/images/aic-letters.svg"
   # Colours sampled from https://bioscience.fi/ so the dashboard reads as part of
   # the same web presence. "orange" is decoration only; link text uses blue_dark.
   colors:

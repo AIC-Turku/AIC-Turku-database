@@ -34,8 +34,8 @@ theme:
   font:
     text: Open Sans
     code: Roboto Mono
-  logo: assets/images/logo.svg
-  favicon: assets/images/favicon.svg
+  logo: assets/images/aic-letters.svg
+  favicon: assets/images/aic-letters.svg
 extra:
   parent_site:
     url: https://bioscience.fi/aic/
