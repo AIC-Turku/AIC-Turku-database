@@ -44,6 +44,10 @@ image_alt: "{{ social_image_alt }}"
 {% set status_class = 'success' if dto.status.color == 'green' else 'warning' if dto.status.color == 'yellow' else 'danger' %}
 !!! {{ status_class }} "Current status: {{ dto.status.badge }}"
     {{ dto.status.reason }}
+    {%- if dto.status.color == 'green' and not dto.status.last_qc_date and not dto.status.last_maint_date %}
+
+    No QC or maintenance record is available for this microscope. The status only means that no problem has been recorded.
+    {%- endif %}
     
     [QC and maintenance history](history.md){ .md-button .md-button--primary }
     [Open Virtual Microscope](../../virtual_microscope.md?scope={{ identity.id }}){ .md-button }
