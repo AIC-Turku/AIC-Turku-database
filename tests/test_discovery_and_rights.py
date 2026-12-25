@@ -62,7 +62,7 @@ def test_both_lists_give_the_same_owner_and_licence():
 
 
 def test_licence_check_sees_file_names_with_finnish_letters(tmp_path):
-    subprocess.check_call("git init -q".split(), cwd=tmp_path)
+    subprocess.check_call(["git", "clone", "-q", "--no-checkout", str(ROOT), str(tmp_path)])
     (tmp_path / "Jääkäri kuva.png").touch()
     assert project_files(tmp_path) == ["Jääkäri kuva.png"]
 
