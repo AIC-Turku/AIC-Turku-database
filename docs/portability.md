@@ -25,6 +25,7 @@ Edited only when the local situation differs:
 | `vocab/*.yaml` | Local hardware needs controlled terms the shipped vocabularies do not cover. Validation rejects unknown terms rather than passing them through, so this is where new terms belong. |
 | `schema/instrument_policy.yaml`, `schema/QC_policy.yaml`, `schema/maintenance_policy.yaml` | The local completeness or event policy differs. |
 | `assets/images/logo.svg`, `assets/images/favicon.svg` | Facility branding. The shipped files are a generic microscope glyph, not AIC branding, so they can also be left as they are. `branding.logo` / `branding.favicon` in `facility.yaml` can point elsewhere instead. |
+| `assets/images/aic-letters.svg` | Remove it. This is the AIC logo. The build publishes every file in `assets/images/`, also one that no page uses. |
 | `assets/images/<instrument_id>.jpg` | Optional local instrument photos, resolved by instrument ID. Missing photos fall back to `assets/images/placeholder.svg`. Remove production AIC instrument photos when creating a reusable fork so an identical instrument ID cannot accidentally select an AIC photo. |
 | `qc/sessions/**`, `maintenance/events/**` | Local QC and maintenance history. Both are optional; instruments with no events render an explicit "no events recorded" note rather than an empty page. |
 
