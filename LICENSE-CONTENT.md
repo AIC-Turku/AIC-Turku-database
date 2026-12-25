@@ -4,6 +4,8 @@ The MIT licence in the repository LICENSE file applies to the software and custo
 
 It does **not** grant a licence to photographs, logos, trademarks, or other third-party visual material.
 
+`REUSE.toml` lists these rules for each file, and `python tools/check_licences.py` checks that no file is missing.
+
 ## Photographs and other images
 
 Instrument and facility photographs remain copyright of their respective photographer or creator. They are **not licensed for reuse** unless an image-specific record explicitly says otherwise.

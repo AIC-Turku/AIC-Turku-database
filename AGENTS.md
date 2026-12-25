@@ -78,6 +78,10 @@ A new validator diagnostic appears in the table with a placeholder description
 until one is written into `DIAGNOSTIC_NOTES`. That placeholder is the reminder,
 not an acceptable committed state.
 
+## Licences
+
+`REUSE.toml` lists who owns each file and how others may use it. For a new picture, font, dataset or copied code, add who made it and its licence there. Ask the maintainer; do not guess, and do not choose or change a licence. Check: `python tools/check_licences.py`.
+
 ## Duplicated and Oversized Code
 
 `python -m scripts.code_gates` runs MorphoBricks' duplicate-code scanner (G5) and its

@@ -21,6 +21,8 @@ on:
       - "site_static/**"
       - "overrides/**"
       - "LICENSE*"
+      - "LICENSES/**"
+      - "REUSE.toml"
       - "templates/**"
       - "requirements.txt"
       - "requirements-docs.txt"
@@ -62,6 +64,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-test.txt
           python -m playwright install --with-deps chromium
+
+      - name: Every file has an owner and a licence
+        run: python tools/check_licences.py
 
       - name: Check generated templates are up to date
         run: python -m scripts.generate_templates --check

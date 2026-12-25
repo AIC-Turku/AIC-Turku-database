@@ -1,0 +1,35 @@
+# Who owns each file, and how others may use it (https://reuse.software).
+# The last part that fits a file counts. `*` fits any name in one folder, `**` also goes into folders.
+# Checked by tools/check_licences.py. The full text of each licence is in LICENSES/.
+version = 1
+
+# The code, and everything that is not named below.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Cell Migration Lab"
+SPDX-License-Identifier = "MIT"
+
+# The records and texts of the facility. The MIT licence does not apply to them (see LICENSE-CONTENT.md).
+[[annotations]]
+path = ["instruments/**", "inventory/**", "maintenance/**", "qc/**", "facility.yaml", "site_static/**"]
+SPDX-FileCopyrightText = "Advanced Imaging Core, Turku Bioscience Centre"
+SPDX-License-Identifier = "LicenseRef-All-Rights-Reserved"
+
+# Photographs of the microscopes, and the logo. Their makers are not recorded.
+# When one is known, add a part for the picture here and an entry in assets/image_rights.json.
+[[annotations]]
+path = "assets/images/**"
+SPDX-FileCopyrightText = "unknown"
+SPDX-License-Identifier = "LicenseRef-Ask-First"
+
+# Spectra from other sources. The terms of these sources are not recorded.
+[[annotations]]
+path = ["assets/data/spectra/**", "tests/fixtures/fpbase_mcherry_bundle.json"]
+SPDX-FileCopyrightText = "SpectraScope and FPbase, as named in each file"
+SPDX-License-Identifier = "LicenseRef-Ask-First"
+
+# Copied from MorphoBricks-Spec.
+[[annotations]]
+path = "tools/gates/**"
+SPDX-FileCopyrightText = "2026 CellMigrationLab"
+SPDX-License-Identifier = "MIT"
