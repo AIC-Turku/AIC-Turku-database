@@ -78,6 +78,9 @@ jobs:
       - name: Invalid maintenance and QC records may only become fewer
         run: python -m scripts.event_problems
 
+      - name: No new unknown field in the microscope files
+        run: python -m scripts.instrument_fields
+
       - name: Run complete test suite (including browser regressions)
         run: PYTHONPATH=. python -m pytest -q
 

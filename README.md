@@ -175,6 +175,12 @@ python -m scripts.event_problems
 
 This refuses a maintenance or QC record with a misspelt field, a wrong value or a missing required field. Problems in older records are listed in `tools/event_problems_baseline.json`; after repairing one, run it with `--lower-baseline`.
 
+```bash
+python -m scripts.instrument_fields
+```
+
+This refuses a field in a microscope file that `schema/instrument_policy.yaml` and the template do not have, such as a misspelt one. The fields that were already in use are listed in `tools/instrument_fields_baseline.json`.
+
 The validator uses repository policy and controlled vocabularies to check authored data and report missing or inconsistent metadata.
 
 A repository-wide audit can be generated when needed with:

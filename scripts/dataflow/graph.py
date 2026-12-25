@@ -23,6 +23,7 @@ PY_ENTRIES: dict[str, tuple[str, ...]] = {
     "scripts.validate": ("CI: validate",),
     "scripts.code_gates": ("CI: code gates",),
     "scripts.event_problems": ("CI: event problems",),
+    "scripts.instrument_fields": ("CI: microscope fields",),
     "scripts.dataflow_map": ("CI: data-flow map",),
     "scripts.generate_templates": ("CI: templates",),
     "scripts.ledger_gaps": ("CI: ledger gaps",),

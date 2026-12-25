@@ -44,20 +44,25 @@ def compare(current: dict[str, int], baseline: dict[str, int]) -> list[str]:
     return new + fixed
 
 
-def main() -> int:
-    """Compare the records with the baseline, or lower the baseline.  (Flow EVP-003)"""
-    parser = argparse.ArgumentParser(description=__doc__)
+def report(current: dict[str, int], path: Path, records: str, description: str | None) -> int:
+    """Compare the problems with the list in a file, or lower that list; 1 when they differ.  (Flow EVP-004)"""
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--lower-baseline", action="store_true", help="remove repaired problems from the list")
     args = parser.parse_args()
-    instrument_ids, _, _ = validate_instrument_ledgers()
-    current = count_problems(validate_event_ledgers(instrument_ids=instrument_ids).warnings)
-    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+    baseline = json.loads(path.read_text(encoding="utf-8"))
     if args.lower_baseline:
         baseline = {key: min(count, current[key]) for key, count in baseline.items() if key in current}
-        BASELINE.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(baseline, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     problems = compare(current, baseline)
-    print("\n".join(problems) or f"No new problems in event records ({sum(baseline.values())} known).")
+    print("\n".join(problems) or f"No new problems in {records} ({sum(baseline.values())} known).")
     return 1 if problems else 0
+
+
+def main() -> int:
+    """Compare the maintenance and QC records with the baseline.  (Flow EVP-003)"""
+    instrument_ids, _, _ = validate_instrument_ledgers()
+    current = count_problems(validate_event_ledgers(instrument_ids=instrument_ids).warnings)
+    return report(current, BASELINE, "event records", __doc__)
 
 
 if __name__ == "__main__":

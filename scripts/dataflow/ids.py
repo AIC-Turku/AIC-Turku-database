@@ -27,6 +27,7 @@ PREFIXES: dict[str, str] = {
     "scripts/dataflow_map.py": "DFM", "scripts/display_labels.py": "DL",
     "scripts/enrich_sitemap_images.py": "ES", "scripts/full_audit.py": "FA",
     "scripts/event_problems.py": "EVP",
+    "scripts/instrument_fields.py": "IFD",
     "scripts/generate_audit_pdfs.py": "GA", "scripts/generate_templates.py": "GT",
     "scripts/ledger_gaps.py": "LG",
     "scripts/light_path_model.py": "LM", "scripts/lightpath/__init__.py": "LP",

@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1111 functions, methods and classes; 0 dead ends.
+1118 functions, methods and classes; 0 dead ends.
 
 ## Entries
 
@@ -29,6 +29,8 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | `scripts.code_gates:<main>` | CI: code gates |
 | `scripts.event_problems:<module>` | CI: event problems |
 | `scripts.event_problems:<main>` | CI: event problems |
+| `scripts.instrument_fields:<module>` | CI: microscope fields |
+| `scripts.instrument_fields:<main>` | CI: microscope fields |
 | `scripts.dataflow_map:<module>` | CI: data-flow map |
 | `scripts.dataflow_map:<main>` | CI: data-flow map |
 | `scripts.generate_templates:<module>` | CI: templates |
@@ -152,7 +154,7 @@ None.
 | MGA-066 | `runtimeAcquisitionFacts.addFact` | 1660 | MGA-065 | Methods generator |
 | MGA-067 | `sourceFilterMismatchPrompts` | 1818 | MGA-086 | Methods generator |
 | MGA-068 | `sourceEmissionRange` | 1852 | MGA-067 | Methods generator |
-| MGA-069 | `sourceEmissionRange.value` | 1854 | MGA-068; tests: 29 | Methods generator |
+| MGA-069 | `sourceEmissionRange.value` | 1854 | MGA-068; tests: 30 | Methods generator |
 | MGA-070 | `reviewBlock` | 1869 | MGA-071 | Methods generator |
 | MGA-071 | `updateOutputText` | 1876 | <top>, MGA-072 | Methods generator |
 | MGA-072 | `loadInstruments` | 1925 | <top> | Methods generator |
@@ -502,21 +504,21 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFG-001 | `Node` | 49 | DFM-003, DFR-005, DFR-007; tests: 1 | CI: code gates, CI: data-flow map |
-| DFG-002 | `roots` | 66 | DFG-004, DFM-004 | CI: code gates, CI: data-flow map |
-| DFG-003 | `_spread` | 83 | DFG-004 | CI: code gates, CI: data-flow map |
-| DFG-004 | `link` | 98 | DFM-003; tests: 2 | CI: code gates, CI: data-flow map |
-| DFG-005 | `dead_ends` | 114 | CG-007, DFM-004, DFM-007; tests: 2 | CI: code gates, CI: data-flow map |
+| DFG-001 | `Node` | 50 | DFM-003, DFR-005, DFR-007; tests: 1 | CI: code gates, CI: data-flow map |
+| DFG-002 | `roots` | 67 | DFG-004, DFM-004 | CI: code gates, CI: data-flow map |
+| DFG-003 | `_spread` | 84 | DFG-004 | CI: code gates, CI: data-flow map |
+| DFG-004 | `link` | 99 | DFM-003; tests: 2 | CI: code gates, CI: data-flow map |
+| DFG-005 | `dead_ends` | 115 | CG-007, DFM-004, DFM-007; tests: 2 | CI: code gates, CI: data-flow map |
 
 ## scripts/dataflow/ids.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFI-001 | `prefix` | 54 | DFI-004, DFI-005 | CI: data-flow map |
-| DFI-002 | `_next_numbers` | 61 | DFI-004, DFI-005 | CI: data-flow map |
-| DFI-003 | `_docstring_edit` | 70 | DFI-004 | CI: data-flow map |
-| DFI-004 | `assign_python` | 85 | DFM-006; tests: 1 | CI: data-flow map |
-| DFI-005 | `assign_js` | 113 | DFM-006; tests: 1 | CI: data-flow map |
+| DFI-001 | `prefix` | 55 | DFI-004, DFI-005 | CI: data-flow map |
+| DFI-002 | `_next_numbers` | 62 | DFI-004, DFI-005 | CI: data-flow map |
+| DFI-003 | `_docstring_edit` | 71 | DFI-004 | CI: data-flow map |
+| DFI-004 | `assign_python` | 86 | DFM-006; tests: 1 | CI: data-flow map |
+| DFI-005 | `assign_js` | 114 | DFM-006; tests: 1 | CI: data-flow map |
 
 ## scripts/dataflow/js_refs.py
 
@@ -620,7 +622,7 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DL-001 | `VocabLookup` | 21 | scripts/lightpath/model.py <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| DL-001 | `VocabLookup` | 21 | scripts/lightpath/model.py <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: microscope fields, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-002 | `resolve_display_label` | 34 | DL-003, DL-004, DL-005, DL-006, DL-007, DL-008, +1 more; tests: 5 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-003 | `resolve_vocab_label` | 64 | IV-001, ME-009; tests: 3 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
 | DL-004 | `resolve_route_label` | 79 | LPM-003; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
@@ -645,8 +647,9 @@ None.
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
 | EVP-001 | `count_problems` | 34 | EVP-003; tests: 2 | CI: event problems |
-| EVP-002 | `compare` | 40 | EVP-003; tests: 2 | CI: event problems |
-| EVP-003 | `main` | 47 | <main>; tests: 1 | CI: event problems |
+| EVP-002 | `compare` | 40 | EVP-004; tests: 2 | CI: event problems, CI: microscope fields |
+| EVP-004 | `report` | 47 | EVP-003, IFD-006 | CI: event problems, CI: microscope fields |
+| EVP-003 | `main` | 61 | <main>; tests: 1 | CI: event problems |
 
 ## scripts/full_audit.py
 
@@ -712,6 +715,17 @@ None.
 | GT-021 | `build_template` | 400 | GT-022; tests: 1 | CI: templates |
 | GT-022 | `main` | 422 | <main> | CI: templates |
 
+## scripts/instrument_fields.py
+
+| Flow ID | function | line | read by | ends at |
+|---|---|---|---|---|
+| IFD-001 | `field_paths` | 30 | IFD-003, IFD-004; tests: 1 | CI: microscope fields |
+| IFD-002 | `policy_rules` | 44 | IFD-003 | CI: microscope fields |
+| IFD-003 | `known_fields` | 56 | IFD-006; tests: 1 | CI: microscope fields |
+| IFD-004 | `unknown_fields` | 66 | IFD-006; tests: 3 | CI: microscope fields |
+| IFD-005 | `read` | 80 | IFD-006; tests: 2 | CI: microscope fields |
+| IFD-006 | `main` | 85 | <main>; tests: 1 | CI: microscope fields |
+
 ## scripts/ledger_gaps.py
 
 | Flow ID | function | line | read by | ends at |
@@ -758,8 +772,8 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| LP-001 | `__getattr__` | 34 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LP-002 | `__dir__` | 45 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-001 | `__getattr__` | 34 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: microscope fields, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-002 | `__dir__` | 45 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: microscope fields, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/legacy_import.py
 
@@ -1378,7 +1392,7 @@ None.
 |---|---|---|---|---|
 | VIO-001 | `_is_non_empty_string` | 8 | VEV-002, VEV-003, VI-021, VPO-017 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VIO-002 | `_is_number` | 13 | VEV-002, VI-003, VI-005, VI-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-003 | `_iter_yaml_files` | 18 | AY-014, VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-003 | `_iter_yaml_files` | 18 | AY-014, IFD-006, VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: microscope fields, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VIO-004 | `_load_yaml` | 25 | AY-011, VEV-003, VI-021, VOC-006, VOC-017, VPO-001 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VIO-005 | `_load_yaml.UniqueKeyLoader` | 45 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VIO-006 | `_load_yaml.construct_unique_mapping` | 49 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |

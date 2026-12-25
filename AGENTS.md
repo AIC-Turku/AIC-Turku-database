@@ -85,6 +85,13 @@ misspelt field, wrong value or missing required field. Repair the record, or ask
 for the missing fact. Do not add entries to `tools/event_problems_baseline.json`; after
 repairing an older record, run it with `--lower-baseline`.
 
+## Fields of the Microscope Files
+
+`python -m scripts.instrument_fields` fails on a field the schema does not have. Correct the
+spelling. When the field is really needed, add it to `schema/instrument_policy.yaml` with the
+owner's agreement, and regenerate the template; do not add it to
+`tools/instrument_fields_baseline.json`.
+
 ## Duplicated and Oversized Code
 
 `python -m scripts.code_gates` runs MorphoBricks' duplicate-code scanner (G5) and its
