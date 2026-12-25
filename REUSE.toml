@@ -57,6 +57,33 @@ path = ["assets/data/spectra/**", "tests/fixtures/fpbase_mcherry_bundle.json"]
 SPDX-FileCopyrightText = "SpectraScope and FPbase, as named in each file"
 SPDX-License-Identifier = "LicenseRef-Ask-First"
 
+# Dyes from FPbase, with the licence that each file records. Each one is named, so that a new file
+# does not get this licence unnoticed.
+[[annotations]]
+path = [
+    "assets/data/spectra/fluorophores/af546.json",
+    "assets/data/spectra/fluorophores/af555.json",
+    "assets/data/spectra/fluorophores/af568.json",
+    "assets/data/spectra/fluorophores/af647.json",
+    "assets/data/spectra/fluorophores/af750.json",
+    "assets/data/spectra/fluorophores/atto425.json",
+    "assets/data/spectra/fluorophores/atto488.json",
+    "assets/data/spectra/fluorophores/atto590.json",
+    "assets/data/spectra/fluorophores/atto647.json",
+    "assets/data/spectra/fluorophores/atto740.json",
+    "assets/data/spectra/fluorophores/cf405s.json",
+    "assets/data/spectra/fluorophores/cf430.json",
+    "assets/data/spectra/fluorophores/cy55.json",
+    "assets/data/spectra/fluorophores/cy7.json",
+    "assets/data/spectra/fluorophores/dapi.json",
+    "assets/data/spectra/fluorophores/fitc.json",
+    "assets/data/spectra/fluorophores/pacificblue.json",
+    "assets/data/spectra/fluorophores/texasred.json",
+    "assets/data/spectra/fluorophores/tritc.json",
+]
+SPDX-FileCopyrightText = "FPbase (https://www.fpbase.org) and the authors of the spectra it lists"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # Copied from MorphoBricks-Spec.
 [[annotations]]
 path = "tools/gates/**"
