@@ -11,6 +11,18 @@ YAML instrument specs
 -> dashboard display / LLM inventory / methods export / VM export / audit reporting
 ```
 
+## Rules for production code
+
+- Dashboard pages, LLM inventory files, methods pages, and the virtual microscope must all consume canonical DTOs or explicitly named derived view DTOs generated from canonical DTOs.
+- Derived display DTOs are allowed, but they must be clearly separated from canonical DTOs.
+- The dashboard display may use dashboard-specific view DTOs, but those view DTOs must be derived from canonical DTOs.
+- The LLM inventory export must use canonical DTOs plus explicitly documented derived summaries.
+- The methods page must use canonical instrument/method DTOs plus explicitly documented derived summaries.
+- Legacy import/adapters are allowed only in migration or audit tooling, not in production build paths unless explicitly marked as compatibility mode.
+- Route IDs, route names, route order, splitter branch IDs, selected execution, method metadata, display names, instrument status, and hardware capabilities must come from YAML/schema/canonical DTOs.
+- Avoid hardcoded vocabularies, hidden aliases, compatibility fallbacks, and UI-side inference in production dataflow.
+- If a display needs a fallback label such as "Unknown", it must be visibly diagnostic and must not be used as authoritative data.
+
 ## Production module map
 
 ### Dashboard

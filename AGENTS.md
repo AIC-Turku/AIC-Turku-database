@@ -1,118 +1,116 @@
-# AIC-Turku Database Dataflow Rules
+# Instructions for coding agents
 
-Read [README.md](README.md) for what the site offers and how it is built. This repository and its site are
-public: do not add private contact details, bookings or passwords.
+This repository holds the microscope, quality control (QC) and maintenance records of the Advanced Imaging Core (AIC)
+at Turku Bioscience Centre, and the code that turns them into a [public website](https://aic-turku.github.io/AIC-Turku-database/).
+Facility staff add the records; researchers use the site to choose a microscope and to write their methods.
+[README.md](README.md) explains the tools, the folders and the local build.
 
-## Authoritative Dataflow
+## Where each fact lives
 
-All production data should flow through this single authoritative path:
+Facts are written once, as YAML: `instruments/` (with `retired/`), `qc/sessions/`, `maintenance/events/`, `inventory/`,
+`vocab/` for controlled terms, `schema/` for the allowed fields, and `facility.yaml` for the facility itself. Start a new
+record from `templates/`.
 
-YAML instrument specs
--> schema validation
--> canonical parser / normalizer DTOs
--> derived view DTOs
--> dashboard display
--> LLM inventory export
--> methods page
--> virtual microscope
--> audit/reporting tools
+The files in the last column are generated. Never edit them by hand; commit them with your change:
 
-## Required Rules
+| After a change to | Run | Commit |
+| --- | --- | --- |
+| a file in `instruments/` | `python -m scripts.ledger_gaps`<br>`python -m scripts.light_path_model` | `docs/ledger_gaps.md`<br>`docs/light_path_model.md` |
+| `schema/*_policy.yaml` or `vocab/` | `python -m scripts.generate_templates`<br>`python -m scripts.light_path_model` | `templates/`<br>`docs/light_path_model.md` |
+| light-path validation or DTO builders | `python -m scripts.light_path_model` | `docs/light_path_model.md` |
+| functions in Python or JavaScript | `python -m scripts.dataflow_map --assign-ids`<br>`python -m scripts.dataflow_map` | the code, `docs/dataflow_map*` |
+| `facility.yaml`, or a microscope's name or ID | `python -m scripts.dashboard_builder --strict` | `mkdocs.yml` |
+| `assets/data/spectra/` | `python -m scripts.build_local_spectra_index` | the indexes there |
 
-1. YAML is the authored source of truth.
-2. Schema and validation define what valid YAML means.
-3. Canonical DTOs are the source of truth for downstream code.
-4. Dashboard pages, LLM inventory files, methods pages, and the virtual microscope must all consume canonical DTOs or explicitly named derived view DTOs generated from canonical DTOs.
-5. Downstream code must not independently reinterpret raw YAML when canonical DTO data is available.
-6. Downstream code must not invent missing hardware, optical-path, method, route, source, detector, software, or metadata values.
-7. Missing required DTO fields should produce explicit diagnostics, not silent fallbacks.
-8. Derived display DTOs are allowed, but they must be clearly separated from canonical DTOs.
-9. The virtual microscope must use the canonical light-path DTO, not dashboard display DTOs.
-10. The dashboard display may use dashboard-specific view DTOs, but those view DTOs must be derived from canonical DTOs.
-11. The LLM inventory export must use canonical DTOs plus explicitly documented derived summaries.
-12. The methods page must use canonical instrument/method DTOs plus explicitly documented derived summaries.
-13. Legacy import/adapters are allowed only in migration or audit tooling, not in production build paths unless explicitly marked as compatibility mode.
-14. Route IDs, route names, route order, splitter branch IDs, selected execution, method metadata, display names, instrument status, and hardware capabilities must come from YAML/schema/canonical DTOs.
-15. Avoid hardcoded vocabularies, hidden aliases, compatibility fallbacks, and UI-side inference in production dataflow.
-16. If a display needs a fallback label such as "Unknown", it must be visibly diagnostic and must not be used as authoritative data.
+Do not commit the build output in `dashboard_docs/`, `site/` and `audit_reports/`; Git does not ignore the last one.
+`mkdocs.yml` is in `.gitignore`, but it is tracked: do commit its changes.
 
-## Licences
+## What must never happen
 
-`REUSE.toml` lists who owns each file and how others may use it. For a new picture, font, dataset or copied code, add who made it and its licence there. Ask the maintainer; do not guess, and do not choose or change a licence. Check: `python tools/check_licences.py`. The two files named in `tools/shared-checks.json` are shared by several projects: do not change them here (`python tools/check_shared.py`).
+- **Invented facts.** A missing value is a question for staff. Never guess hardware, light paths, methods, software or
+  dates to make a check pass or a list shorter. If a field does not apply, record that where the schema allows it.
+- **A loosened check.** Do not weaken a check or a test, or add entries to a `tools/*_baseline.json` file.
+- **A guessed owner or licence.** Ask the maintainer. Do not choose or change a licence.
 
-## Ledger Updates
+## Private and public
 
-`docs/ledger_gaps.md` lists what the instrument records do not yet say — the light
-sources with no recorded role, the detectors no light path reaches, the filter
-positions with no transmission bands, and so on. It is what the public tools
-cannot work around, so it is the working list of questions for facility staff.
+- The repository and the site are public. Do not add private contact details, bookings or
+  passwords. The site shows each QC and maintenance file in full, comments included.
+- A merge to `main` that changes records, code or site files publishes the site at once
+  (`deploy-dashboard.yml`), without running the tests again. If it fails, the old site stays online and the issue
+  "The dashboard could not be published" opens.
 
-It is generated from the records, not maintained by hand:
+**Withhold a record.** Add its ID to `facility.non_public_instrument_ids` in `facility.yaml`
+([details](README.md#withholding-a-record-from-the-public-site)). This removes it from the site only: the file stays
+readable on GitHub, so it does not protect private information.
 
-- after changing any file under `instruments/` (including `instruments/retired/`),
-  run `python -m scripts.ledger_gaps` and commit the regenerated
-  `docs/ledger_gaps.md` in the same change;
-- `python -m scripts.ledger_gaps --check` exits non-zero when the committed file no
-  longer matches the records. Run it before proposing a ledger change, and treat a
-  failure as "regenerate", never as "edit the Markdown".
+## Changing records
 
-Filling a gap should make the list shorter. If a ledger edit leaves the count
-unchanged, the field that was edited is not one the tools depend on, which is worth
-saying explicitly in the change description. Where a field is genuinely not
-applicable to an instrument, record that explicitly rather than leaving it blank:
-the tools can then stop asking, and the entry leaves this list.
+- `docs/ledger_gaps.md` lists the open questions for staff. If your correction does not shorten it, say so in the pull request.
+- An unknown field is usually a spelling mistake. Add a field to `schema/instrument_policy.yaml` only with the owner's agreement.
+- After repairing an old problem, run `python -m scripts.event_problems --lower-baseline` or
+  `python -m scripts.instrument_fields --lower-baseline`. The check fails until you do.
+- Before you review or complete microscope records, read
+  [docs/microscope_inventory_reviews.md](docs/microscope_inventory_reviews.md). Do not post Slack messages without
+  explicit permission.
 
-Never fill a gap by assumption to make the list shorter. An unrecorded fact is a
-question for staff, not a value to invent.
+**Pictures.** Name a microscope photo `assets/images/<instrument_id>.jpg`. Record its owner and licence in both
+`REUSE.toml` and `assets/image_rights.json`. A picture in neither list counts as "ask first"
+([the rules](LICENSE-CONTENT.md)). Do not infer the photographer from the file name, the repository or EXIF data.
 
-## Light-Path Reference
+**Spectra, fonts, datasets and copied code.** Record the owner and licence in `REUSE.toml`. Name each spectrum file there
+when its source gives a licence, and keep the source and licence in the file's `raw_source`. Other spectra stay "ask first".
 
-`docs/light_path_model.md` is the light-path contract: the field reference, the
-validator diagnostics, and the DTO shapes. Everything mechanical in it is derived
-from `schema/instrument_policy.yaml`, `scripts/validation/`, and the DTO builders,
-so the document cannot disagree with the code.
+## Changing code
 
-- after changing the canonical schema section, a light-path validator diagnostic,
-  a DTO builder, or an instrument ledger, run `python -m scripts.light_path_model`
-  and commit the regenerated `docs/light_path_model.md` in the same change;
-- `python -m scripts.light_path_model --check` exits non-zero when the committed
-  file is stale. Treat a failure as "regenerate", never as "edit the Markdown";
-- the prose sections — why a route family is not a technique, why method mappings
-  are authored rather than inferred, what is deliberately not canonical — are
-  authored in `scripts/light_path_model.py`. Edit them there.
+YAML records → validation → canonical data objects (DTOs) → derived views → pages, tools and reports. Before you change
+this, read [docs/dataflow_contract.md](docs/dataflow_contract.md), and for light paths
+[docs/light_path_model.md](docs/light_path_model.md).
 
-A new validator diagnostic appears in the table with a placeholder description
-until one is written into `DIAGNOSTIC_NOTES`. That placeholder is the reminder,
-not an acceptable committed state.
+- Later steps read canonical DTOs, or views made from them. They never interpret the YAML again.
+- The virtual microscope reads the canonical light-path DTO, never a dashboard view.
+- A missing required value gives a visible diagnostic, not a silent fallback.
+- Names, order, status and capabilities come from the records and `vocab/`, not from lists in Python or JavaScript.
+- The explanations in `docs/light_path_model.md` are written in `scripts/light_path_model.py`. Describe each new
+  light-path diagnostic in `DIAGNOSTIC_NOTES` there.
+- Every function needs a Flow ID, which `--assign-ids` writes. A new file needs a prefix in `scripts/dataflow/ids.py`;
+  a new command or page script needs an entry in `scripts/dataflow/graph.py`.
+- Remove duplicated code and code that only tests use. Then run `python -m scripts.code_gates --lower-baseline`.
+  `--write-baseline` records everything again: only for a deliberate reset, with the reason in the pull request.
+- Do not change `tools/gates/` or the files named in `tools/shared-checks.json` here: they are copies shared with other projects.
 
-## Maintenance and QC Records
+## The weekly correction
 
-`python -m scripts.event_problems` fails when a maintenance or QC record has a new
-misspelt field, wrong value or missing required field. Repair the record, or ask staff
-for the missing fact. Do not add entries to `tools/event_problems_baseline.json`; after
-repairing an older record, run it with `--lower-baseline`.
+- Every Sunday `autofix.yml` corrects the spelling of controlled terms and moves old fields that the schema tells it to
+  move. It opens a pull request from `bot/auto-fix-yaml`. Do not put your own work on that branch.
+- That workflow runs only some checks and does not lower the baselines. The full checks on its pull request may wait until
+  a maintainer starts them; look at them before it is merged.
 
-## Fields of the Microscope Files
+## Before you say it is done
 
-`python -m scripts.instrument_fields` fails on a field the schema does not have. Correct the
-spelling. When the field is really needed, add it to `schema/instrument_policy.yaml` with the
-owner's agreement, and regenerate the template; do not add it to
-`tools/instrument_fields_baseline.json`.
+`.github/workflows/validate.yml` runs these on Python 3.10 and Node 22. Install `requirements-test.txt`, then Chromium with
+`python -m playwright install chromium`. The audit reports also need the Pango system library.
 
-## Duplicated and Oversized Code
+```bash
+python tools/check_shared.py
+python tools/check_licences.py
+python -m scripts.generate_templates --check
+python -m scripts.code_gates
+python -m scripts.dataflow_map --check
+python -m scripts.validate
+python -m scripts.event_problems
+python -m scripts.instrument_fields
+PYTHONPATH=. python -m pytest -q
+python -m scripts.dashboard_builder --strict
+python -m scripts.generate_audit_pdfs
+mkdocs build --strict
+python -m scripts.enrich_sitemap_images
+```
 
-`python -m scripts.code_gates` runs MorphoBricks' duplicate-code scanner (G5) and its
-size rules over `scripts/`, plus the dead ends of the data-flow map (below). The findings that already exist are listed in
-`tools/code_gates_baseline.json`, and CI fails when a finding is new or larger:
+The tests also fail when `docs/ledger_gaps.md` or `docs/light_path_model.md` is out of date; for a quick answer, run
+`python -m scripts.ledger_gaps --check` and `python -m scripts.light_path_model --check`. Say what you could not run.
 
-- remove a duplicate rather than adding it to the baseline;
-- after fixing one, run `python -m scripts.code_gates --lower-baseline` and commit
-  the smaller baseline (CI also fails until you do);
-- `--write-baseline` re-records everything; use it only for a deliberate reset,
-  and say why in the change description.
-
-`tools/gates/` holds unchanged copies of MorphoBricks-Spec's scanners; never edit
-them here.
+A pull request that changes only `README.md`, `AGENTS.md` or `autofix.yml` starts no checks. Run them yourself.
 
 ## Independent review
 
@@ -139,66 +137,3 @@ If you are the reviewer:
 
 If you wrote the change, check each finding before you correct it; a reviewer can be wrong. Tell the owner
 which ones you did not follow and why. Do not merge unless the owner asked you to.
-
-## Data-Flow Map
-
-`docs/dataflow_map.md` lists every function of `scripts/` and of the browser
-scripts, the code that reads it, and the consumer it ends at (pages, virtual
-microscope, Methods generator, LLM file, audit PDFs, or a CI/README command).
-Each function carries a Flow ID: `(Flow RG-012)` at the end of its docstring's
-first line in Python, `// Flow VMA-012` on the line above it in JavaScript.
-
-- after adding functions, run `python -m scripts.dataflow_map --assign-ids`, then
-  `python -m scripts.dataflow_map`, and commit both; CI runs `--check`;
-- a function listed under *Dead ends* is used by nothing that ships: delete it,
-  or wire it to its consumer; do not keep code only its tests read. The code
-  gates count each dead end as a finding (`DF ...: dead end`) in the same
-  shrink-only baseline, so a new one fails CI and a removed one asks for
-  `--lower-baseline`;
-- a new file needs a Flow ID prefix in `scripts/dataflow/ids.py`, and a new
-  command or page script an entry in `scripts/dataflow/graph.py`.
-
-The document ends with a drift report: fields the ledgers author that no schema
-rule covers, and rules no record uses. Neither is automatically a defect, but a
-change that adds to either list should say why.
-
-## Testing Guidance
-
-- Run targeted pytest tests for parser, validator, dashboard builder, LLM export, methods page export, and VM contract.
-- Run JS syntax checks:
-  - `node --check scripts/templates/virtual_microscope_runtime.js`
-  - `node --check scripts/templates/virtual_microscope_app.js`
-- If full pytest is slow, run the narrowest relevant tests and report what was run.
-
-Before you open a pull request, run what `.github/workflows/validate.yml` runs. The quick checks:
-
-```bash
-python tools/check_shared.py
-python tools/check_licences.py
-python -m scripts.generate_templates --check
-python -m scripts.code_gates
-python -m scripts.dataflow_map --check
-python -m scripts.validate
-python -m scripts.event_problems
-python -m scripts.instrument_fields
-```
-
-Then the tests and the site:
-
-```bash
-PYTHONPATH=. python -m pytest -q
-python -m scripts.dashboard_builder --strict
-mkdocs build --strict
-```
-
-Do not loosen a check or a test to make it pass. Say what you changed, and what you could not check.
-
-## Microscope inventory reviews
-
-- Read complete instrument YAML files, including retired records, not just generated pages or audit totals. Keep synthetic fixtures separate from staff questions.
-- Trace each declared route from its sources, through optics and branches, to the actual detector or eyepiece. Look for unreferenced hardware and conflicts between installed capabilities and route definitions. Do not assume every microscope has an epi-fluorescence layout.
-- Distinguish missing hardware facts from not-applicable metadata, unsupported models, historical uncertainty and experiment-specific settings. A broadband lamp does not need an invented single wavelength.
-- Correct only facts supported by existing records or primary documentation for the exact recorded component. Link evidence in the ledger or review document. Unknown optics are not empty positions; nominal specifications are not measured transmission curves.
-- For unresolved facts, draft short microscope-specific Slack questions in plain language: the software name/version, component label, data sheet, room, or a simple light-path drawing. Do not repeat information already present or ask staff to dismantle instruments.
-- Ask when hardware/software changes took effect and how that date is known. Do not use Git commit dates as installation dates.
-- Keep staff questions separate from implementation defects. Never invent data to make a completeness check pass. Submit fixes in a PR; do not merge or post Slack messages without explicit authorization.

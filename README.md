@@ -60,6 +60,7 @@ The experiment-planning page provides a structured inventory export that can be 
 - `scripts/templates/*` — public page templates and browser runtime.
 - `docs/dataflow_contract.md` — production data-flow and module contract.
 - `docs/ledger_gaps.md` — generated list of the facts the instrument records do not yet hold, and the questions they raise for facility staff.
+- `docs/microscope_inventory_reviews.md` — how to review the instrument records and ask staff about gaps.
 - `docs/light_path_model.md` — canonical light-path model: generated field, validation, and DTO reference plus the authored semantics.
 - `docs/objective_pool.md` — objective catalogue source boundaries and maintenance notes.
 - `docs/portability.md` — what another facility must edit to reuse this project.
