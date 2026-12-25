@@ -35,7 +35,7 @@ YAML instrument specs
 
 ## Licences
 
-`REUSE.toml` lists who owns each file and how others may use it. For a new picture, font, dataset or copied code, add who made it and its licence there. Ask the maintainer; do not guess, and do not choose or change a licence. Check: `python tools/check_licences.py`.
+`REUSE.toml` lists who owns each file and how others may use it. For a new picture, font, dataset or copied code, add who made it and its licence there. Ask the maintainer; do not guess, and do not choose or change a licence. Check: `python tools/check_licences.py`. The two files named in `tools/shared-checks.json` are shared by several projects: do not change them here (`python tools/check_shared.py`).
 
 ## Ledger Updates
 
