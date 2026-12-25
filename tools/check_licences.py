@@ -40,10 +40,11 @@ SELF = re.compile(r"(LICEN[CS]E|COPYING)[^/]*$|(.*/)?LICENSES/|(.*/)?REUSE\.toml
 
 def project_files(root: Path) -> list[str]:
     """Return the files of the project, without those that Git ignores."""
-    command = ["git", "ls-files", "--cached", "--others", "--exclude-standard"]
-    told = subprocess.run(command, cwd=root, capture_output=True, text=True)
+    command = ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"]
+    # Without -z, Git writes a name such as "Jääkäri.png" in quotes and codes, and the file is not found.
+    told = subprocess.run(command, cwd=root, capture_output=True, encoding="utf-8")
     if told.returncode == 0:
-        names = told.stdout.splitlines()
+        names = told.stdout.split("\0")[:-1]
     else:  # a copy that is not in Git yet
         names = [path.relative_to(root).as_posix() for path in root.rglob("*")]
         names = [n for n in names if not re.search(r"(^|/)(__pycache__|\.(?!github)[^/]*)(/|$)", n)]

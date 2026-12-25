@@ -1,11 +1,12 @@
 import json
+import subprocess
 from pathlib import Path
 
 from PIL import Image
 
 from scripts.dashboard.site_render import build_mkdocs_config
 from scripts.submit_indexnow import load_sitemap_urls
-from tools.check_licences import fits_part, read_parts
+from tools.check_licences import fits_part, project_files, read_parts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +59,12 @@ def test_both_lists_give_the_same_owner_and_licence():
         part = [part for part in parts if fits_part(name, part)][-1]
         listed = (part["SPDX-FileCopyrightText"], part["SPDX-License-Identifier"])
         assert recorded.get(name, ("unknown", "LicenseRef-Ask-First")) == listed, name
+
+
+def test_licence_check_sees_file_names_with_finnish_letters(tmp_path):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "Jääkäri kuva.png").touch()
+    assert project_files(tmp_path) == ["Jääkäri kuva.png"]
 
 
 def test_mkdocs_uses_discovery_override():
