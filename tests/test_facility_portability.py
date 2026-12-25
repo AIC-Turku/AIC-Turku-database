@@ -163,7 +163,13 @@ class FacilityShortNameTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, "unknown setting"):
                 self._load(text)
 
-    def test_empty_section_is_still_allowed(self) -> None:
+    def test_missing_or_empty_facility_section_is_refused(self) -> None:
+        """It would name the site by default and publish the withheld records."""
+        for text in ("{}\n", "facility:\n", "facility: {}\n", "branding:\n  logo: a.svg\n"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "missing or empty"):
+                self._load(text)
+
+    def test_empty_branding_section_is_still_allowed(self) -> None:
         self.assertEqual(self._load("facility:\n  short_name: A\nbranding:\n")["facility"]["short_name"], "A")
 
     def test_blank_or_absent_configuration_yields_a_neutral_name(self) -> None:

@@ -23,7 +23,7 @@ FACILITY_FILE_KEYS: dict[tuple[str, ...], set[str]] = {
 
 
 def check_facility_file(loaded: Any) -> None:
-    """Refuse a facility.yaml that is not a mapping or has an unknown setting.  (Flow FS-001)"""
+    """Refuse a facility.yaml that has no facility section, a wrong shape or an unknown setting.  (Flow FS-001)"""
     for path, known in FACILITY_FILE_KEYS.items():
         part: Any = loaded
         for name in path:
@@ -39,3 +39,6 @@ def check_facility_file(loaded: Any) -> None:
                 f"facility.yaml: unknown setting in {where}: {', '.join(unknown)} "
                 f"(allowed: {', '.join(sorted(known))})"
             )
+    # An empty section would also drop `non_public_instrument_ids`.
+    if not loaded.get("facility"):
+        raise ValueError("facility.yaml: the facility section is missing or empty")

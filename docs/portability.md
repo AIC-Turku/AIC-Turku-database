@@ -77,7 +77,8 @@ branding:
 ```
 
 An unknown setting is refused, so a misspelt `non_public_instrument_ids` cannot publish
-a withheld record. So is a file that is empty or not a mapping. Without the file, the site
+a withheld record. So is a file that is empty, is not a mapping, or has no
+`facility` settings. Without the file, the site
 uses neutral defaults.
 
 `short_name` (falling back to `full_name`) is the name every generated page uses
