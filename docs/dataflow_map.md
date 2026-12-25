@@ -176,7 +176,7 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| OPJ-001 | `init` | 5 | <top>; tests: 1 | Pages |
+| OPJ-001 | `init` | 5 | <top> | Pages |
 | OPJ-002 | `init.reconcileControls` | 20 | OPJ-001, OPJ-005 | Pages |
 | OPJ-003 | `init.normal` | 31 | OPJ-004; tests: 2 | Pages |
 | OPJ-004 | `init.apply` | 34 | OPJ-001, OPJ-005, OPJ-006; tests: 2 | Pages |
@@ -527,7 +527,7 @@ None.
 | DFJ-005 | `_Lexer` | 80 | DFJ-012 | CI: code gates, CI: data-flow map |
 | DFJ-029 | `_Lexer.__init__` | 83 | DFJ-005 | CI: code gates, CI: data-flow map |
 | DFJ-006 | `_Lexer.line` | 89 | DFG-005, DFI-005, DFJ-008, DFJ-018, DFJ-022, DFM-003, +4 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| DFJ-007 | `_Lexer.run` | 93 | DFJ-012, DFP-029, FA-011; tests: 19 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFJ-007 | `_Lexer.run` | 93 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFJ-008 | `_Lexer._add` | 115 | DFJ-007, DFJ-009, DFJ-011, DFP-024, DFP-025 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFJ-009 | `_Lexer._template` | 119 | DFJ-007 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFJ-010 | `_Lexer._significant` | 136 | DFJ-011 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
@@ -578,7 +578,7 @@ None.
 | DFP-030 | `_getattr_name` | 252 | DFP-024 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFP-020 | `_Walker` | 261 | DFP-029 | CI: code gates, CI: data-flow map |
 | DFP-032 | `_Walker.__init__` | 264 | DFP-020 | CI: code gates, CI: data-flow map |
-| DFP-021 | `_Walker.run` | 270 | DFJ-012, DFP-029, FA-011; tests: 19 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
+| DFP-021 | `_Walker.run` | 270 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFP-022 | `_Walker._scope` | 283 | DFP-021, DFP-023 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFP-023 | `_Walker._definitions` | 290 | DFP-021, DFP-023 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFP-024 | `_Walker._read` | 308 | DFP-021, DFP-023 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
@@ -1076,7 +1076,7 @@ None.
 | VMA-076 | `seedSettingsFromInstrument` | 1541 | VMA-080 | Virtual microscope |
 | VMA-077 | `populateScopeSelector` | 1554 | VMA-078 | Virtual microscope |
 | VMA-078 | `initInstrumentList` | 1565 | VMA-079 | Virtual microscope |
-| VMA-079 | `init` | 1576 | <top>; tests: 1 | Virtual microscope |
+| VMA-079 | `init` | 1576 | <top> | Virtual microscope |
 | VMA-080 | `loadInstrument` | 1625 | VMA-078, VMA-079 | Virtual microscope |
 | VMA-081 | `renderRouteSelector` | 1638 | VMA-080 | Virtual microscope |
 | VMA-082 | `snapshotStageSelections` | 1684 | VMA-087 | Virtual microscope |
