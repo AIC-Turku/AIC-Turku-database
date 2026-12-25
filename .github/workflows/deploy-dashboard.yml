@@ -37,7 +37,7 @@ jobs:
   build-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -87,8 +87,53 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      # GitHub sometimes does not find the uploaded site yet ("No artifacts named
+      # github-pages", 9 and 21 December 2026). Wait and try once more; if that
+      # fails too, the workflow fails.
+      - name: Wait before the second attempt
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages (second attempt)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Notify IndexNow
         continue-on-error: true
         run: python -m scripts.submit_indexnow --sitemap site/sitemap.xml --key-file site_static/9f4a2c7e16b8d0e3c5a7f9b1d2e4c6a8.txt
+
+  # A failed deployment leaves the old site online, which nobody sees. Keep one
+  # issue open while the site is out of date, and close it when it is published.
+  report:
+    needs: build-and-deploy
+    if: ${{ always() && needs.build-and-deploy.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RESULT: ${{ needs.build-and-deploy.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: The dashboard could not be published
+    steps:
+      - name: Open, update or close the issue
+        run: |
+          number=$(gh issue list --state open --limit 200 --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "Published again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          body="The public site still shows the previous version. The log says what went wrong: $RUN_URL"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi
