@@ -15,7 +15,7 @@ The YAML records are the authored source of truth. Generated pages and browser t
 
 ## Licensing
 
-Custom code is distributed under the MIT License. Photographs, logos, trademarks, and other visual material are not relicensed by MIT; the photographs of the microscopes are © AIC Turku, licensed under CC BY-NC 4.0, and other images require permission for reuse unless explicitly stated otherwise. See `LICENSE-CONTENT.md` and the public licensing page.
+Custom code is distributed under the MIT License. Photographs, logos, trademarks, and other visual material are not relicensed by MIT; the photographs of the microscopes, except the light-sheet microscope (MSquared Aurora), are © AIC Turku, licensed under CC BY-NC 4.0, and other images require permission for reuse unless explicitly stated otherwise. See `LICENSE-CONTENT.md` and the public licensing page.
 
 ## Public tools
 

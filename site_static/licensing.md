@@ -11,7 +11,7 @@ Custom software and code in this repository are distributed under the **MIT Lice
 
 ## Photographs and other images
 
-The photographs of the microscopes are **© AIC Turku**, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may reuse them with this credit, but not for commercial purposes.
+The photographs of the microscopes, except the light-sheet microscope (MSquared Aurora), are **© AIC Turku**, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may reuse them with this credit, but not for commercial purposes.
 
 Other images are **not licensed for reuse** unless an image-specific record explicitly says otherwise. If the holder is not yet recorded, that missing attribution does not grant permission to reuse the image.
 
