@@ -30,6 +30,7 @@ digraph files {
   "scripts/dataflow_map.py" [label="scripts/dataflow_map.py"];
   "scripts/display_labels.py" [label="scripts/display_labels.py"];
   "scripts/enrich_sitemap_images.py" [label="scripts/enrich_sitemap_images.py"];
+  "scripts/event_problems.py" [label="scripts/event_problems.py"];
   "scripts/full_audit.py" [label="scripts/full_audit.py"];
   "scripts/generate_audit_pdfs.py" [label="scripts/generate_audit_pdfs.py"];
   "scripts/generate_templates.py" [label="scripts/generate_templates.py"];
@@ -143,11 +144,13 @@ digraph files {
   "scripts/templates/virtual_microscope_runtime.js" -> "scripts/templates/virtual_microscope_app.js" [label=31, fontsize=8];
   "scripts/validation/events.py" -> "scripts/autofix_yaml.py" [label=1, fontsize=8];
   "scripts/validation/events.py" -> "scripts/dashboard/site_render.py" [label=1, fontsize=8];
+  "scripts/validation/events.py" -> "scripts/event_problems.py" [label=1, fontsize=8];
   "scripts/validation/events.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
   "scripts/validation/events.py" -> "scripts/validation/reporting.py" [label=1, fontsize=8];
   "scripts/validation/instrument.py" -> "scripts/autofix_yaml.py" [label=1, fontsize=8];
   "scripts/validation/instrument.py" -> "scripts/build_context.py" [label=1, fontsize=8];
   "scripts/validation/instrument.py" -> "scripts/dashboard/loaders.py" [label=1, fontsize=8];
+  "scripts/validation/instrument.py" -> "scripts/event_problems.py" [label=1, fontsize=8];
   "scripts/validation/instrument.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
   "scripts/validation/instrument.py" -> "scripts/validation/reporting.py" [label=1, fontsize=8];
   "scripts/validation/io.py" -> "scripts/autofix_yaml.py" [label=2, fontsize=8];
@@ -178,6 +181,7 @@ digraph files {
   "consumer:CI: YAML autofix" [label="CI: YAML autofix", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: code gates" [label="CI: code gates", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: data-flow map" [label="CI: data-flow map", shape=doubleoctagon, style=filled, fillcolor=gold];
+  "consumer:CI: event problems" [label="CI: event problems", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: ledger gaps" [label="CI: ledger gaps", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: light-path model" [label="CI: light-path model", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: templates" [label="CI: templates", shape=doubleoctagon, style=filled, fillcolor=gold];
@@ -202,6 +206,7 @@ digraph files {
   "scripts/dashboard_builder.py" -> "consumer:LLM file" [color=goldenrod];
   "scripts/dataflow_map.py" -> "consumer:CI: data-flow map" [color=goldenrod];
   "scripts/enrich_sitemap_images.py" -> "consumer:Pages" [color=goldenrod];
+  "scripts/event_problems.py" -> "consumer:CI: event problems" [color=goldenrod];
   "scripts/full_audit.py" -> "consumer:README: full audit" [color=goldenrod];
   "scripts/generate_audit_pdfs.py" -> "consumer:Audit PDFs" [color=goldenrod];
   "scripts/generate_templates.py" -> "consumer:CI: templates" [color=goldenrod];

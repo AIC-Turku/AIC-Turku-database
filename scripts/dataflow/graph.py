@@ -22,6 +22,7 @@ PY_ENTRIES: dict[str, tuple[str, ...]] = {
     "scripts.submit_indexnow": ("Search-engine ping",),
     "scripts.validate": ("CI: validate",),
     "scripts.code_gates": ("CI: code gates",),
+    "scripts.event_problems": ("CI: event problems",),
     "scripts.dataflow_map": ("CI: data-flow map",),
     "scripts.generate_templates": ("CI: templates",),
     "scripts.ledger_gaps": ("CI: ledger gaps",),

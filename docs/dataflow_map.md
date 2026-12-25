@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1108 functions, methods and classes; 0 dead ends.
+1111 functions, methods and classes; 0 dead ends.
 
 ## Entries
 
@@ -27,6 +27,8 @@ A function that ends nowhere is a **dead end**: nothing that ships uses it.
 | `scripts.validate:<main>` | CI: validate |
 | `scripts.code_gates:<module>` | CI: code gates |
 | `scripts.code_gates:<main>` | CI: code gates |
+| `scripts.event_problems:<module>` | CI: event problems |
+| `scripts.event_problems:<main>` | CI: event problems |
 | `scripts.dataflow_map:<module>` | CI: data-flow map |
 | `scripts.dataflow_map:<main>` | CI: data-flow map |
 | `scripts.generate_templates:<module>` | CI: templates |
@@ -500,21 +502,21 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFG-001 | `Node` | 48 | DFM-003, DFR-005, DFR-007; tests: 1 | CI: code gates, CI: data-flow map |
-| DFG-002 | `roots` | 65 | DFG-004, DFM-004 | CI: code gates, CI: data-flow map |
-| DFG-003 | `_spread` | 82 | DFG-004 | CI: code gates, CI: data-flow map |
-| DFG-004 | `link` | 97 | DFM-003; tests: 2 | CI: code gates, CI: data-flow map |
-| DFG-005 | `dead_ends` | 113 | CG-007, DFM-004, DFM-007; tests: 2 | CI: code gates, CI: data-flow map |
+| DFG-001 | `Node` | 49 | DFM-003, DFR-005, DFR-007; tests: 1 | CI: code gates, CI: data-flow map |
+| DFG-002 | `roots` | 66 | DFG-004, DFM-004 | CI: code gates, CI: data-flow map |
+| DFG-003 | `_spread` | 83 | DFG-004 | CI: code gates, CI: data-flow map |
+| DFG-004 | `link` | 98 | DFM-003; tests: 2 | CI: code gates, CI: data-flow map |
+| DFG-005 | `dead_ends` | 114 | CG-007, DFM-004, DFM-007; tests: 2 | CI: code gates, CI: data-flow map |
 
 ## scripts/dataflow/ids.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFI-001 | `prefix` | 53 | DFI-004, DFI-005 | CI: data-flow map |
-| DFI-002 | `_next_numbers` | 60 | DFI-004, DFI-005 | CI: data-flow map |
-| DFI-003 | `_docstring_edit` | 69 | DFI-004 | CI: data-flow map |
-| DFI-004 | `assign_python` | 84 | DFM-006; tests: 1 | CI: data-flow map |
-| DFI-005 | `assign_js` | 112 | DFM-006; tests: 1 | CI: data-flow map |
+| DFI-001 | `prefix` | 54 | DFI-004, DFI-005 | CI: data-flow map |
+| DFI-002 | `_next_numbers` | 61 | DFI-004, DFI-005 | CI: data-flow map |
+| DFI-003 | `_docstring_edit` | 70 | DFI-004 | CI: data-flow map |
+| DFI-004 | `assign_python` | 85 | DFM-006; tests: 1 | CI: data-flow map |
+| DFI-005 | `assign_js` | 113 | DFM-006; tests: 1 | CI: data-flow map |
 
 ## scripts/dataflow/js_refs.py
 
@@ -526,7 +528,7 @@ None.
 | DFJ-004 | `_skip_regex` | 62 | DFJ-011 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFJ-005 | `_Lexer` | 80 | DFJ-012 | CI: code gates, CI: data-flow map |
 | DFJ-029 | `_Lexer.__init__` | 83 | DFJ-005 | CI: code gates, CI: data-flow map |
-| DFJ-006 | `_Lexer.line` | 89 | DFG-005, DFI-005, DFJ-008, DFJ-018, DFJ-022, DFM-003, +4 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| DFJ-006 | `_Lexer.line` | 89 | DFG-005, DFI-005, DFJ-008, DFJ-018, DFJ-022, DFM-003, +4 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | DFJ-007 | `_Lexer.run` | 93 | DFJ-012, DFP-029, FA-011; tests: 18 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFJ-008 | `_Lexer._add` | 115 | DFJ-007, DFJ-009, DFJ-011, DFP-024, DFP-025 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
 | DFJ-009 | `_Lexer._template` | 119 | DFJ-007 | CI: code gates, CI: data-flow map, README: full audit (through `obj.name`) |
@@ -618,11 +620,11 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DL-001 | `VocabLookup` | 21 | scripts/lightpath/model.py <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| DL-002 | `resolve_display_label` | 34 | DL-003, DL-004, DL-005, DL-006, DL-007, DL-008, +1 more; tests: 5 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| DL-001 | `VocabLookup` | 21 | scripts/lightpath/model.py <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| DL-002 | `resolve_display_label` | 34 | DL-003, DL-004, DL-005, DL-006, DL-007, DL-008, +1 more; tests: 5 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-003 | `resolve_vocab_label` | 64 | IV-001, ME-009; tests: 3 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
-| DL-004 | `resolve_route_label` | 79 | LPM-003; tests: 2 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| DL-005 | `resolve_component_type_label` | 94 | LPM-004, OP-009; tests: 2 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| DL-004 | `resolve_route_label` | 79 | LPM-003; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| DL-005 | `resolve_component_type_label` | 94 | LPM-004, OP-009; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-006 | `resolve_endpoint_type_label` | 106 | IV-024; tests: 2 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
 | DL-007 | `resolve_stage_role_label` | 120 | OP-042, SO-022; tests: 2 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | DL-008 | `resolve_light_source_kind_label` | 134 | OP-017; tests: 2 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, Virtual microscope |
@@ -637,6 +639,14 @@ None.
 | ES-001 | `load_site_url` | 17 | ES-003, SN-004 | Pages, Search-engine ping |
 | ES-002 | `primary_image` | 26 | ES-003 | Pages |
 | ES-003 | `main` | 44 | <main> | Pages |
+
+## scripts/event_problems.py
+
+| Flow ID | function | line | read by | ends at |
+|---|---|---|---|---|
+| EVP-001 | `count_problems` | 34 | EVP-003; tests: 2 | CI: event problems |
+| EVP-002 | `compare` | 40 | EVP-003; tests: 2 | CI: event problems |
+| EVP-003 | `main` | 47 | <main>; tests: 1 | CI: event problems |
 
 ## scripts/full_audit.py
 
@@ -748,21 +758,21 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| LP-001 | `__getattr__` | 34 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LP-002 | `__dir__` | 45 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-001 | `__getattr__` | 34 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LP-002 | `__dir__` | 45 | <module> | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/legacy_import.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
 | LI-001 | `has_legacy_light_path_input` | 38 | FA-010; tests: 1 | README: full audit |
-| LI-002 | `_stash_legacy_route_tags` | 57 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-003 | `_legacy_routes` | 79 | LI-007 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-004 | `_import_legacy_source_rows` | 84 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-005 | `_import_legacy_endpoint_rows` | 100 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-006 | `_import_legacy_optical_path_elements` | 109 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-007 | `_import_legacy_light_paths` | 143 | LI-008 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LI-008 | `import_legacy_light_path_model` | 235 | PC-022; tests: 3 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-002 | `_stash_legacy_route_tags` | 57 | LI-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-003 | `_legacy_routes` | 79 | LI-007 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-004 | `_import_legacy_source_rows` | 84 | LI-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-005 | `_import_legacy_endpoint_rows` | 100 | LI-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-006 | `_import_legacy_optical_path_elements` | 109 | LI-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-007 | `_import_legacy_light_paths` | 143 | LI-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LI-008 | `import_legacy_light_path_model` | 235 | PC-022; tests: 3 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/model.py
 
@@ -770,49 +780,49 @@ None.
 |---|---|---|---|---|
 | LPM-001 | `set_active_vocab` | 69 | VP-004; tests: 1 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-002 | `get_active_vocab` | 79 | SO-022, VP-004; tests: 1 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-003 | `_resolve_route_label` | 84 | LI-007, PC-012, PC-015, RG-012, RG-027, RG-033, +1 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-004 | `_resolve_component_type_label` | 93 | SO-003 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-005 | `_resolve_cube_link_label` | 107 | RG-007, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-006 | `_is_positive_number` | 112 | SO-002, SO-003, SO-022 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-007 | `_coerce_number` | 121 | LPM-008, SE-003, SO-002, SO-006, SO-007, SO-009, +4 more | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-008 | `_format_numeric` | 139 | RG-016, SO-002, SO-003 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-009 | `_clean_string` | 148 | LPM-010, LPM-012, LPM-018, PC-003, PC-009, PC-012, +32 more | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-010 | `_clean_identifier` | 160 | LPM-017, LPM-018, PC-002, PC-005, PC-010, PC-012, +24 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-011 | `_coerce_slot_key` | 169 | RG-003, RG-005, RG-008, RG-009 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-012 | `_normalize_routes` | 197 | LI-002, LI-003, PC-017, RG-001, RG-007, RG-018, +11 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-003 | `_resolve_route_label` | 84 | LI-007, PC-012, PC-015, RG-012, RG-027, RG-033, +1 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-004 | `_resolve_component_type_label` | 93 | SO-003 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-005 | `_resolve_cube_link_label` | 107 | RG-007, SO-023 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-006 | `_is_positive_number` | 112 | SO-002, SO-003, SO-022 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-007 | `_coerce_number` | 121 | LPM-008, SE-003, SO-002, SO-006, SO-007, SO-009, +4 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-008 | `_format_numeric` | 139 | RG-016, SO-002, SO-003 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-009 | `_clean_string` | 148 | LPM-010, LPM-012, LPM-018, PC-003, PC-009, PC-012, +32 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-010 | `_clean_identifier` | 160 | LPM-017, LPM-018, PC-002, PC-005, PC-010, PC-012, +24 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-011 | `_coerce_slot_key` | 169 | RG-003, RG-005, RG-008, RG-009 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-012 | `_normalize_routes` | 197 | LI-002, LI-003, PC-017, RG-001, RG-007, RG-018, +11 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-013 | `_routes_overlap` | 210 | SO-017 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-014 | `_modality_match` | 221 | LI-007 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-015 | `_as_list` | 226 | PC-013, PC-015, VC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-016 | `_vocab_context` | 240 | LPM-017, LPM-018, SO-014 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-014 | `_modality_match` | 221 | LI-007 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-015 | `_as_list` | 226 | PC-013, PC-015, VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-016 | `_vocab_context` | 240 | LPM-017, LPM-018, SO-014 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | LPM-017 | `_detector_class` | 252 | SO-016; tests: 1 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LPM-018 | `_normalize_endpoint_type` | 267 | PC-003, RG-015, RG-019, RG-021, RG-026, SO-016, +1 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LPM-018 | `_normalize_endpoint_type` | 267 | PC-003, RG-015, RG-019, RG-021, RG-026, SO-016, +1 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/parse_canonical.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| PC-001 | `_collect_splitters` | 37 | LI-006, VC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-002 | `_endpoint_capable_row_id` | 60 | PC-003 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-003 | `_normalize_endpoint_capable_row` | 79 | PC-004 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-004 | `_normalized_endpoint_inventory` | 123 | LI-005, PC-007, VC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-005 | `_normalize_canonical_source_rows` | 195 | LI-004, PC-006 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-006 | `_parse_canonical_source_rows` | 227 | PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-007 | `_parse_canonical_endpoint_rows` | 236 | PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-008 | `_drop_authored_route_tags` | 245 | PC-003, PC-005, PC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-009 | `_stage_role_from_element` | 257 | PC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-010 | `_normalize_canonical_optical_path_elements` | 288 | LI-006, PC-011 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-011 | `_parse_canonical_optical_path_elements` | 328 | PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-012 | `_canonicalize_sequence_item` | 339 | PC-015 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-013 | `_objective_summaries` | 471 | PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-014 | `_parse_route_sample` | 483 | PC-015 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-015 | `_parse_canonical_light_paths` | 504 | PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-016 | `_apply_route_modalities_from_sequences` | 610 | PC-019 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-017 | `_apply_route_modalities_from_sequences.apply_to_ref` | 622 | PC-018 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-018 | `_apply_route_modalities_from_sequences.walk_sequence` | 638 | PC-016 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-019 | `_canonical_light_path_model` | 663 | LI-008, PC-021 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-020 | `_has_canonical_light_path_input` | 686 | PC-022, PC-023, VC-010 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-021 | `parse_canonical_light_path_model` | 731 | PC-022, PC-023; tests: 10 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| PC-022 | `canonicalize_light_path_model` | 787 | FA-010, VC-010, VI-013, VP-005; tests: 4 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-001 | `_collect_splitters` | 37 | LI-006, VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-002 | `_endpoint_capable_row_id` | 60 | PC-003 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-003 | `_normalize_endpoint_capable_row` | 79 | PC-004 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-004 | `_normalized_endpoint_inventory` | 123 | LI-005, PC-007, VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-005 | `_normalize_canonical_source_rows` | 195 | LI-004, PC-006 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-006 | `_parse_canonical_source_rows` | 227 | PC-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-007 | `_parse_canonical_endpoint_rows` | 236 | PC-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-008 | `_drop_authored_route_tags` | 245 | PC-003, PC-005, PC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-009 | `_stage_role_from_element` | 257 | PC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-010 | `_normalize_canonical_optical_path_elements` | 288 | LI-006, PC-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-011 | `_parse_canonical_optical_path_elements` | 328 | PC-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-012 | `_canonicalize_sequence_item` | 339 | PC-015 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-013 | `_objective_summaries` | 471 | PC-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-014 | `_parse_route_sample` | 483 | PC-015 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-015 | `_parse_canonical_light_paths` | 504 | PC-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-016 | `_apply_route_modalities_from_sequences` | 610 | PC-019 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-017 | `_apply_route_modalities_from_sequences.apply_to_ref` | 622 | PC-018 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-018 | `_apply_route_modalities_from_sequences.walk_sequence` | 638 | PC-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-019 | `_canonical_light_path_model` | 663 | LI-008, PC-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-020 | `_has_canonical_light_path_input` | 686 | PC-022, PC-023, VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-021 | `parse_canonical_light_path_model` | 731 | PC-022, PC-023; tests: 10 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| PC-022 | `canonicalize_light_path_model` | 787 | FA-010, VC-010, VI-013, VP-005; tests: 4 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | PC-023 | `canonicalize_light_path_model_strict` | 806 | BC-004, PC-024; tests: 3 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | PC-024 | `parse_strict_canonical_light_path_model` | 822 | VP-005; tests: 1 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
@@ -824,64 +834,64 @@ None.
 | RG-002 | `_routes_compatible` | 55 | RG-013 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | RG-003 | `_choice_positions` | 61 | RG-013 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | RG-004 | `_endpoint_ids_in_sequence` | 76 | RG-012 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-005 | `_iter_element_positions` | 95 | RG-008, RG-009, SE-002, SE-003, SE-004, SO-022, +1 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-006 | `_component_payload_from_element_reference` | 119 | RG-009 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-007 | `_resolve_position_candidate_payload` | 141 | RG-009, SE-002, SO-022 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-008 | `_position_id_matches_element` | 231 | VC-011 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-009 | `_resolve_positioned_component_from_element` | 265 | RG-012, RG-024, RG-026, RG-033 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-005 | `_iter_element_positions` | 95 | RG-008, RG-009, SE-002, SE-003, SE-004, SO-022, +1 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-006 | `_component_payload_from_element_reference` | 119 | RG-009 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-007 | `_resolve_position_candidate_payload` | 141 | RG-009, SE-002, SO-022 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-008 | `_position_id_matches_element` | 231 | VC-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-009 | `_resolve_positioned_component_from_element` | 265 | RG-012, RG-024, RG-026, RG-033 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | RG-010 | `_collect_route_owned_splitters` | 331 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | RG-011 | `_collect_route_owned_splitters.ensure_splitter` | 341 | RG-012 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | RG-012 | `_collect_route_owned_splitters.attach_sequence` | 364 | RG-010 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | RG-013 | `calculate_valid_paths` | 444 | VP-005 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-014 | `_component_inventory_key` | 492 | RG-018, RG-019 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-015 | `_component_inventory_class` | 497 | RG-018 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-016 | `_component_display_label` | 514 | RG-018, RG-019 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-017 | `_inventory_metadata` | 542 | RG-018 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-018 | `_build_hardware_inventory` | 610 | RG-034 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-019 | `_resolve_graph_component` | 663 | RG-032 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-020 | `_build_route_steps` | 702 | RG-027 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-021 | `_build_route_steps._step_kind` | 725 | RG-025 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-022 | `_build_route_steps._component_metadata` | 737 | RG-025 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-023 | `_build_route_steps._lookup_row` | 745 | RG-024, RG-025 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-024 | `_build_route_steps._resolved_step_payload` | 755 | RG-025 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-025 | `_build_route_steps._process_entries` | 780 | RG-020 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-026 | `_build_route_steps._process_entries._routing_branch_sequence` | 783 | RG-025 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-027 | `_build_route_sequences_and_graph` | 929 | RG-034 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-028 | `_build_route_sequences_and_graph._dedupe_ids` | 955 | RG-033 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-029 | `_build_route_sequences_and_graph.register_usage` | 966 | RG-030 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-030 | `_build_route_sequences_and_graph.add_graph_node` | 980 | RG-033 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-031 | `_build_route_sequences_and_graph.add_graph_edge` | 1013 | RG-027, RG-033 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-032 | `_build_route_sequences_and_graph.resolve_step` | 1028 | RG-033 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-033 | `_build_route_sequences_and_graph.walk_sequence` | 1057 | RG-027 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| RG-034 | `resolve_routes` | 1290 | VC-010, VP-005 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-014 | `_component_inventory_key` | 492 | RG-018, RG-019 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-015 | `_component_inventory_class` | 497 | RG-018 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-016 | `_component_display_label` | 514 | RG-018, RG-019 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-017 | `_inventory_metadata` | 542 | RG-018 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-018 | `_build_hardware_inventory` | 610 | RG-034 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-019 | `_resolve_graph_component` | 663 | RG-032 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-020 | `_build_route_steps` | 702 | RG-027 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-021 | `_build_route_steps._step_kind` | 725 | RG-025 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-022 | `_build_route_steps._component_metadata` | 737 | RG-025 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-023 | `_build_route_steps._lookup_row` | 745 | RG-024, RG-025 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-024 | `_build_route_steps._resolved_step_payload` | 755 | RG-025 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-025 | `_build_route_steps._process_entries` | 780 | RG-020 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-026 | `_build_route_steps._process_entries._routing_branch_sequence` | 783 | RG-025 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-027 | `_build_route_sequences_and_graph` | 929 | RG-034 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-028 | `_build_route_sequences_and_graph._dedupe_ids` | 955 | RG-033 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-029 | `_build_route_sequences_and_graph.register_usage` | 966 | RG-030 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-030 | `_build_route_sequences_and_graph.add_graph_node` | 980 | RG-033 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-031 | `_build_route_sequences_and_graph.add_graph_edge` | 1013 | RG-027, RG-033 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-032 | `_build_route_sequences_and_graph.resolve_step` | 1028 | RG-033 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-033 | `_build_route_sequences_and_graph.walk_sequence` | 1057 | RG-027 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| RG-034 | `resolve_routes` | 1290 | VC-010, VP-005 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/selected_execution.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| SE-001 | `_build_selected_route_steps` | 31 | RG-027 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SE-002 | `_build_selected_route_steps._available_positions_for_element` | 49 | SE-004, SE-005 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SE-003 | `_build_selected_route_steps._element_requires_position_selection` | 144 | SE-004, SE-005 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SE-004 | `_build_selected_route_steps._derive_selection_state` | 166 | SE-001 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SE-005 | `_build_selected_route_steps._process_branch_sequence` | 200 | SE-001 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SE-001 | `_build_selected_route_steps` | 31 | RG-027 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SE-002 | `_build_selected_route_steps._available_positions_for_element` | 49 | SE-004, SE-005 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SE-003 | `_build_selected_route_steps._element_requires_position_selection` | 144 | SE-004, SE-005 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SE-004 | `_build_selected_route_steps._derive_selection_state` | 166 | SE-001 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SE-005 | `_build_selected_route_steps._process_branch_sequence` | 200 | SE-001 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/spectral_ops.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
 | SO-001 | `is_fluorescence_band_position` | 61 | LG-007, OP-032; tests: 1 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, Virtual microscope |
-| SO-002 | `_band_strings` | 75 | SO-003 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-003 | `_build_label` | 95 | SO-012 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-004 | `_render_kind` | 176 | SO-012 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-005 | `_build_details` | 202 | RG-007, SO-012, SO-016, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-006 | `_normalize_component_numeric_fields` | 218 | SO-012, SO-016 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-007 | `_extract_dichroic_spectral_data` | 297 | SO-009, SO-011; tests: 1 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-008 | `_dichroic_unsupported_reason` | 319 | SO-009, SO-011 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-027 | `_normalized_bands` | 334 | SO-009 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-009 | `_spectral_ops_for_component` | 341 | SO-011, SO-012; tests: 4 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-010 | `spectral_ops_are_unsupported` | 531 | RG-007, SO-012, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-011 | `_cube_spectral_ops` | 545 | RG-007, SO-009, SO-023 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| SO-012 | `_component_payload` | 634 | RG-006, RG-007, SO-023, SO-024, SO-025, VC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-002 | `_band_strings` | 75 | SO-003 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-003 | `_build_label` | 95 | SO-012 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-004 | `_render_kind` | 176 | SO-012 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-005 | `_build_details` | 202 | RG-007, SO-012, SO-016, SO-023 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-006 | `_normalize_component_numeric_fields` | 218 | SO-012, SO-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-007 | `_extract_dichroic_spectral_data` | 297 | SO-009, SO-011; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-008 | `_dichroic_unsupported_reason` | 319 | SO-009, SO-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-027 | `_normalized_bands` | 334 | SO-009 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-009 | `_spectral_ops_for_component` | 341 | SO-011, SO-012; tests: 4 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-010 | `spectral_ops_are_unsupported` | 531 | RG-007, SO-012, SO-023 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-011 | `_cube_spectral_ops` | 545 | RG-007, SO-009, SO-023 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| SO-012 | `_component_payload` | 634 | RG-006, RG-007, SO-023, SO-024, SO-025, VC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | SO-013 | `infer_light_source_role` | 678 | FA-008; tests: 2 | README: full audit |
 | SO-014 | `_source_behavior_kind` | 700 | SO-015 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | SO-015 | `source_spectrum_assumption` | 711 | LG-009, VP-008; tests: 1 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
@@ -901,17 +911,17 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VC-001 | `validate_light_path` | 47 | VI-021; tests: 21 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-002 | `validate_light_path_warnings` | 53 | VI-021; tests: 5 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-003 | `validate_filter_cube_warnings` | 59 | VI-021; tests: 7 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-004 | `_sequence_terminates_with_explicit_endpoint` | 65 | VC-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-005 | `_sequence_item_allowed_keys` | 98 | VC-006, VC-011 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-006 | `_sequence_item_union_message` | 113 | VC-011 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-007 | `_component_has_valid_band_list` | 150 | VC-008 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-008 | `_structured_cube_link_errors` | 171 | VC-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-009 | `_validate_splitter_branch` | 274 | VC-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-010 | `validate_light_path_diagnostics` | 296 | VC-001, VC-002, VC-003; tests: 3 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VC-011 | `validate_light_path_diagnostics.validate_sequence_item` | 494 | VC-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-001 | `validate_light_path` | 47 | VI-021; tests: 21 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-002 | `validate_light_path_warnings` | 53 | VI-021; tests: 5 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-003 | `validate_filter_cube_warnings` | 59 | VI-021; tests: 7 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-004 | `_sequence_terminates_with_explicit_endpoint` | 65 | VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-005 | `_sequence_item_allowed_keys` | 98 | VC-006, VC-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-006 | `_sequence_item_union_message` | 113 | VC-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-007 | `_component_has_valid_band_list` | 150 | VC-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-008 | `_structured_cube_link_errors` | 171 | VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-009 | `_validate_splitter_branch` | 274 | VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-010 | `validate_light_path_diagnostics` | 296 | VC-001, VC-002, VC-003; tests: 3 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VC-011 | `validate_light_path_diagnostics.validate_sequence_item` | 494 | VC-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/lightpath/vm_payload.py
 
@@ -1332,85 +1342,85 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VEV-001 | `_get_started_year` | 18 | VEV-003 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VEV-002 | `_check_event_type` | 34 | VEV-003 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VEV-003 | `validate_event_ledgers` | 63 | AY-013, FA-013, SR-019, VRP-002; tests: 7 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VEV-001 | `_get_started_year` | 18 | VEV-003 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VEV-002 | `_check_event_type` | 34 | VEV-003 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VEV-003 | `validate_event_ledgers` | 63 | AY-013, EVP-003, FA-013, SR-019, VRP-002; tests: 7 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/validation/instrument.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VI-001 | `_is_valid_instrument_id` | 30 | VI-009, VI-021; tests: 2 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-002 | `_is_numeric_string` | 36 | VI-004, VI-005, VI-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-003 | `_is_positive_number` | 42 | VI-004 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-004 | `_is_positive_number_or_numeric_string` | 48 | VI-009 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-005 | `_is_valid_wavelength` | 58 | VI-006, VI-009, VI-011 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-006 | `_is_descriptive_wavelength` | 77 | VI-009 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-001 | `_is_valid_instrument_id` | 30 | VI-009, VI-021; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-002 | `_is_numeric_string` | 36 | VI-004, VI-005, VI-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-003 | `_is_positive_number` | 42 | VI-004 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-004 | `_is_positive_number_or_numeric_string` | 48 | VI-009 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-005 | `_is_valid_wavelength` | 58 | VI-006, VI-009, VI-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-006 | `_is_descriptive_wavelength` | 77 | VI-009 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VI-007 | `build_instrument_completeness_report` | 84 | BC-019, FA-013; tests: 13 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VI-008 | `build_instrument_completeness_report._missing_entry` | 103 | VI-007 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-009 | `_check_type` | 198 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-010 | `_coerce_number` | 224 | VI-011 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-011 | `_check_rule_validation` | 234 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-012 | `_append_name_model_redundancy_warnings` | 298 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-013 | `_build_canonical_instrument_payload` | 339 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-014 | `_legacy_instrument_topology_paths` | 351 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-015 | `_append_product_code_redundancy_warnings` | 356 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-016 | `_append_product_code_redundancy_warnings._check_mapping` | 366 | VI-015 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-017 | `_append_authored_route_tag_issues` | 400 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-018 | `_append_authored_route_tag_issues._walk` | 410 | VI-017 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-019 | `_append_light_path_route_warnings` | 439 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-020 | `_append_explicit_method_path_issues` | 564 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VI-021 | `validate_instrument_ledgers` | 663 | AY-013, LD-015, VRP-002; tests: 48 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-009 | `_check_type` | 198 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-010 | `_coerce_number` | 224 | VI-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-011 | `_check_rule_validation` | 234 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-012 | `_append_name_model_redundancy_warnings` | 298 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-013 | `_build_canonical_instrument_payload` | 339 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-014 | `_legacy_instrument_topology_paths` | 351 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-015 | `_append_product_code_redundancy_warnings` | 356 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-016 | `_append_product_code_redundancy_warnings._check_mapping` | 366 | VI-015 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-017 | `_append_authored_route_tag_issues` | 400 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-018 | `_append_authored_route_tag_issues._walk` | 410 | VI-017 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-019 | `_append_light_path_route_warnings` | 439 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-020 | `_append_explicit_method_path_issues` | 564 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VI-021 | `validate_instrument_ledgers` | 663 | AY-013, EVP-003, LD-015, VRP-002; tests: 48 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/validation/io.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VIO-001 | `_is_non_empty_string` | 8 | VEV-002, VEV-003, VI-021, VPO-017 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-002 | `_is_number` | 13 | VEV-002, VI-003, VI-005, VI-010 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-003 | `_iter_yaml_files` | 18 | AY-014, VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-004 | `_load_yaml` | 25 | AY-011, VEV-003, VI-021, VOC-006, VOC-017, VPO-001 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-005 | `_load_yaml.UniqueKeyLoader` | 45 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VIO-006 | `_load_yaml.construct_unique_mapping` | 49 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-001 | `_is_non_empty_string` | 8 | VEV-002, VEV-003, VI-021, VPO-017 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-002 | `_is_number` | 13 | VEV-002, VI-003, VI-005, VI-010 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-003 | `_iter_yaml_files` | 18 | AY-014, VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-004 | `_load_yaml` | 25 | AY-011, VEV-003, VI-021, VOC-006, VOC-017, VPO-001 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-005 | `_load_yaml.UniqueKeyLoader` | 45 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VIO-006 | `_load_yaml.construct_unique_mapping` | 49 | VIO-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/validation/model.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VMD-001 | `ValidationIssue` | 9 | VEV-003, VI-012, VI-016, VI-018, VI-019, VI-020, +3 more; tests: 1 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VMD-002 | `VocabularyTerm` | 17 | VOC-004, VOC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-001 | `ValidationIssue` | 9 | VEV-003, VI-012, VI-016, VI-018, VI-019, VI-020, +3 more; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-002 | `VocabularyTerm` | 17 | VOC-004, VOC-008; tests: 1 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VMD-003 | `VocabularyTerm.tags` | 25 | VMD-004 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VMD-004 | `VocabularyTerm.tag_value` | 32 | FA-009, IV-012, LPM-017, OP-005, OP-006; tests: 2 | Audit PDFs, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VMD-005 | `PolicyRule` | 38 | AY-003, VMD-007, VPO-002; tests: 2 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VMD-006 | `ResolvedNode` | 58 | VPO-003, VPO-004; tests: 1 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VMD-007 | `InstrumentPolicy` | 66 | VPO-002; tests: 2 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VMD-008 | `EventPolicy` | 74 | VPO-019; tests: 1 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VMD-009 | `EventValidationReport` | 85 | VEV-003; tests: 1 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-005 | `PolicyRule` | 38 | AY-003, VMD-007, VPO-002; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-006 | `ResolvedNode` | 58 | VPO-003, VPO-004; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-007 | `InstrumentPolicy` | 66 | VPO-002; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-008 | `EventPolicy` | 74 | VPO-019; tests: 1 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VMD-009 | `EventValidationReport` | 85 | VEV-003; tests: 1 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 | VMD-010 | `InstrumentCompletenessReport` | 93 | VI-007; tests: 1 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/validation/policy.py
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VPO-001 | `load_policy` | 12 | VPO-002, VPO-019; tests: 2 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-002 | `_load_instrument_policy` | 20 | AY-005, VI-007, VI-021; tests: 2 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-003 | `_resolve_path_nodes` | 99 | AY-009, VEV-003, VI-012, VI-014, VI-015, VI-021, +4 more | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-004 | `_resolve_rule_nodes` | 137 | VI-007, VI-021; tests: 3 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-005 | `_nodes_have_present_value` | 192 | VI-007, VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-006 | `_context_item_alias_present` | 197 | VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-007 | `_list_context_path` | 213 | VI-007, VI-021, VPO-008 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-008 | `_build_item_field_vocab_index` | 222 | VI-007, VI-021; tests: 1 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-009 | `_build_path_vocab_index` | 238 | VI-007, VI-021; tests: 1 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-010 | `_get_software_roles` | 247 | VI-021, VPO-016 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-011 | `_evaluate_required_if` | 260 | VI-007, VI-021; tests: 8 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-012 | `_evaluate_required_if._normalize_scalar` | 264 | VPO-014, VPO-016 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-013 | `_evaluate_required_if._canon` | 269 | VPO-014, VPO-016 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-014 | `_evaluate_required_if._allowed` | 274 | VPO-016 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-015 | `_evaluate_required_if._field_vocab` | 277 | VPO-016 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-016 | `_evaluate_required_if._evaluate_simple_conditions` | 280 | VPO-011 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-017 | `_evaluate_event_required_if` | 421 | VEV-003 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-018 | `_evaluate_event_required_if._canonical` | 424 | VPO-017 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VPO-019 | `_load_event_policy` | 481 | AY-005, VEV-003 | CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-001 | `load_policy` | 12 | VPO-002, VPO-019; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-002 | `_load_instrument_policy` | 20 | AY-005, VI-007, VI-021; tests: 2 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-003 | `_resolve_path_nodes` | 99 | AY-009, VEV-003, VI-012, VI-014, VI-015, VI-021, +4 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-004 | `_resolve_rule_nodes` | 137 | VI-007, VI-021; tests: 3 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-005 | `_nodes_have_present_value` | 192 | VI-007, VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-006 | `_context_item_alias_present` | 197 | VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-007 | `_list_context_path` | 213 | VI-007, VI-021, VPO-008 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-008 | `_build_item_field_vocab_index` | 222 | VI-007, VI-021; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-009 | `_build_path_vocab_index` | 238 | VI-007, VI-021; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-010 | `_get_software_roles` | 247 | VI-021, VPO-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-011 | `_evaluate_required_if` | 260 | VI-007, VI-021; tests: 8 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-012 | `_evaluate_required_if._normalize_scalar` | 264 | VPO-014, VPO-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-013 | `_evaluate_required_if._canon` | 269 | VPO-014, VPO-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-014 | `_evaluate_required_if._allowed` | 274 | VPO-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-015 | `_evaluate_required_if._field_vocab` | 277 | VPO-016 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-016 | `_evaluate_required_if._evaluate_simple_conditions` | 280 | VPO-011 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-017 | `_evaluate_event_required_if` | 421 | VEV-003 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-018 | `_evaluate_event_required_if._canonical` | 424 | VPO-017 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VPO-019 | `_load_event_policy` | 481 | AY-005, VEV-003 | CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
 
 ## scripts/validation/reporting.py
 
@@ -1423,20 +1433,20 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| VOC-001 | `VocabularyDefinitionError` | 10 | VEV-003, VOC-002, VOC-006, VOC-008, VOC-009, VOC-010, +2 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-002 | `merge_vocab_registries` | 16 | VEV-003, VOC-017; tests: 1 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-003 | `Vocabulary` | 49 | AY-001, AY-005, LD-006, VEV-003, VI-007, VI-021, +2 more; tests: 31 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-004 | `Vocabulary.__init__` | 52 | VOC-003 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-005 | `Vocabulary._normalize` | 69 | VOC-012, VOC-013, VOC-014 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-006 | `Vocabulary._load_vocab_file` | 74 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-007 | `Vocabulary._resolve_vocab_path` | 85 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-008 | `Vocabulary._register_terms` | 92 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-009 | `Vocabulary._load_all` | 206 | VOC-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-010 | `Vocabulary._validate_semantic_references` | 250 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-011 | `Vocabulary._validate_semantic_references.require` | 252 | VOC-010 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| VOC-012 | `Vocabulary.check` | 303 | AY-012, DFM-007, GT-022, LG-012, LM-020, VEV-003, +1 more; tests: 78 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-013 | `Vocabulary.resolve_canonical` | 320 | AY-006, BC-013, FA-009, LD-019, LPM-017, LPM-018, +9 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| VOC-001 | `VocabularyDefinitionError` | 10 | VEV-003, VOC-002, VOC-006, VOC-008, VOC-009, VOC-010, +2 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-002 | `merge_vocab_registries` | 16 | VEV-003, VOC-017; tests: 1 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-003 | `Vocabulary` | 49 | AY-001, AY-005, LD-006, VEV-003, VI-007, VI-021, +2 more; tests: 31 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-004 | `Vocabulary.__init__` | 52 | VOC-003 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-005 | `Vocabulary._normalize` | 69 | VOC-012, VOC-013, VOC-014 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| VOC-006 | `Vocabulary._load_vocab_file` | 74 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-007 | `Vocabulary._resolve_vocab_path` | 85 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-008 | `Vocabulary._register_terms` | 92 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-009 | `Vocabulary._load_all` | 206 | VOC-004 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-010 | `Vocabulary._validate_semantic_references` | 250 | VOC-009 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-011 | `Vocabulary._validate_semantic_references.require` | 252 | VOC-010 | Audit PDFs, CI: YAML autofix, CI: code gates, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-012 | `Vocabulary.check` | 303 | AY-012, DFM-007, GT-022, LG-012, LM-020, VEV-003, +1 more; tests: 78 | Audit PDFs, CI: YAML autofix, CI: data-flow map, CI: event problems, CI: ledger gaps, CI: light-path model, CI: templates, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| VOC-013 | `Vocabulary.resolve_canonical` | 320 | AY-006, BC-013, FA-009, LD-019, LPM-017, LPM-018, +9 more; tests: 6 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
 | VOC-014 | `Vocabulary.classify_canonical` | 335 | SO-014; tests: 5 | Audit PDFs, CI: ledger gaps, CI: light-path model, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-015 | `Vocabulary.requires_canonical_ids` | 348 | VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-016 | `Vocabulary.get_term` | 356 | FA-009, LPM-017, SR-005, SR-006, VI-019, VI-020, +1 more | Audit PDFs, CI: YAML autofix, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
-| VOC-017 | `build_repository_vocabulary` | 368 | BC-011, FA-010, FA-013, LPM-016, SR-017; tests: 8 | Audit PDFs, CI: YAML autofix, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| VOC-015 | `Vocabulary.requires_canonical_ids` | 348 | VEV-003, VI-021 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| VOC-016 | `Vocabulary.get_term` | 356 | FA-009, LPM-017, SR-005, SR-006, VI-019, VI-020, +1 more | Audit PDFs, CI: YAML autofix, CI: event problems, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope (through `obj.name`) |
+| VOC-017 | `build_repository_vocabulary` | 368 | BC-011, FA-010, FA-013, LPM-016, SR-017; tests: 8 | Audit PDFs, CI: YAML autofix, CI: event problems, CI: ledger gaps, CI: light-path model, CI: validate, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
