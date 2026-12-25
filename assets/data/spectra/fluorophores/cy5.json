@@ -2,7 +2,10 @@
   "id": "cy5",
   "slug": "cy5",
   "name": "CY5",
-  "aliases": [],
+  "aliases": [
+    "Cy5",
+    "CY5"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 649,

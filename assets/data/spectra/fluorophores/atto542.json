@@ -2,7 +2,10 @@
   "id": "atto542",
   "slug": "atto542",
   "name": "ATTO542",
-  "aliases": [],
+  "aliases": [
+    "ATTO 542",
+    "Atto542"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 542,

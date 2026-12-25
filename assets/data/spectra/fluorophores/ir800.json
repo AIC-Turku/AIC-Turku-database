@@ -2,7 +2,10 @@
   "id": "ir800",
   "slug": "ir800",
   "name": "IR800",
-  "aliases": [],
+  "aliases": [
+    "IR800",
+    "IRDye 800"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 776,

@@ -2,7 +2,12 @@
   "id": "af488",
   "slug": "af488",
   "name": "AF488",
-  "aliases": [],
+  "aliases": [
+    "Alexa Fluor 488",
+    "Alexa 488",
+    "A488",
+    "Tyramide 488"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 490,

@@ -2,7 +2,12 @@
   "id": "af594",
   "slug": "af594",
   "name": "AF594",
-  "aliases": [],
+  "aliases": [
+    "Alexa Fluor 594",
+    "Alexa 594",
+    "A594",
+    "Tyramide 594"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 590,

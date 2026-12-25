@@ -2,7 +2,11 @@
   "id": "af700",
   "slug": "af700",
   "name": "AF700",
-  "aliases": [],
+  "aliases": [
+    "Alexa Fluor 700",
+    "Alexa 700",
+    "A700"
+  ],
   "category": "fluorophore",
   "source_library": "SpectraScope",
   "exMax": 702,

@@ -3,7 +3,12 @@
     "id": "af405",
     "slug": "af405",
     "name": "AF405",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 405",
+      "Alexa 405",
+      "A405",
+      "Tyramide 405"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 401,
@@ -14,7 +19,12 @@
     "id": "af488",
     "slug": "af488",
     "name": "AF488",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 488",
+      "Alexa 488",
+      "A488",
+      "Tyramide 488"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 490,
@@ -22,10 +32,62 @@
     "source": "local"
   },
   {
+    "id": "af546",
+    "slug": "af546",
+    "name": "AF546",
+    "aliases": [
+      "Alexa Fluor 546",
+      "Alexa 546",
+      "A546",
+      "Tyramide 546"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 561,
+    "emMax": 572,
+    "source": "local"
+  },
+  {
+    "id": "af555",
+    "slug": "af555",
+    "name": "AF555",
+    "aliases": [
+      "Alexa Fluor 555",
+      "Alexa 555",
+      "A555",
+      "Tyramide 555"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 553,
+    "emMax": 568,
+    "source": "local"
+  },
+  {
+    "id": "af568",
+    "slug": "af568",
+    "name": "AF568",
+    "aliases": [
+      "Alexa Fluor 568",
+      "Alexa 568",
+      "A568"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 579,
+    "emMax": 603,
+    "source": "local"
+  },
+  {
     "id": "af594",
     "slug": "af594",
     "name": "AF594",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 594",
+      "Alexa 594",
+      "A594",
+      "Tyramide 594"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 590,
@@ -33,10 +95,30 @@
     "source": "local"
   },
   {
+    "id": "af647",
+    "slug": "af647",
+    "name": "AF647",
+    "aliases": [
+      "Alexa Fluor 647",
+      "Alexa 647",
+      "A647",
+      "Tyramide 647"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 650,
+    "emMax": 671,
+    "source": "local"
+  },
+  {
     "id": "af700",
     "slug": "af700",
     "name": "AF700",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 700",
+      "Alexa 700",
+      "A700"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 702,
@@ -44,10 +126,29 @@
     "source": "local"
   },
   {
+    "id": "af750",
+    "slug": "af750",
+    "name": "AF750",
+    "aliases": [
+      "Alexa Fluor 750",
+      "Alexa 750",
+      "A750"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 752,
+    "emMax": 776,
+    "source": "local"
+  },
+  {
     "id": "af790",
     "slug": "af790",
     "name": "AF790",
-    "aliases": [],
+    "aliases": [
+      "Alexa Fluor 790",
+      "Alexa 790",
+      "A790"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 784,
@@ -55,10 +156,41 @@
     "source": "local"
   },
   {
+    "id": "atto425",
+    "slug": "atto425",
+    "name": "ATTO425",
+    "aliases": [
+      "ATTO 425",
+      "Atto425"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 439,
+    "emMax": 485,
+    "source": "local"
+  },
+  {
+    "id": "atto488",
+    "slug": "atto488",
+    "name": "ATTO488",
+    "aliases": [
+      "ATTO 488",
+      "Atto488"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 500,
+    "emMax": 520,
+    "source": "local"
+  },
+  {
     "id": "atto542",
     "slug": "atto542",
     "name": "ATTO542",
-    "aliases": [],
+    "aliases": [
+      "ATTO 542",
+      "Atto542"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 542,
@@ -66,10 +198,41 @@
     "source": "local"
   },
   {
+    "id": "atto590",
+    "slug": "atto590",
+    "name": "ATTO590",
+    "aliases": [
+      "ATTO 590",
+      "Atto590"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 593,
+    "emMax": 622,
+    "source": "local"
+  },
+  {
+    "id": "atto647",
+    "slug": "atto647",
+    "name": "ATTO647",
+    "aliases": [
+      "ATTO 647",
+      "Atto647"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 647,
+    "emMax": 667,
+    "source": "local"
+  },
+  {
     "id": "atto647n",
     "slug": "atto647n",
     "name": "ATTO647N",
-    "aliases": [],
+    "aliases": [
+      "ATTO 647N",
+      "Atto647N"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 647,
@@ -77,10 +240,56 @@
     "source": "local"
   },
   {
+    "id": "atto740",
+    "slug": "atto740",
+    "name": "ATTO740",
+    "aliases": [
+      "ATTO 740",
+      "Atto740"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 743,
+    "emMax": 763,
+    "source": "local"
+  },
+  {
+    "id": "cf405s",
+    "slug": "cf405s",
+    "name": "CF405S",
+    "aliases": [
+      "CF405",
+      "CF405S"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 411,
+    "emMax": 431,
+    "source": "local"
+  },
+  {
+    "id": "cf430",
+    "slug": "cf430",
+    "name": "CF430",
+    "aliases": [
+      "CF430",
+      "Tyramide CF430",
+      "CF Tyramide 430"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 422,
+    "emMax": 497,
+    "source": "local"
+  },
+  {
     "id": "cy3",
     "slug": "cy3",
     "name": "CY3",
-    "aliases": [],
+    "aliases": [
+      "Cy3",
+      "CY3"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 554,
@@ -91,7 +300,10 @@
     "id": "cy5",
     "slug": "cy5",
     "name": "CY5",
-    "aliases": [],
+    "aliases": [
+      "Cy5",
+      "CY5"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 649,
@@ -99,14 +311,116 @@
     "source": "local"
   },
   {
+    "id": "cy55",
+    "slug": "cy55",
+    "name": "CY5.5",
+    "aliases": [
+      "Cy5.5",
+      "CY5.5"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 672,
+    "emMax": 690,
+    "source": "local"
+  },
+  {
+    "id": "cy7",
+    "slug": "cy7",
+    "name": "CY7",
+    "aliases": [
+      "Cy7",
+      "CY7"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 749,
+    "emMax": 775,
+    "source": "local"
+  },
+  {
+    "id": "dapi",
+    "slug": "dapi",
+    "name": "DAPI",
+    "aliases": [
+      "DAPI",
+      "4',6-diamidino-2-phenylindole"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 359,
+    "emMax": 461,
+    "source": "local"
+  },
+  {
+    "id": "fitc",
+    "slug": "fitc",
+    "name": "FITC",
+    "aliases": [
+      "FITC",
+      "Fluorescein",
+      "Fluorescein isothiocyanate"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 498,
+    "emMax": 517,
+    "source": "local"
+  },
+  {
     "id": "ir800",
     "slug": "ir800",
     "name": "IR800",
-    "aliases": [],
+    "aliases": [
+      "IR800",
+      "IRDye 800"
+    ],
     "category": "fluorophore",
     "source_library": "SpectraScope",
     "exMax": 776,
     "emMax": 792,
+    "source": "local"
+  },
+  {
+    "id": "pacificblue",
+    "slug": "pacificblue",
+    "name": "Pacific Blue",
+    "aliases": [
+      "Pacific Blue",
+      "PacBlue"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 404,
+    "emMax": 455,
+    "source": "local"
+  },
+  {
+    "id": "texasred",
+    "slug": "texasred",
+    "name": "Texas Red",
+    "aliases": [
+      "Texas Red",
+      "Sulforhodamine 101"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 595,
+    "emMax": 613,
+    "source": "local"
+  },
+  {
+    "id": "tritc",
+    "slug": "tritc",
+    "name": "TRITC",
+    "aliases": [
+      "TRITC",
+      "Tetramethylrhodamine"
+    ],
+    "category": "fluorophore",
+    "source_library": "FPbase",
+    "exMax": 552,
+    "emMax": 578,
     "source": "local"
   }
 ]
