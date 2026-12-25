@@ -729,10 +729,7 @@ def render_site(
             authored = authored_rows.get(rel, {})
             holder = clean_text(authored.get("copyright_holder"))
             notice = clean_text(authored.get("copyright_notice"))
-            if holder and not notice:
-                notice = f"© {holder}"
-            if not notice:
-                notice = "Copyright holder not recorded"
+            notice = notice or (f"© {holder}" if holder else "Copyright holder not recorded")
             image_rows.append(
                 {
                     "path": rel,
@@ -740,6 +737,7 @@ def render_site(
                     "copyright_notice": notice,
                     "rights_status": clean_text(authored.get("rights_status")) or "copyrighted",
                     "reuse": clean_text(authored.get("reuse")) or "permission_required",
+                    "license_url": authored.get("license_url"),
                     "source_url": authored.get("source_url"),
                     "note": authored.get("note"),
                     "creator_recorded": bool(holder),
@@ -957,6 +955,8 @@ def render_site(
                 image_object["copyrightNotice"] = rights_row["copyright_notice"]
             if rights_row.get("copyright_holder"):
                 image_object["creditText"] = rights_row["copyright_notice"]
+            if rights_row.get("license_url"):
+                image_object["license"] = rights_row["license_url"]
             instrument_jsonld["primaryImageOfPage"] = image_object
 
         overview_md = tpl_spec.render(
@@ -1154,7 +1154,7 @@ def render_site(
         "canonical_site_url": public_site_url,
         "source_repository_url": source_repository_url,
         "code_license": "MIT",
-        "image_reuse_policy": "copyrighted_permission_required",
+        "image_reuse_policy": "per_image_see_image_rights",
         "image_rights_url": f"{public_site_url}assets/image_rights.json",
         "licensing_url": f"{public_site_url}licensing/",
     }

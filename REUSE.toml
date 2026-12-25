@@ -15,12 +15,41 @@ path = ["instruments/**", "inventory/**", "maintenance/**", "qc/**", "facility.y
 SPDX-FileCopyrightText = "Advanced Imaging Core, Turku Bioscience Centre"
 SPDX-License-Identifier = "LicenseRef-All-Rights-Reserved"
 
-# Photographs of the microscopes, and the logo. Their makers are not recorded.
-# When one is known, add a part for the picture here and an entry in assets/image_rights.json.
+# Pictures without a recorded owner, such as the logo and any new picture.
+# When the owner is known, name the picture below and in assets/image_rights.json.
 [[annotations]]
 path = "assets/images/**"
 SPDX-FileCopyrightText = "unknown"
 SPDX-License-Identifier = "LicenseRef-Ask-First"
+
+# Photographs of the microscopes. Each one is named, so that a new picture does not get this licence unnoticed.
+[[annotations]]
+path = [
+    "assets/images/scope-1e33f909.jpg",
+    "assets/images/scope-3i-csu-w1-spinning-disk-med-c.jpg",
+    "assets/images/scope-3i-csu-w1-spinning-disk.jpg",
+    "assets/images/scope-agilent-rtca-esight.jpg",
+    "assets/images/scope-andor-bc43.jpg",
+    "assets/images/scope-deltavision-omx.jpg",
+    "assets/images/scope-evos-fl.jpg",
+    "assets/images/scope-lambert-flim-frequency-domain.jpg",
+    "assets/images/scope-leica-dm-irbe.jpg",
+    "assets/images/scope-leica-dm-rb.jpg",
+    "assets/images/scope-leica-dmre.jpg",
+    "assets/images/scope-leica-stellaris-8-falcon-flim-resonant.jpg",
+    "assets/images/scope-leica-thunder.jpg",
+    "assets/images/scope-msquared-aurora-airy-beam.jpg",
+    "assets/images/scope-nikon-crest-v3.jpg",
+    "assets/images/scope-nikon-eclipse-ti2-e.jpg",
+    "assets/images/scope-olympus-bx60.jpg",
+    "assets/images/scope-oni-nanoimager.jpg",
+    "assets/images/scope-zeiss-axiozoom-v16.jpg",
+    "assets/images/scope-zeiss-lsm-510-jpk-afm.jpg",
+    "assets/images/scope-zeiss-lsm-880-with-airyscan.jpg",
+    "assets/images/scope-zeiss-tirf.jpg",
+]
+SPDX-FileCopyrightText = "AIC Turku"
+SPDX-License-Identifier = "CC-BY-NC-4.0"
 
 # Spectra from other sources. The terms of these sources are not recorded.
 [[annotations]]
