@@ -76,6 +76,11 @@ branding:
   favicon: "assets/images/favicon.svg"
 ```
 
+An unknown setting is refused, so a misspelt `non_public_instrument_ids` cannot publish
+a withheld record. So is a file that is empty, is not a mapping, or has no
+`facility` settings. Without the file, the site
+uses neutral defaults.
+
 `short_name` (falling back to `full_name`) is the name every generated page uses
 when it tells a reader who to ask about access, training, or missing metadata.
 With neither set, pages read "Core Imaging Facility" rather than naming any real

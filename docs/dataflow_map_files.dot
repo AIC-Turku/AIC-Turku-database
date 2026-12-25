@@ -31,6 +31,7 @@ digraph files {
   "scripts/display_labels.py" [label="scripts/display_labels.py"];
   "scripts/enrich_sitemap_images.py" [label="scripts/enrich_sitemap_images.py"];
   "scripts/event_problems.py" [label="scripts/event_problems.py"];
+  "scripts/facility_settings.py" [label="scripts/facility_settings.py"];
   "scripts/full_audit.py" [label="scripts/full_audit.py"];
   "scripts/generate_audit_pdfs.py" [label="scripts/generate_audit_pdfs.py"];
   "scripts/generate_templates.py" [label="scripts/generate_templates.py"];
@@ -109,6 +110,7 @@ digraph files {
   "scripts/display_labels.py" -> "scripts/lightpath/spectral_ops.py" [label=1, fontsize=8];
   "scripts/enrich_sitemap_images.py" -> "scripts/submit_indexnow.py" [label=1, fontsize=8];
   "scripts/event_problems.py" -> "scripts/instrument_fields.py" [label=1, fontsize=8];
+  "scripts/facility_settings.py" -> "scripts/dashboard/loaders.py" [label=1, fontsize=8];
   "scripts/ledger_gaps.py" -> "scripts/light_path_model.py" [label=4, fontsize=8];
   "scripts/lightpath/legacy_import.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
   "scripts/lightpath/legacy_import.py" -> "scripts/lightpath/parse_canonical.py" [label=1, fontsize=8];

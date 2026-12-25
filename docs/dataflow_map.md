@@ -9,7 +9,7 @@ lists the code that names it; *ends at* is the consumer that code leads to,
 following readers up to a command CI or the README runs, or a script a page loads.
 A function that ends nowhere is a **dead end**: nothing that ships uses it.
 
-1118 functions, methods and classes; 0 dead ends.
+1119 functions, methods and classes; 0 dead ends.
 
 ## Entries
 
@@ -338,27 +338,27 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| LD-001 | `load_facility_config` | 46 | GA-010, SR-019; tests: 5 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
-| LD-002 | `load_facility_config.merged_dict` | 75 | LD-001 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
-| LD-003 | `facility_short_name` | 107 | ME-004, SR-019; tests: 4 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-004 | `NonPublicInstrumentConfigError` | 123 | LD-005, SR-019; tests: 1 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-005 | `non_public_instrument_ids` | 127 | SR-019; tests: 4 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-006 | `load_vocabularies` | 158 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-007 | `_iter_yaml_files` | 176 | LD-016, LD-018 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LD-008 | `YamlLoadError` | 189 | FA-013, LD-009, LD-010, LD-016, SR-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LD-009 | `_load_yaml_file` | 195 | LD-016, LD-018 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LD-010 | `_print_yaml_error_report` | 211 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-011 | `_print_agent_fix_prompt` | 235 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-012 | `_parse_iso_datetime` | 273 | LD-013, LD-014, LD-018, SR-007 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-013 | `_timestamp_from_filename` | 295 | LD-018 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-014 | `_extract_log_date` | 321 | LD-019, SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-015 | `validated_instrument_selection` | 334 | FA-013, GA-010, SR-019; tests: 1 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LD-016 | `load_instruments` | 345 | FA-013, GA-010, SR-019; tests: 5 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
-| LD-017 | `get_all_instrument_logs` | 396 | SR-019; tests: 1 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-018 | `index_instrument_logs` | 419 | LD-017, SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-019 | `evaluate_instrument_status` | 470 | SR-019; tests: 4 | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-020 | `_allowed_record_types_from_arg` | 562 | scripts/dashboard_builder.py <main> | LLM file, Methods generator, Pages, Virtual microscope |
-| LD-021 | `_event_output_instrument` | 571 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-001 | `load_facility_config` | 47 | GA-010, SR-019; tests: 7 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
+| LD-002 | `load_facility_config.merged_dict` | 74 | LD-001 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
+| LD-003 | `facility_short_name` | 106 | ME-004, SR-019; tests: 4 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-004 | `NonPublicInstrumentConfigError` | 122 | LD-005, SR-019; tests: 1 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-005 | `non_public_instrument_ids` | 126 | SR-019; tests: 4 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-006 | `load_vocabularies` | 157 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-007 | `_iter_yaml_files` | 175 | LD-016, LD-018 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LD-008 | `YamlLoadError` | 188 | FA-013, LD-009, LD-010, LD-016, SR-019 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LD-009 | `_load_yaml_file` | 194 | LD-016, LD-018 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LD-010 | `_print_yaml_error_report` | 210 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-011 | `_print_agent_fix_prompt` | 234 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-012 | `_parse_iso_datetime` | 272 | LD-013, LD-014, LD-018, SR-007 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-013 | `_timestamp_from_filename` | 294 | LD-018 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-014 | `_extract_log_date` | 320 | LD-019, SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-015 | `validated_instrument_selection` | 333 | FA-013, GA-010, SR-019; tests: 1 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LD-016 | `load_instruments` | 344 | FA-013, GA-010, SR-019; tests: 5 | Audit PDFs, LLM file, Methods generator, Pages, README: full audit, Virtual microscope |
+| LD-017 | `get_all_instrument_logs` | 395 | SR-019; tests: 1 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-018 | `index_instrument_logs` | 418 | LD-017, SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-019 | `evaluate_instrument_status` | 469 | SR-019; tests: 4 | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-020 | `_allowed_record_types_from_arg` | 561 | scripts/dashboard_builder.py <main> | LLM file, Methods generator, Pages, Virtual microscope |
+| LD-021 | `_event_output_instrument` | 570 | SR-019 | LLM file, Methods generator, Pages, Virtual microscope |
 
 ## scripts/dashboard/methods_export.py
 
@@ -514,11 +514,11 @@ None.
 
 | Flow ID | function | line | read by | ends at |
 |---|---|---|---|---|
-| DFI-001 | `prefix` | 55 | DFI-004, DFI-005 | CI: data-flow map |
-| DFI-002 | `_next_numbers` | 62 | DFI-004, DFI-005 | CI: data-flow map |
-| DFI-003 | `_docstring_edit` | 71 | DFI-004 | CI: data-flow map |
-| DFI-004 | `assign_python` | 86 | DFM-006; tests: 1 | CI: data-flow map |
-| DFI-005 | `assign_js` | 114 | DFM-006; tests: 1 | CI: data-flow map |
+| DFI-001 | `prefix` | 56 | DFI-004, DFI-005 | CI: data-flow map |
+| DFI-002 | `_next_numbers` | 63 | DFI-004, DFI-005 | CI: data-flow map |
+| DFI-003 | `_docstring_edit` | 72 | DFI-004 | CI: data-flow map |
+| DFI-004 | `assign_python` | 87 | DFM-006; tests: 1 | CI: data-flow map |
+| DFI-005 | `assign_js` | 115 | DFM-006; tests: 1 | CI: data-flow map |
 
 ## scripts/dataflow/js_refs.py
 
@@ -650,6 +650,12 @@ None.
 | EVP-002 | `compare` | 40 | EVP-004; tests: 2 | CI: event problems, CI: microscope fields |
 | EVP-004 | `report` | 47 | EVP-003, IFD-006 | CI: event problems, CI: microscope fields |
 | EVP-003 | `main` | 61 | <main>; tests: 1 | CI: event problems |
+
+## scripts/facility_settings.py
+
+| Flow ID | function | line | read by | ends at |
+|---|---|---|---|---|
+| FS-001 | `check_facility_file` | 25 | LD-001 | Audit PDFs, LLM file, Methods generator, Pages, Virtual microscope |
 
 ## scripts/full_audit.py
 

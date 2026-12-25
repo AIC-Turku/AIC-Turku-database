@@ -37,6 +37,7 @@ from scripts.validate import (
 
 from scripts.validation.vocabulary import Vocabulary
 
+from scripts.facility_settings import check_facility_file
 from scripts.build_context import (
     clean_text,
     normalize_instrument_dto,
@@ -69,9 +70,7 @@ def load_facility_config(repo_root: Path) -> dict[str, Any]:
         return default_config
 
     loaded = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    if not isinstance(loaded, dict):
-        return default_config
-
+    check_facility_file(loaded)
     def merged_dict(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
         """(Flow LD-002)"""
         merged = dict(base)

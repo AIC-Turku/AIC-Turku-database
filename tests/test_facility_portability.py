@@ -136,6 +136,42 @@ class FacilityShortNameTests(unittest.TestCase):
         self.assertEqual(facility_short_name(facility), "Example Imaging Facility")
         self.assertEqual(facility["short_name"], "")
 
+    def _load(self, text: str) -> dict:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "facility.yaml").write_text(text, encoding="utf-8")
+            return load_facility_config(root)
+
+    def test_missing_file_gives_neutral_defaults(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            facility = load_facility_config(Path(tmpdir))["facility"]
+        self.assertEqual(facility["short_name"], DEFAULT_FACILITY_SHORT_NAME)
+
+    def test_malformed_file_is_refused_instead_of_replaced_by_defaults(self) -> None:
+        for text in ("", "- facility\n", "facility: AIC\n", "facility:\n  acknowledgements: []\n"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "must be a mapping"):
+                self._load(text)
+
+    def test_unknown_setting_is_refused(self) -> None:
+        for text in (
+            "facility:\n  non_public_instrument_idz: [scope-testx1]\n",
+            "facilty:\n  short_name: A\n",
+            "facility:\n  acknowledgements:\n    standrd: A\n",
+            "facility:\n  methods_generator:\n    titel: A\n",
+            "branding:\n  lgo: A\n",
+        ):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "unknown setting"):
+                self._load(text)
+
+    def test_missing_or_empty_facility_section_is_refused(self) -> None:
+        """It would name the site by default and publish the withheld records."""
+        for text in ("{}\n", "facility:\n", "facility: {}\n", "branding:\n  logo: a.svg\n"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "missing or empty"):
+                self._load(text)
+
+    def test_empty_branding_section_is_still_allowed(self) -> None:
+        self.assertEqual(self._load("facility:\n  short_name: A\nbranding:\n")["facility"]["short_name"], "A")
+
     def test_blank_or_absent_configuration_yields_a_neutral_name(self) -> None:
         for facility in ({}, {"short_name": "   "}, {"short_name": None}):
             with self.subTest(facility=facility):
