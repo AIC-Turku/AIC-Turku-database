@@ -29,6 +29,12 @@ permissions:
   pages: write        # Required to deploy to Pages
   id-token: write     # Required to verify the deployment
 
+# One update of the site at a time. Without this, an older version that finishes last
+# replaces a newer one (25 December 2026). A running update is finished; of those that
+# wait, GitHub keeps only the newest and marks the others as cancelled.
+concurrency:
+  group: deploy-dashboard
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
