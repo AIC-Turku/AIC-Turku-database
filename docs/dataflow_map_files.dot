@@ -34,6 +34,7 @@ digraph files {
   "scripts/full_audit.py" [label="scripts/full_audit.py"];
   "scripts/generate_audit_pdfs.py" [label="scripts/generate_audit_pdfs.py"];
   "scripts/generate_templates.py" [label="scripts/generate_templates.py"];
+  "scripts/instrument_fields.py" [label="scripts/instrument_fields.py"];
   "scripts/ledger_gaps.py" [label="scripts/ledger_gaps.py"];
   "scripts/light_path_model.py" [label="scripts/light_path_model.py"];
   "scripts/lightpath/__init__.py" [label="scripts/lightpath/__init__.py"];
@@ -107,6 +108,7 @@ digraph files {
   "scripts/display_labels.py" -> "scripts/lightpath/model.py" [label=3, fontsize=8];
   "scripts/display_labels.py" -> "scripts/lightpath/spectral_ops.py" [label=1, fontsize=8];
   "scripts/enrich_sitemap_images.py" -> "scripts/submit_indexnow.py" [label=1, fontsize=8];
+  "scripts/event_problems.py" -> "scripts/instrument_fields.py" [label=1, fontsize=8];
   "scripts/ledger_gaps.py" -> "scripts/light_path_model.py" [label=4, fontsize=8];
   "scripts/lightpath/legacy_import.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
   "scripts/lightpath/legacy_import.py" -> "scripts/lightpath/parse_canonical.py" [label=1, fontsize=8];
@@ -154,6 +156,7 @@ digraph files {
   "scripts/validation/instrument.py" -> "scripts/full_audit.py" [label=1, fontsize=8];
   "scripts/validation/instrument.py" -> "scripts/validation/reporting.py" [label=1, fontsize=8];
   "scripts/validation/io.py" -> "scripts/autofix_yaml.py" [label=2, fontsize=8];
+  "scripts/validation/io.py" -> "scripts/instrument_fields.py" [label=1, fontsize=8];
   "scripts/validation/io.py" -> "scripts/validation/events.py" [label=5, fontsize=8];
   "scripts/validation/io.py" -> "scripts/validation/instrument.py" [label=6, fontsize=8];
   "scripts/validation/io.py" -> "scripts/validation/policy.py" [label=2, fontsize=8];
@@ -184,6 +187,7 @@ digraph files {
   "consumer:CI: event problems" [label="CI: event problems", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: ledger gaps" [label="CI: ledger gaps", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: light-path model" [label="CI: light-path model", shape=doubleoctagon, style=filled, fillcolor=gold];
+  "consumer:CI: microscope fields" [label="CI: microscope fields", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: templates" [label="CI: templates", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:CI: validate" [label="CI: validate", shape=doubleoctagon, style=filled, fillcolor=gold];
   "consumer:LLM file" [label="LLM file", shape=doubleoctagon, style=filled, fillcolor=gold];
@@ -210,6 +214,7 @@ digraph files {
   "scripts/full_audit.py" -> "consumer:README: full audit" [color=goldenrod];
   "scripts/generate_audit_pdfs.py" -> "consumer:Audit PDFs" [color=goldenrod];
   "scripts/generate_templates.py" -> "consumer:CI: templates" [color=goldenrod];
+  "scripts/instrument_fields.py" -> "consumer:CI: microscope fields" [color=goldenrod];
   "scripts/ledger_gaps.py" -> "consumer:CI: ledger gaps" [color=goldenrod];
   "scripts/light_path_model.py" -> "consumer:CI: light-path model" [color=goldenrod];
   "scripts/planning_eval.py" -> "consumer:README: planning eval" [color=goldenrod];
