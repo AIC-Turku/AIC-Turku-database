@@ -15,8 +15,7 @@ path = ["instruments/**", "inventory/**", "maintenance/**", "qc/**", "facility.y
 SPDX-FileCopyrightText = "Advanced Imaging Core, Turku Bioscience Centre"
 SPDX-License-Identifier = "LicenseRef-All-Rights-Reserved"
 
-# Pictures without a recorded owner: the logo, the photograph of the light-sheet microscope
-# (scope-msquared-aurora-airy-beam.jpg) and any new picture.
+# Pictures without a recorded owner, such as the logo and any new picture.
 # When the owner is known, name the picture below and in assets/image_rights.json.
 [[annotations]]
 path = "assets/images/**"
@@ -39,6 +38,7 @@ path = [
     "assets/images/scope-leica-dmre.jpg",
     "assets/images/scope-leica-stellaris-8-falcon-flim-resonant.jpg",
     "assets/images/scope-leica-thunder.jpg",
+    "assets/images/scope-msquared-aurora-airy-beam.jpg",
     "assets/images/scope-nikon-crest-v3.jpg",
     "assets/images/scope-nikon-eclipse-ti2-e.jpg",
     "assets/images/scope-olympus-bx60.jpg",
