@@ -1,6 +1,6 @@
 # AIC microscopy database and planning tools
 
-This repository contains the structured instrument database and public dashboard for the Cell Imaging and Cytometry Core (AIC) in Turku.
+This repository contains the structured instrument database and public dashboard for the Advanced Imaging Core Facility (AIC) at Turku Bioscience Centre.
 
 **Public dashboard:** https://aic-turku.github.io/AIC-Turku-database/
 
